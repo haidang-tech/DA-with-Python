@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Scrapbook — Mục lục 7 Chapters</title>
+  <title>Study Scrapbook — Business Analytics (7 Chapters)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
@@ -27,8 +27,6 @@
       --pin-red: #d94f4f;
       --pin-blue: #3b82c4;
       --pin-green: #3f9c6d;
-      --pin-amber: #d98f2b;
-      --pin-purple: #7c58b8;
 
       --shadow-card: 0 6px 16px rgba(64, 52, 34, 0.09), 0 2px 4px rgba(64, 52, 34, 0.05);
       --shadow-hover: 0 14px 28px rgba(64, 52, 34, 0.14), 0 4px 10px rgba(64, 52, 34, 0.08);
@@ -54,7 +52,6 @@
       flex-direction: column;
     }
 
-    /* Sticky Top Ribbon */
     .ribbon {
       position: sticky;
       top: 0;
@@ -124,7 +121,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Main Container */
     .container {
       width: 100%;
       max-width: 1080px;
@@ -133,7 +129,6 @@
       flex: 1;
     }
 
-    /* Hero Scrapbook Header */
     .hero {
       position: relative;
       background: var(--paper-card);
@@ -194,13 +189,12 @@
     }
 
     .hero p {
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto 1.5rem;
       color: var(--ink-muted);
       font-size: 0.98rem;
     }
 
-    /* Controls (Search + Filter Pills) */
     .controls {
       display: flex;
       flex-direction: column;
@@ -274,7 +268,6 @@
       border-color: var(--ink);
     }
 
-    /* Dashed Divider */
     .divider {
       display: flex;
       align-items: center;
@@ -292,7 +285,6 @@
       border-top: 1.5px dashed var(--line);
     }
 
-    /* Scrapbook Card Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -323,7 +315,6 @@
       opacity: 0.92;
     }
 
-    /* Washi tape strip per card */
     .washi {
       position: absolute;
       top: -11px;
@@ -339,7 +330,6 @@
       pointer-events: none;
     }
 
-    /* Corner sticky badge */
     .card-top {
       display: flex;
       align-items: center;
@@ -390,7 +380,7 @@
 
     .card-title {
       font-family: "Patrick Hand", cursive, sans-serif;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 400;
       line-height: 1.2;
       margin-bottom: 0.55rem;
@@ -410,17 +400,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.5rem;
       font-size: 0.85rem;
       font-weight: 600;
     }
 
     .card-file {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: var(--ink-muted);
       background: #f4efe4;
       padding: 0.15rem 0.45rem;
       border-radius: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 72%;
     }
 
     .card-cta {
@@ -428,9 +423,10 @@
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
-      padding: 0.2rem 0.55rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 4px;
       background: var(--pill-bg, var(--butter));
+      flex-shrink: 0;
       transition: transform 0.2s ease;
     }
 
@@ -438,7 +434,6 @@
       transform: translateX(3px);
     }
 
-    /* Sticky Note Tip Box */
     .sticky-note {
       position: relative;
       max-width: 720px;
@@ -504,9 +499,7 @@
         padding: 2rem 1.25rem 1.75rem;
         transform: none;
       }
-      .polaroid {
-        transform: none;
-      }
+      .polaroid,
       .sticky-note {
         transform: none;
       }
@@ -532,10 +525,11 @@
   <main class="container">
     <header class="hero">
       <span class="hero-tag">Sổ tay học tập • 7 Chapters</span>
-      <h1>Mục lục tổng hợp 7 chương</h1>
+      <h1>Business Analytics & Data Science</h1>
       <p>
-        Chọn từng thẻ polaroid bên dưới để mở trực tiếp file HTML của từng chương.
-        Đánh dấu ô <strong>Đã đọc</strong> để lưu tiến độ tự động trên trình duyệt.
+        Tổng hợp 7 chương từ nền tảng <strong>Business Analytics</strong>, thư viện <strong>NumPy / Pandas</strong>
+        đến <strong>Hypothesis Testing</strong>, <strong>Regression</strong> và <strong>Time Series Forecasting</strong>.
+        Chọn từng thẻ bên dưới để mở bài học.
       </p>
 
       <div class="controls">
@@ -544,7 +538,7 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="searchInput" class="search-input" type="search" placeholder="Tìm chapter theo số hoặc tiêu đề..." aria-label="Tìm chapter" />
+          <input id="searchInput" class="search-input" type="search" placeholder="Tìm chapter (ví dụ: Pandas, Regression, Time Series)..." aria-label="Tìm chapter" />
         </div>
 
         <div class="filter-row" role="group" aria-label="Lọc theo trạng thái">
@@ -561,10 +555,8 @@
     <div id="emptyState" class="empty-state">Không tìm thấy chapter nào khớp với bộ lọc hiện tại.</div>
 
     <aside class="sticky-note">
-      <strong>Ghi chú nhanh khi deploy lên GitHub Pages</strong>
-      Đặt file <code>index.html</code> này ở thư mục gốc của repo (cùng cấp với các file chapter).
-      Mở file và sửa mảng <code>chapters</code> trong thẻ <code>&lt;script&gt;</code> để khớp đúng
-      <code>title</code>, <code>description</code> và <code>href</code> thật của 7 file trên GitHub.
+      <strong>Mẹo nhỏ khi cập nhật trên GitHub Pages</strong>
+      Tất cả đường dẫn đã được gắn khớp với tên file trong repo. Sau khi push lên GitHub, đợi khoảng 1–2 phút rồi nhấn <code>Ctrl + F5</code> (hoặc <code>Cmd + Shift + R</code> trên Mac) để trình duyệt tải bản mới nhất thay vì bản cũ trong cache.
     </aside>
   </main>
 
@@ -573,15 +565,15 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = "scrapbook_7chapters_progress_v1";
+    const STORAGE_KEY = "scrapbook_ba_7chapters_progress_v2";
 
     const chapters = [
       {
         id: "ch1",
         number: "Chapter 01",
-        title: "Tiêu đề Chương 1",
-        description: "Mô tả ngắn gọn về nội dung chính và các khái niệm cốt lõi của chương 1.",
-        href: "chapter1.html",
+        title: "Business Analytics",
+        description: "Tổng quan về Business Analytics, các cấp độ phân tích dữ liệu và quy trình ra quyết định dựa trên dữ liệu.",
+        href: "./chapter-1-business-analytics.html",
         color: "#d4f1e4",
         tapeColor: "#fef0b3",
         tilt: "-1.1deg",
@@ -590,9 +582,9 @@
       {
         id: "ch2",
         number: "Chapter 02",
-        title: "Tiêu đề Chương 2",
-        description: "Mô tả ngắn gọn về nội dung chính và các khái niệm cốt lõi của chương 2.",
-        href: "chapter2.html",
+        title: "NumPy",
+        description: "Làm việc với ndarray, indexing/slicing, broadcasting và các phép tính đại số tuyến tính cơ bản trong Python.",
+        href: "./chapter-2-numpy.html",
         color: "#d6ecff",
         tapeColor: "#ffd6d6",
         tilt: "0.9deg",
@@ -601,9 +593,9 @@
       {
         id: "ch3",
         number: "Chapter 03",
-        title: "Tiêu đề Chương 3",
-        description: "Mô tả ngắn gọn về nội dung chính và các khái niệm cốt lõi của chương 3.",
-        href: "chapter3.html",
+        title: "Pandas",
+        description: "Thao tác dữ liệu dạng bảng với Series và DataFrame, lọc dữ liệu, groupby và tổng hợp thông tin nhanh chóng.",
+        href: "./chapter-3-pandas.html",
         color: "#fef0b3",
         tapeColor: "#e6dcff",
         tilt: "-0.7deg",
@@ -612,9 +604,9 @@
       {
         id: "ch4",
         number: "Chapter 04",
-        title: "Tiêu đề Chương 4",
-        description: "Mô tả ngắn gọn về nội dung chính và các khái niệm cốt lõi của chương 4.",
-        href: "chapter4.html",
+        title: "Data Preprocessing",
+        description: "Làm sạch dữ liệu: xử lý missing values, outliers, mã hóa biến phân loại (encoding) và chuẩn hóa dữ liệu (scaling).",
+        href: "./chapter-4-data-preprocessing.html",
         color: "#ffd6d6",
         tapeColor: "#d4f1e4",
         tilt: "1.2deg",
@@ -623,9 +615,9 @@
       {
         id: "ch5",
         number: "Chapter 05",
-        title: "Tiêu đề Chương 5",
-        description: "Mô tả ngắn gọn về nội dung chính và các khái niệm cốt lõi của chương 5.",
-        href: "chapter5.html",
+        title: "Tests of Hypothesis",
+        description: "Kiểm định giả thuyết thống kê, p-value, mức ý nghĩa alpha và các kiểm định phổ biến trong phân tích dữ liệu.",
+        href: "./chapter-5-tests-of-hypothesis.html",
         color: "#e6dcff",
         tapeColor: "#ffe3c8",
         tilt: "-0.9deg",
@@ -634,9 +626,9 @@
       {
         id: "ch6",
         number: "Chapter 06",
-        title: "Tiêu đề Chương 6",
-        description: "Mô tả ngắn gọn về nội dung chính và các khái niệm cốt lõi của chương 6.",
-        href: "chapter6.html",
+        title: "Data Mining & Regression",
+        description: "Khám phá dữ liệu (Data Mining) và xây dựng mô hình hồi quy (Linear / Multiple Linear Regression) để dự đoán.",
+        href: "./chapter-6-data-mining-regression.html",
         color: "#ffe3c8",
         tapeColor: "#d6ecff",
         tilt: "0.7deg",
@@ -645,9 +637,9 @@
       {
         id: "ch7",
         number: "Chapter 07",
-        title: "Tiêu đề Chương 7",
-        description: "Mô tả ngắn gọn về nội dung chính và các khái niệm cốt lõi của chương 7.",
-        href: "chapter7.html",
+        title: "Time Series Forecasting",
+        description: "Phân tích chuỗi thời gian (trend, seasonality, noise) và các phương pháp dự báo Time Series Forecasting.",
+        href: "./chapter-7-time-series-forecasting.html",
         color: "#e2f0cb",
         tapeColor: "#fef0b3",
         tilt: "-1deg",
@@ -679,7 +671,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
       } catch {
-        // Ignore storage errors in restricted contexts
+        // Ignore storage errors
       }
     }
 
@@ -735,7 +727,7 @@
             <h2 class="card-title">${ch.title}</h2>
             <p class="card-desc">${ch.description}</p>
             <div class="card-footer">
-              <span class="card-file">${ch.href}</span>
+              <span class="card-file" title="${ch.href.replace('./', '')}">${ch.href.replace('./', '')}</span>
               <span class="card-cta">Mở →</span>
             </div>
           </a>
