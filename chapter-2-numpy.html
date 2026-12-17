@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 2: NumPy — Numerical Python — Scrapbook Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Mali:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --paper: #fbf8f1;
+  --paper-alt: #f4efe4;
+  --card: #fffdf8;
+  --ink: #2b2b2b;
+  --ink-soft: #534d44;
+  --ink-muted: #787064;
+  --rule: #e2d9c8;
+  --grid-dot: rgba(120, 108, 88, 0.16);
+  --shadow-sm: 0 2px 6px rgba(62, 48, 28, 0.08);
+  --shadow-md: 0 8px 22px rgba(62, 48, 28, 0.11);
+  --shadow-lg: 0 14px 32px rgba(62, 48, 28, 0.14);
+
+  /* Soft Pastel Scrapbook Palette */
+  --butter: #fff4b8;
+  --butter-border: #e6d16a;
+  --mint: #dff6ea;
+  --mint-border: #82cca7;
+  --coral: #ffe4e1;
+  --coral-border: #e7968d;
+  --sky: #e0f2fe;
+  --sky-border: #7cc4fa;
+  --lavender: #efe9ff;
+  --lavender-border: #b39ddb;
+  --peach: #ffedd5;
+  --peach-border: #f0b175;
+
+  /* Chapter Accent (overridden per chapter) */
+  --accent: #3b82a6;
+  --accent-bg: #e0f2fe;
+  --accent-soft: #c7e6fa;
+  --accent-dark: #215774;
+
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.68;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    linear-gradient(to right, rgba(160, 145, 120, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px, 110px 110px;
+  overflow-x: hidden;
+}
+
+/* Reading Progress Bar */
+#progress-wrap {
+  position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+  background: rgba(200, 188, 165, 0.35); z-index: 1000;
+}
+#progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), #e6a23c, #59b389);
+  transition: width 0.08s linear;
+}
+
+/* Sticky Navigation Ribbon */
+.ribbon-nav {
+  position: sticky; top: 4px; z-index: 900;
+  max-width: 1120px; margin: 0 auto;
+  padding: 0 14px;
+}
+.ribbon-inner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: thin;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed var(--rule);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.ribbon-brand {
+  font-family: var(--font-hand);
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-dark);
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1.5px dashed var(--rule);
+  text-decoration: none;
+}
+.ribbon-links {
+  display: flex; align-items: center; gap: 6px; flex: 1;
+}
+.ribbon-links a {
+  font-size: 0.84rem; font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+}
+.ribbon-links a:hover, .ribbon-links a.active {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.ch-switcher {
+  display: flex; gap: 4px; margin-left: auto; padding-left: 8px;
+  border-left: 1.5px dashed var(--rule);
+}
+.ch-pill {
+  font-size: 0.74rem; font-weight: 600;
+  padding: 3px 7px; border-radius: 6px;
+  text-decoration: none; color: var(--ink-muted);
+  background: var(--paper-alt); border: 1px solid var(--rule);
+  transition: all 0.15s;
+}
+.ch-pill:hover { background: var(--butter); color: var(--ink); }
+.ch-pill.current {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+}
+
+/* Main Container */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 26px 18px 80px;
+}
+
+/* Hero / Chapter Cover (Polaroid Scrapbook Header) */
+.hero-sheet {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 44px 36px 34px;
+  margin: 18px 0 36px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-0.35deg);
+  transition: transform 0.25s ease;
+}
+.hero-sheet:hover { transform: rotate(0deg); }
+.hero-sheet::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom, transparent, transparent 31px, rgba(168, 194, 214, 0.22) 32px
+  );
+  opacity: 0.55;
+}
+.hero-content { position: relative; z-index: 1; }
+.badge-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.ch-stamp {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.05rem; letter-spacing: 0.04em;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 2px 12px;
+  transform: rotate(-1.5deg);
+}
+.lang-badge {
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--butter); color: #614f08;
+  border: 1px dashed var(--butter-border);
+  border-radius: 999px; padding: 3px 10px;
+}
+.hero-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+  line-height: 1.15;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+.hero-subtitle {
+  font-size: 1.04rem;
+  color: var(--ink-soft);
+  max-width: 780px;
+  margin: 0 0 22px;
+}
+.hero-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* Washi Tape Decorations */
+.washi {
+  position: absolute; height: 26px; width: 118px;
+  border-radius: 3px;
+  opacity: 0.78;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border-left: 2px dotted rgba(255,255,255,0.65);
+  border-right: 2px dotted rgba(255,255,255,0.65);
+}
+.washi.top-left { top: -12px; left: 26px; transform: rotate(-6deg); }
+.washi.top-right { top: -12px; right: 28px; transform: rotate(5deg); }
+.washi.top-center { top: -13px; left: 50%; margin-left: -60px; transform: rotate(-2deg); }
+.washi.mint {
+  background: repeating-linear-gradient(45deg, rgba(130,204,167,0.75), rgba(130,204,167,0.75) 8px, rgba(200,240,219,0.8) 8px, rgba(200,240,219,0.8) 16px);
+}
+.washi.coral {
+  background: repeating-linear-gradient(-45deg, rgba(239,154,144,0.72), rgba(239,154,144,0.72) 8px, rgba(255,214,209,0.78) 8px, rgba(255,214,209,0.78) 16px);
+}
+.washi.sky {
+  background: repeating-linear-gradient(45deg, rgba(124,196,250,0.72), rgba(124,196,250,0.72) 10px, rgba(210,237,255,0.8) 10px, rgba(210,237,255,0.8) 20px);
+}
+.washi.butter {
+  background: repeating-linear-gradient(-45deg, rgba(238,214,102,0.76), rgba(238,214,102,0.76) 7px, rgba(255,246,196,0.82) 7px, rgba(255,246,196,0.82) 14px);
+}
+.washi.lavender {
+  background: repeating-linear-gradient(45deg, rgba(179,157,219,0.72), rgba(179,157,219,0.72) 8px, rgba(232,223,252,0.8) 8px, rgba(232,223,252,0.8) 16px);
+}
+.washi.peach {
+  background: repeating-linear-gradient(-45deg, rgba(240,177,117,0.72), rgba(240,177,117,0.72) 9px, rgba(255,233,210,0.8) 9px, rgba(255,233,210,0.8) 18px);
+}
+
+/* Sticky Notes / Callouts */
+.sticky {
+  position: relative;
+  border-radius: 6px 14px 10px 10px;
+  padding: 18px 22px 16px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticky:hover { transform: translateY(-2px) rotate(0deg) !important; box-shadow: var(--shadow-md); }
+.sticky::after {
+  content: "●";
+  position: absolute; top: 8px; right: 12px;
+  font-size: 13px; opacity: 0.45;
+}
+.sticky.abstract { background: var(--sky); border-left: 5px solid var(--sky-border); }
+.sticky.tip { background: var(--mint); border-left: 5px solid var(--mint-border); transform: rotate(0.4deg); }
+.sticky.warning { background: var(--coral); border-left: 5px solid var(--coral-border); transform: rotate(-0.4deg); }
+.sticky.example { background: var(--butter); border-left: 5px solid var(--butter-border); transform: rotate(0.3deg); }
+.sticky.note { background: var(--lavender); border-left: 5px solid var(--lavender-border); }
+.sticky.peach { background: var(--peach); border-left: 5px solid var(--peach-border); }
+
+.sticky-title {
+  font-family: var(--font-hand);
+  font-size: 1.24rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.sticky p:last-child, .sticky ul:last-child, .sticky ol:last-child { margin-bottom: 0; }
+
+/* Section Cards (Polaroid / Notebook Page) */
+.section-card {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 32px 32px 26px;
+  margin: 34px 0;
+  box-shadow: var(--shadow-md);
+}
+.section-header {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 2px dashed var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+.sec-num {
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  color: var(--accent-dark);
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft);
+  padding: 0px 12px;
+  border-radius: 10px;
+  transform: rotate(-2deg);
+  flex-shrink: 0;
+}
+h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+  margin: 0;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h3 {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  margin: 26px 0 10px;
+  color: var(--accent-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+h3::before {
+  content: "";
+  display: inline-block; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 3px;
+  transform: rotate(45deg); flex-shrink: 0;
+}
+h4 {
+  font-size: 1.04rem; font-weight: 700;
+  margin: 18px 0 8px; color: var(--ink);
+}
+
+/* Marker Highlight */
+mark.hl {
+  background: linear-gradient(104deg, rgba(255,244,184,0) 0.9%, rgba(255,235,120,0.85) 2.4%, rgba(255,235,120,0.65) 94%, rgba(255,244,184,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-mint {
+  background: linear-gradient(104deg, rgba(190,242,216,0) 0.9%, rgba(169,235,202,0.85) 2.4%, rgba(169,235,202,0.6) 94%, rgba(190,242,216,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-sky {
+  background: linear-gradient(104deg, rgba(186,230,253,0) 0.9%, rgba(186,230,253,0.85) 2.4%, rgba(186,230,253,0.6) 94%, rgba(186,230,253,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+
+/* Polaroid Diagram Frame */
+.diagram-polaroid {
+  background: #fff;
+  border: 1.5px solid #dfd7c6;
+  border-radius: 10px;
+  padding: 16px 16px 12px;
+  margin: 22px 0;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  text-align: center;
+}
+.diagram-polaroid svg {
+  max-width: 100%; height: auto; display: block; margin: 0 auto;
+}
+.diagram-caption {
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #ebe3d3;
+}
+
+/* Ruled Notebook Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.92rem; text-align: left;
+}
+thead th {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 700;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--accent-soft);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px dashed #e6dfd0;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #fdfaf3; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fff9e6; }
+table.compact td, table.compact th { padding: 7px 10px; font-size: 0.86rem; }
+
+/* Code Blocks (Index Card Style) */
+.code-card {
+  margin: 18px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #2e3440;
+  box-shadow: var(--shadow-sm);
+  background: #1f2430;
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 14px;
+  background: #2b3242;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-bottom: 1px solid #3b4459;
+}
+.code-dots { display: flex; gap: 6px; align-items: center; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.code-dots .d1 { background: #f28b82; }
+.code-dots .d2 { background: #fdd663; }
+.code-dots .d3 { background: #81c995; }
+.copy-btn {
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.74rem; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+pre.code-body {
+  margin: 0; padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem; line-height: 1.58;
+  color: #e6edf3;
+}
+/* Lightweight Syntax Highlight */
+.tok-kw { color: #ffab70; font-weight: 600; }
+.tok-fn { color: #b392f0; }
+.tok-str { color: #9ecbff; }
+.tok-com { color: #7f8c9f; font-style: italic; }
+.tok-num { color: #79b8ff; }
+
+/* Inline Code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f0eadc;
+  color: #8c3420;
+  padding: 1.5px 5.5px;
+  border-radius: 5px;
+  border: 1px solid #e3dac6;
+}
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+
+/* Math Typography (100% offline crisp equations) */
+.math-box {
+  background: #faf6eb;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 13px 18px;
+  margin: 14px 0;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.07rem;
+  color: #1f1f1f;
+  overflow-x: auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
+.math-inline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  padding: 0 2px;
+}
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15;
+}
+.frac > span:first-child {
+  border-bottom: 1.3px solid #2b2b2b; padding: 0 5px 2px;
+}
+.frac > span:last-child { padding: 2px 5px 0; }
+.sqrt {
+  display: inline-flex; align-items: center; vertical-align: middle;
+}
+.sqrt-rad { font-size: 1.25em; margin-right: 1px; line-height: 1; }
+.sqrt-body {
+  border-top: 1.3px solid #2b2b2b; padding: 2px 4px 0 3px;
+}
+.matrix {
+  display: inline-grid; gap: 2px 12px;
+  border-left: 2px solid #2b2b2b; border-right: 2px solid #2b2b2b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  vertical-align: middle;
+  font-style: normal;
+}
+.cases-box {
+  display: inline-flex; align-items: center;
+  border-left: 2.5px solid #2b2b2b; border-radius: 8px 0 0 8px;
+  padding: 4px 12px; text-align: left; flex-direction: column; gap: 4px;
+}
+
+/* Interactive Lab Panel */
+.lab-card {
+  position: relative;
+  background: linear-gradient(135deg, #fffef9 0%, #f5f9fc 100%);
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  padding: 24px 24px 22px;
+  margin: 26px 0;
+  box-shadow: var(--shadow-md);
+}
+.lab-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--accent-soft);
+}
+.lab-title {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--accent-dark);
+  margin: 0;
+}
+.lab-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--accent); color: #fff;
+  padding: 3px 9px; border-radius: 999px;
+}
+.lab-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; align-items: start;
+}
+.control-group {
+  background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 13px;
+}
+.control-group label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px;
+}
+.control-group label .val {
+  font-family: var(--font-mono); color: var(--accent-dark);
+  background: var(--accent-bg); padding: 1px 7px; border-radius: 6px; font-size: 0.83rem;
+}
+.control-group input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.control-group input[type=number], .control-group input[type=text], .control-group select {
+  width: 100%; padding: 6px 9px; border: 1.5px solid #d7cfc0; border-radius: 7px;
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink); background: #fffdf9;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 9px; border: 1.5px solid var(--accent-dark);
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 0.86rem;
+  font-family: var(--font-body); cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+.btn.secondary {
+  background: #fff; color: var(--accent-dark); border-color: var(--accent);
+}
+.btn.secondary:hover { background: var(--accent-bg); }
+.btn.sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.kpi {
+  background: #fff; border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 12px; text-align: center;
+}
+.kpi .k-label { font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .k-val { font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; color: var(--accent-dark); margin-top: 3px; }
+.kpi.good { background: var(--mint); border-color: var(--mint-border); }
+.kpi.good .k-val { color: #196b45; }
+.kpi.warn { background: var(--coral); border-color: var(--coral-border); }
+.kpi.warn .k-val { color: #9c2b23; }
+.kpi.hi { background: var(--butter); border-color: var(--butter-border); }
+.kpi.hi .k-val { color: #745b00; }
+
+/* Card Grids & Step Strips */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: #fffdf8; border: 1.5px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+}
+.mini-card h4 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--font-hand); font-size: 1.2rem; }
+.mini-card p { margin: 0; font-size: 0.92rem; }
+
+.step-list { counter-reset: st; list-style: none; padding: 0; margin: 14px 0; }
+.step-list li {
+  counter-increment: st;
+  position: relative; padding: 10px 14px 10px 46px;
+  margin-bottom: 10px;
+  background: #fffdf8; border: 1px solid var(--rule); border-radius: 10px;
+}
+.step-list li::before {
+  content: counter(st);
+  position: absolute; left: 12px; top: 10px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-hand); font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Collapsible Details */
+details.scrap-fold {
+  background: #faf6ec;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+details.scrap-fold summary {
+  cursor: pointer; font-weight: 700; color: var(--accent-dark);
+  font-family: var(--font-hand); font-size: 1.15rem;
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.scrap-fold summary::before { content: "▸"; transition: transform 0.2s; }
+details.scrap-fold[open] summary::before { transform: rotate(90deg); }
+details.scrap-fold .fold-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #dfd5c2; }
+
+/* Quiz Widget */
+.quiz-box {
+  background: var(--paper-alt); border: 1.5px dashed var(--rule);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.quiz-q { font-weight: 700; margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  text-align: left; background: #fff; border: 1.5px solid #ddd3bf;
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.9rem; color: var(--ink);
+  transition: all 0.15s;
+}
+.quiz-opt:hover { background: var(--accent-bg); border-color: var(--accent); }
+.quiz-opt.correct { background: var(--mint); border-color: var(--mint-border); font-weight: 600; }
+.quiz-opt.wrong { background: var(--coral); border-color: var(--coral-border); }
+.quiz-feedback { font-size: 0.87rem; margin-top: 8px; font-style: italic; color: var(--ink-soft); }
+
+/* Chapter Footer Nav */
+.chapter-footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 40px; padding: 18px 24px;
+  background: var(--card); border: 1.5px dashed var(--rule); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-link {
+  text-decoration: none; color: var(--accent-dark); font-weight: 600;
+  font-family: var(--font-hand); font-size: 1.2rem;
+  padding: 6px 14px; border-radius: 10px; background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft); transition: all 0.15s;
+}
+.nav-link:hover { background: var(--accent); color: #fff; }
+.footer-note { font-size: 0.84rem; color: var(--ink-muted); text-align: center; margin-top: 18px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .hero-sheet, .section-card { padding: 24px 18px 20px; }
+  .hero-sheet { transform: none; }
+  .ch-switcher { display: none; }
+  .lab-card { padding: 16px 14px; }
+}
+@media print {
+  .ribbon-nav, #progress-wrap, .btn, .copy-btn { display: none !important; }
+  body { background: #fff; }
+  .section-card, .hero-sheet { box-shadow: none; break-inside: avoid; }
+}
+
+:root {
+  --accent: #2e7d5b;
+  --accent-bg: #e0f5ec;
+  --accent-soft: #b3e0cc;
+  --accent-dark: #1b543c;
+}
+</style>
+</head>
+<body>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<nav class="ribbon-nav" aria-label="Chapter Navigation">
+  <div class="ribbon-inner">
+    <a class="ribbon-brand" href="#top">📓 Ch 2</a>
+    <div class="ribbon-links"><a href="#sec-1">1. Big Picture</a><a href="#sec-2">2. ndarray</a><a href="#sec-3">3. Creation & Indexing</a><a href="#sec-4">4. Broadcasting</a><a href="#sec-5">5. Stats & Sets</a><a href="#sec-6">6. Linear Algebra</a><a href="#sec-7">7. End-to-End</a></div>
+    <div class="ch-switcher"><a class="ch-pill" href="chapter-1-business-analytics.html" title="Business Analytics">Ch 1</a><a class="ch-pill current" href="chapter-2-numpy.html" title="NumPy">Ch 2</a><a class="ch-pill" href="chapter-3-pandas.html" title="Pandas">Ch 3</a><a class="ch-pill" href="chapter-4-data-preprocessing.html" title="Data Preprocessing">Ch 4</a><a class="ch-pill" href="chapter-5-tests-of-hypothesis.html" title="Tests of Hypothesis">Ch 5</a><a class="ch-pill" href="chapter-6-data-mining-regression.html" title="Data Mining & Regression">Ch 6</a><a class="ch-pill" href="chapter-7-time-series-forecasting.html" title="Time-Series & Forecasting">Ch 7</a></div>
+  </div>
+</nav>
+
+<main class="page" id="top">
+  <header class="hero-sheet">
+    <div class="washi top-left mint"></div>
+    <div class="washi top-right peach"></div>
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="ch-stamp">Chapter 2 / 7</span>
+        <span class="lang-badge">🇻🇳 Việt hóa • Giữ từ chuyên ngành</span>
+      </div>
+      <h1 class="hero-title">NumPy — Numerical Python</h1>
+      <p class="hero-subtitle">Động cơ mảng đa chiều, vectorization, broadcasting và mô phỏng Monte Carlo hiệu năng cao.</p>
+      
+<div class="sticky abstract">
+  <div class="sticky-title">📌 Chapter Overview — Tổng quan chương</div>
+  <p><b>Central question (Câu hỏi trọng tâm):</b> Làm thế nào <b>NumPy</b> vượt qua giới hạn bộ nhớ và tốc độ của Python <code>list</code> thông thường để tính toán vector hóa (<i>vectorized</i>) siêu nhanh trên tập dữ liệu lớn?</p>
+  <p><b>You should already know (Kiến thức nền):</b> Cú pháp Python cơ bản (<code>list</code>, <code>tuple</code>, vòng lặp, indexing) và đại số tuyến tính căn bản (vector, ma trận, hệ phương trình tuyến tính).</p>
+  <p><b>By the end, you can (Mục tiêu đầu ra):</b></p>
+  <ul>
+    <li>Giải thích tại sao <code>ndarray</code> của NumPy vượt trội Python <code>list</code> về bố cục bộ nhớ và tốc độ thực thi.</li>
+    <li>Khởi tạo, kiểm tra, đánh chỉ mục (<i>indexing</i>), cắt lát (<i>slicing</i>) và biến hình (<i>reshaping</i>) mảng 1D, 2D và 3D.</li>
+    <li>Áp dụng quy tắc <b>broadcasting</b> và hàm phổ dụng (<code>ufuncs</code>) để loại bỏ vòng lặp <code>for</code> tường minh trong Python.</li>
+    <li>Thực hiện thống kê tổng hợp theo trục (<i>axis</i>), lọc điều kiện (<code>np.where</code>, <code>np.extract</code>), phép toán tập hợp và cấu trúc <code>dtype</code> tùy chỉnh.</li>
+    <li>Giải hệ phương trình tuyến tính bằng đại số ma trận (<code>np.dot</code>, <code>np.linalg.pinv</code>, <code>np.transpose</code>).</li>
+  </ul>
+</div>
+
+    </div>
+  </header>
+
+  
+<section class="section-card" id="sec-1">
+  <div class="washi top-center mint"></div>
+  <div class="section-header"><span class="sec-num">01</span><h2>The Big Picture — Tại sao cần NumPy?</h2></div>
+  <p>Giả sử bạn phân tích dữ liệu bán hàng ngày của <b>FreshMart</b> với <b>10,000 sản phẩm</b> × <b>50 cửa hàng</b> × <b>365 ngày</b> — hơn <b>182 triệu</b> bản ghi giá và số lượng. Nếu lưu bằng Python <code>list</code> chuẩn và tính doanh thu bằng vòng lặp <code>for</code> lồng nhau, script sẽ chạy rất chậm và ngốn RAM khủng khiếp vì mỗi số nguyên là một Python object đầy đủ chứa metadata kiểu dữ liệu, reference count và con trỏ nằm rải rác trong bộ nhớ.</p>
+  <p><b>NumPy (Numerical Python)</b> giải quyết nút thắt này bằng cách lưu dữ liệu số đồng nhất trong một khối bộ nhớ liền kề và thực thi phép toán trong mã C đã biên dịch. Xuyên suốt chương, chúng ta sẽ xây dựng động cơ tính toán số cho FreshMart từ vector 1D đến tensor 3D, mô phỏng rủi ro <b>Monte Carlo</b> và bộ giải hệ phương trình ma trận.</p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 860 118" width="840" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2e7d5b"/></marker></defs>
+      <g text-anchor="middle">
+        <rect x="8" y="24" width="144" height="68" rx="10" fill="#ffebee" stroke="#c62828" stroke-width="1.8"/><text x="80" y="52" font-size="11.5" font-weight="700" fill="#8e1b1b">Memory Bottleneck</text><text x="80" y="70" font-size="10.2" fill="#6b3333">Python Lists (chậm)</text>
+        <line x1="152" y1="58" x2="178" y2="58" stroke="#2e7d5b" stroke-width="2" marker-end="url(#arr2)"/>
+        <rect x="180" y="24" width="148" height="68" rx="10" fill="#e0f5ec" stroke="#2e7d5b" stroke-width="1.8"/><text x="254" y="52" font-size="11.5" font-weight="700" fill="#1b543c">ndarray Architecture</text><text x="254" y="70" font-size="10.2" fill="#2c634b">Contiguous C-Types</text>
+        <line x1="328" y1="58" x2="354" y2="58" stroke="#2e7d5b" stroke-width="2" marker-end="url(#arr2)"/>
+        <rect x="356" y="24" width="148" height="68" rx="10" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.8"/><text x="430" y="52" font-size="11.5" font-weight="700" fill="#6b5608">1D &amp; N-D Ops</text><text x="430" y="70" font-size="10.2" fill="#5e5210">Indexing, Slicing, Reshape</text>
+        <line x1="504" y1="58" x2="530" y2="58" stroke="#2e7d5b" stroke-width="2" marker-end="url(#arr2)"/>
+        <rect x="532" y="24" width="148" height="68" rx="10" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.8"/><text x="606" y="52" font-size="11.5" font-weight="700" fill="#1b556a">Vectorized Ops</text><text x="606" y="70" font-size="10.2" fill="#2c5d70">Broadcasting &amp; Stats</text>
+        <line x1="680" y1="58" x2="706" y2="58" stroke="#2e7d5b" stroke-width="2" marker-end="url(#arr2)"/>
+        <rect x="708" y="24" width="144" height="68" rx="10" fill="#efe9ff" stroke="#8b73ba" stroke-width="2"/><text x="780" y="50" font-size="11.5" font-weight="700" fill="#4f3d73">Linear Algebra &amp;</text><text x="780" y="66" font-size="11.5" font-weight="700" fill="#4f3d73">Simulation</text><text x="780" y="82" font-size="9.8" fill="#5b4d78">Monte Carlo &amp; Solvers</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">Hình 2.1: Lộ trình làm chủ NumPy từ bộ nhớ đến đại số tuyến tính</div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-2">
+  <div class="washi top-left sky"></div>
+  <div class="section-header"><span class="sec-num">02</span><h2>The <code>ndarray</code> Architecture</h2></div>
+  <h3>2.1. Why Python Lists Fail at Scale</h3>
+  <p>Một Python <code>list</code> tiêu chuẩn là mảng các con trỏ. Mỗi con trỏ trỏ đến một <code>PyObject</code> riêng biệt bọc giá trị thô cùng metadata (<code>__getattr__</code>, <code>__setattr__</code>, <code>__str__</code>, refcount, type info). <b>NumPy</b> thay cấu trúc rải rác đó bằng <mark class="hl-mint">ndarray (N-dimensional array)</mark> — vùng chứa đa chiều kích thước cố định, nơi mọi phần tử chiếm cùng số byte và cùng <code>dtype</code>.</p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 800 225" width="780" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <rect x="14" y="14" width="380" height="196" rx="12" fill="#fff5f5" stroke="#d97d73" stroke-width="1.8" stroke-dasharray="5 3"/>
+      <text x="204" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9c2b23">Python List (Scattered Pointers + Metadata)</text>
+      <rect x="34" y="60" width="90" height="32" rx="6" fill="#ffe4e1" stroke="#c96f65"/><text x="79" y="80" text-anchor="middle" font-size="11" font-weight="600">Pointer 0</text>
+      <rect x="34" y="106" width="90" height="32" rx="6" fill="#ffe4e1" stroke="#c96f65"/><text x="79" y="126" text-anchor="middle" font-size="11" font-weight="600">Pointer 1</text>
+      <rect x="34" y="152" width="90" height="32" rx="6" fill="#ffe4e1" stroke="#c96f65"/><text x="79" y="172" text-anchor="middle" font-size="11" font-weight="600">Pointer 2</text>
+      <line x1="124" y1="76" x2="178" y2="66" stroke="#9c2b23" stroke-width="1.6"/>
+      <line x1="124" y1="122" x2="178" y2="122" stroke="#9c2b23" stroke-width="1.6"/>
+      <line x1="124" y1="168" x2="178" y2="174" stroke="#9c2b23" stroke-width="1.6"/>
+      <rect x="180" y="50" width="196" height="34" rx="7" fill="#fff" stroke="#c96f65"/><text x="278" y="71" text-anchor="middle" font-size="10.2">PyObject: value=4 + refcnt + type</text>
+      <rect x="180" y="105" width="196" height="34" rx="7" fill="#fff" stroke="#c96f65"/><text x="278" y="126" text-anchor="middle" font-size="10.2">PyObject: value=4 + refcnt + type</text>
+      <rect x="180" y="156" width="196" height="34" rx="7" fill="#fff" stroke="#c96f65"/><text x="278" y="177" text-anchor="middle" font-size="10.2">PyObject: value=4 + refcnt + type</text>
+      <rect x="424" y="14" width="362" height="196" rx="12" fill="#f1fbf6" stroke="#2e7d5b" stroke-width="2"/>
+      <text x="605" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b543c">NumPy ndarray (Contiguous C Memory)</text>
+      <text x="605" y="72" text-anchor="middle" font-size="11" fill="#2b2b2b">Khối bộ nhớ liền kề — uniform dtype: int32</text>
+      <g transform="translate(465, 92)">
+        <rect x="0" y="0" width="94" height="58" rx="4" fill="#dff6ea" stroke="#2e7d5b" stroke-width="2"/><text x="47" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1b543c">4</text>
+        <rect x="94" y="0" width="94" height="58" rx="4" fill="#dff6ea" stroke="#2e7d5b" stroke-width="2"/><text x="141" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1b543c">4</text>
+        <rect x="188" y="0" width="94" height="58" rx="4" fill="#dff6ea" stroke="#2e7d5b" stroke-width="2"/><text x="235" y="35" text-anchor="middle" font-size="22" font-weight="700" fill="#1b543c">4</text>
+        <text x="47" y="78" text-anchor="middle" font-size="10" fill="#534d44">4 bytes</text><text x="141" y="78" text-anchor="middle" font-size="10" fill="#534d44">4 bytes</text><text x="235" y="78" text-anchor="middle" font-size="10" fill="#534d44">4 bytes</text>
+      </g>
+      <text x="605" y="192" text-anchor="middle" font-size="10.5" fill="#1b543c" font-weight="600">⚡ C loops trực tiếp — không type-checking từng phần tử</text>
+    </svg>
+    <div class="diagram-caption">Hình 2.2: So sánh bố cục bộ nhớ của Python List và NumPy ndarray</div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">install_and_import.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-com"># Terminal installation: pip install numpy</span>
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Converting a Python list of FreshMart item prices into an ndarray</span>
+price_list = [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>]
+arr = np.array(price_list)
+
+<span class="tok-kw">print</span>(np.sum(arr))  <span class="tok-com"># Output: 6 (computed via compiled C loop)</span></code></pre>
+</div>
+  <div class="sticky warning">
+    <div class="sticky-title">⚠️ Homogeneity Constraint (Ràng buộc đồng nhất kiểu)</div>
+    <p>Khác với Python <code>list</code> cho phép trộn chuỗi, số thực và số nguyên, một <code>ndarray</code> chuẩn yêu cầu mọi phần tử cùng <code>dtype</code>. Nếu bạn truyền <code>[1, 2.5, 3]</code>, NumPy tự động ép kiểu lên (<i>upcast</i>) toàn bộ mảng thành <code>float64</code>.</p>
+  </div>
+
+  <h3>2.2. Dimensions, Axes, and Shape</h3>
+  <p>Bốn thuộc tính siêu dữ liệu cốt lõi: <code>ndim</code> (số trục/chiều), <code>shape</code> (tuple độ dài từng trục), <code>size</code> (tổng số phần tử) và <code>dtype</code> (kiểu dữ liệu như <code>int32</code>, <code>float64</code>).</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Dimensionality</th><th>Conceptual Structure</th><th>Axis Mapping</th><th>Example Shape</th></tr></thead>
+      <tbody>
+        <tr><td><b>1D Array</b></td><td>Một hàng/vector giá trị</td><td><code>axis 0</code> chạy dọc các phần tử</td><td><code>(6,)</code> — 6 phần tử</td></tr>
+        <tr><td><b>2D Array</b></td><td>Ma trận (bảng hàng &amp; cột)</td><td><code>axis 0</code> = hàng (dọc), <code>axis 1</code> = cột (ngang)</td><td><code>(2, 3)</code> — 2 hàng, 3 cột</td></tr>
+        <tr><td><b>3D Array</b></td><td>Chồng nhiều ma trận (tensor)</td><td><code>axis 0</code> = depth/sheets, <code>axis 1</code> = hàng, <code>axis 2</code> = cột</td><td><code>(4, 3, 2)</code> — 4 bảng 3×2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">array_metadata.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+array_1 = np.array([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>])
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Shape:&quot;</span>, array_1.shape)     <span class="tok-com"># (3,)</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Dimensions:&quot;</span>, array_1.ndim) <span class="tok-com"># 1</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Type:&quot;</span>, type(array_1))      <span class="tok-com"># &lt;class &#x27;numpy.ndarray&#x27;&gt;</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Dtype:&quot;</span>, array_1.dtype)     <span class="tok-com"># int32 (hoặc int64 tùy HĐH)</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Size:&quot;</span>, array_1.size)       <span class="tok-com"># 3</span>
+
+<span class="tok-com"># Explicitly specifying dtype during creation</span>
+array_2 = np.array([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>], dtype=float)
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Explicit dtype:&quot;</span>, array_2.dtype)  <span class="tok-com"># float64</span></code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-3">
+  <div class="washi top-right butter"></div>
+  <div class="section-header"><span class="sec-num">03</span><h2>Array Creation &amp; Structural Manipulation</h2></div>
+  <h3>3.1. Deterministic Array Constructors</h3>
+  <ol class="step-list">
+    <li><b><code>np.array</code> vs. <code>np.asarray</code>:</b> Đều chuyển <code>list</code>/<code>tuple</code> thành mảng; <code>np.array</code> mặc định tạo bản sao, còn <code>np.asarray</code> tránh sao chép nếu đầu vào vốn đã là <code>ndarray</code> tương thích.</li>
+    <li><b><code>np.zeros</code> &amp; <code>np.ones</code>:</b> Cấp phát sẵn mảng toàn <code>0</code> hoặc <code>1</code> (mặc định <code>float64</code> nếu không chỉ định <code>dtype</code>).</li>
+    <li><b><code>np.arange(start, stop, step)</code>:</b> Sinh dãy cách đều trong nửa khoảng <code>[start, stop)</code>.</li>
+    <li><b><code>np.linspace(start, stop, num, endpoint=True)</code>:</b> Sinh chính xác <code>num</code> điểm cách đều; đặt <code>endpoint=False</code> để bỏ giá trị <code>stop</code>.</li>
+  </ol>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">constructors.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># 1. From tuple using asarray</span>
+t = (<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>)
+a = np.asarray(t)  <span class="tok-com"># array([1, 2, 3])</span>
+
+<span class="tok-com"># 2. Zeros and Ones (1D and 2D)</span>
+arr_0 = np.zeros(<span class="tok-num">5</span>, dtype=int)     <span class="tok-com"># array([0, 0, 0, 0, 0])</span>
+arr_1 = np.ones((<span class="tok-num">2</span>, <span class="tok-num">3</span>))            <span class="tok-com"># 2x3 float64 array of 1.0s</span>
+
+<span class="tok-com"># 3. arange(start, stop, step)</span>
+step_arr = np.arange(<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">2</span>)    <span class="tok-com"># array([10, 12, 14, 16, 18])</span>
+
+<span class="tok-com"># 4. linspace(start, stop, num, endpoint)</span>
+lin_inc = np.linspace(<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">5</span>)                  <span class="tok-com"># [10., 12.5, 15., 17.5, 20.]</span>
+lin_exc = np.linspace(<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">5</span>, endpoint=<span class="tok-kw">False</span>)  <span class="tok-com"># [10., 12., 14., 16., 18.]</span></code></pre>
+</div>
+
+  <h3>3.2. Random Generation &amp; Monte Carlo Risk Simulation</h3>
+  <p>Module <code>np.random</code> sinh mẫu giả ngẫu nhiên; luôn đặt <code>np.random.seed(1)</code> để cố định trạng thái giúp tái lập kết quả (<i>reproducibility</i>):</p>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">random_sampling.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+np.random.seed(<span class="tok-num">1</span>)
+
+<span class="tok-com"># Uniform [0, 1) matrix of shape (3, 2)</span>
+u = np.random.rand(<span class="tok-num">3</span>, <span class="tok-num">2</span>)
+
+<span class="tok-com"># Discrete integers in [1, 5) of shape (2, 3)</span>
+ints = np.random.randint(low=<span class="tok-num">1</span>, high=<span class="tok-num">5</span>, size=(<span class="tok-num">2</span>, <span class="tok-num">3</span>))
+
+<span class="tok-com"># 1,000 samples from Normal(mean=6, std=0.2)</span>
+norm_samples = np.random.normal(<span class="tok-num">6</span>, <span class="tok-num">0.2</span>, <span class="tok-num">1000</span>)</code></pre>
+</div>
+  <div class="sticky example">
+    <div class="sticky-title">🎲 Application: 6 bước Monte Carlo Risk Analysis</div>
+    <p><b>Risk</b> là khả năng xảy ra kết quả bất lợi kèm mức độ nghiêm trọng. <b>Monte Carlo simulation</b> gồm 6 bước: (1) Xây dựng mô hình (<span class="math-inline">Profit = (Price − Cost) × Demand − Fixed Cost</span>) → (2) Gán phân phối xác suất cho biến bất định (vd: <code>np.random.normal</code>) → (3) Xác định biến đầu ra → (4) Chọn số lượt mô phỏng (vd: N = 10,000) → (5) Sinh bảng kết quả bằng mảng vector hóa → (6) Tính thống kê tóm tắt (mean, percentiles, CI, histogram).</p>
+  </div>
+
+  <h3>3.3. Indexing, Slicing, Mutating &amp; Reshaping</h3>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">indexing_reshaping.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># 1D Indexing, Slicing, and Updating</span>
+arr_1d = np.array([<span class="tok-num">88</span>, <span class="tok-num">19</span>, <span class="tok-num">46</span>, <span class="tok-num">74</span>, <span class="tok-num">94</span>])
+arr_1d[<span class="tok-num">1</span>] = <span class="tok-num">250</span>               <span class="tok-com"># [88, 250, 46, 74, 94]</span>
+<span class="tok-kw">print</span>(arr_1d[-<span class="tok-num">1</span>])             <span class="tok-com"># 94</span>
+
+s = slice(<span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-num">2</span>)            <span class="tok-com"># Indices 1 and 3</span>
+<span class="tok-kw">print</span>(arr_1d[s])              <span class="tok-com"># [250, 74]</span>
+
+<span class="tok-com"># 2D Slicing on a 6x6 grid</span>
+grid = np.arange(<span class="tok-num">36</span>).reshape(<span class="tok-num">6</span>, <span class="tok-num">6</span>)
+<span class="tok-kw">print</span>(grid[<span class="tok-num">0</span>, <span class="tok-num">3</span>:<span class="tok-num">5</span>])           <span class="tok-com"># Row 0, cols 3..4 -&gt; [3, 4]</span>
+<span class="tok-kw">print</span>(grid[:, <span class="tok-num">2</span>])             <span class="tok-com"># All rows, col 2 -&gt; [2, 8, 14, 20, 26, 32]</span>
+<span class="tok-kw">print</span>(grid[<span class="tok-num">2</span>::<span class="tok-num">2</span>, ::<span class="tok-num">2</span>])        <span class="tok-com"># Every 2nd row from 2, every 2nd col</span>
+
+<span class="tok-com"># 3D Indexing: [sheet, row, col]</span>
+tensor_3d = np.arange(<span class="tok-num">24</span>).reshape(<span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>)
+<span class="tok-kw">print</span>(tensor_3d[<span class="tok-num">1</span>, :, <span class="tok-num">2</span>])     <span class="tok-com"># [14, 18, 22]</span>
+<span class="tok-kw">print</span>(tensor_3d[<span class="tok-num">1</span>, <span class="tok-num">1</span>, ...])   <span class="tok-com"># Ellipsis (...) -&gt; [16, 17, 18, 19]</span>
+
+<span class="tok-com"># Reshaping (giữ nguyên tổng size)</span>
+a = np.arange(<span class="tok-num">6</span>)              <span class="tok-com"># (6,)</span>
+b = a.reshape(<span class="tok-num">2</span>, <span class="tok-num">3</span>)           <span class="tok-com"># (2, 3)</span>
+b.shape = (<span class="tok-num">3</span>, <span class="tok-num">2</span>)              <span class="tok-com"># In-place metadata change</span></code></pre>
+</div>
+  <div class="sticky warning">
+    <div class="sticky-title">⚠️ Structural Mutation vs. Views</div>
+    <p><code>np.append</code>, <code>np.insert</code> và <code>np.delete</code> <b>không</b> sửa mảng tại chỗ vì khối nhớ <code>ndarray</code> cố định kích thước. Chúng cấp phát mảng mới nên gọi lặp trong vòng <code>for</code> rất chậm (<span class="math-inline">O(n<sup>2</sup>)</span> sao chép). Hãy cấp phát trước bằng <code>np.zeros</code> bất cứ khi nào có thể!</p>
+  </div>
+</section>
+
+<section class="section-card" id="sec-4">
+  <div class="washi top-left coral"></div>
+  <div class="section-header"><span class="sec-num">04</span><h2>Vectorized Arithmetic &amp; Broadcasting</h2></div>
+  <h3>4.1. Universal Functions (<code>ufuncs</code>)</h3>
+  <div class="table-wrap">
+    <table class="compact">
+      <thead><tr><th>Operator</th><th>Equivalent ufunc</th><th>Operation</th><th>Example (<code>x = np.array([0, 1, 2, 3])</code>)</th></tr></thead>
+      <tbody>
+        <tr><td><code>+</code></td><td><code>np.add</code></td><td>Cộng từng phần tử</td><td><code>x + 5</code> → <code>[5, 6, 7, 8]</code></td></tr>
+        <tr><td><code>-</code></td><td><code>np.subtract</code></td><td>Trừ từng phần tử</td><td><code>x - 5</code> → <code>[-5, -4, -3, -2]</code></td></tr>
+        <tr><td><code>-x</code></td><td><code>np.negative</code></td><td>Đổi dấu</td><td><code>-x</code> → <code>[0, -1, -2, -3]</code></td></tr>
+        <tr><td><code>*</code></td><td><code>np.multiply</code></td><td>Nhân từng phần tử</td><td><code>x * 2</code> → <code>[0, 2, 4, 6]</code></td></tr>
+        <tr><td><code>/</code></td><td><code>np.divide</code></td><td>Chia thực</td><td><code>x / 2</code> → <code>[0., 0.5, 1., 1.5]</code></td></tr>
+        <tr><td><code>//</code></td><td><code>np.floor_divide</code></td><td>Chia lấy phần nguyên</td><td><code>x // 2</code> → <code>[0, 0, 1, 1]</code></td></tr>
+        <tr><td><code>**</code></td><td><code>np.power</code></td><td>Lũy thừa</td><td><code>x ** 2</code> → <code>[0, 1, 4, 9]</code></td></tr>
+        <tr><td><code>%</code></td><td><code>np.mod</code></td><td>Chia lấy dư</td><td><code>x % 2</code> → <code>[0, 1, 0, 1]</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.2. Broadcasting Rules</h3>
+  <p><mark class="hl">Broadcasting</mark> thực hiện phép toán giữa hai mảng khác <code>shape</code> bằng cách "kéo giãn ảo" các chiều có kích thước <code>1</code> mà không tốn bộ nhớ sao chép vật lý, theo 2 bước:</p>
+  <ol class="step-list">
+    <li><b>Pad dimensions on the left:</b> Thêm các số <code>1</code> vào bên trái <code>shape</code> của mảng ít chiều hơn cho tới khi cả hai cùng <code>ndim</code>.</li>
+    <li><b>Compare right-to-left:</b> So từng cặp chiều từ phải sang trái — tương thích khi và chỉ khi hai chiều <b>bằng nhau</b> HOẶC một trong hai là <b><code>1</code></b>.</li>
+  </ol>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 820 118" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <defs><marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2e7d5b"/></marker></defs>
+      <g text-anchor="middle">
+        <rect x="10" y="20" width="166" height="76" rx="10" fill="#f7f4ec" stroke="#534d44" stroke-width="1.6"/><text x="93" y="47" font-size="11.5" font-weight="700">Array A: (3, 4)</text><text x="93" y="68" font-size="11.5" font-weight="700" fill="#2e7d5b">Array B: (4,)</text>
+        <line x1="176" y1="58" x2="202" y2="58" stroke="#2e7d5b" stroke-width="2" marker-end="url(#arrB)"/>
+        <rect x="204" y="20" width="184" height="76" rx="10" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.6"/><text x="296" y="42" font-size="11" font-weight="700" fill="#6b5608">Step 1: Pad B bên trái</text><text x="296" y="62" font-size="11">A: (3, 4)</text><text x="296" y="79" font-size="11" font-weight="700">B: (1, 4)</text>
+        <line x1="388" y1="58" x2="414" y2="58" stroke="#2e7d5b" stroke-width="2" marker-end="url(#arrB)"/>
+        <rect x="416" y="20" width="218" height="76" rx="10" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.6"/><text x="525" y="41" font-size="11" font-weight="700" fill="#1b556a">Step 2: So phải → trái</text><text x="525" y="61" font-size="10.8">Axis 1: 4 == 4 (OK ✓)</text><text x="525" y="79" font-size="10.8">Axis 0: 3 vs 1 (stretch 1→3 ✓)</text>
+        <line x1="634" y1="58" x2="660" y2="58" stroke="#2e7d5b" stroke-width="2" marker-end="url(#arrB)"/>
+        <rect x="662" y="20" width="146" height="76" rx="10" fill="#dff6ea" stroke="#2e7d5b" stroke-width="2.2"/><text x="735" y="50" font-size="11.5" font-weight="700" fill="#1b543c">Result Shape</text><text x="735" y="72" font-size="15" font-weight="700" fill="#1b543c">(3, 4)</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">Hình 2.3: Minh họa quy tắc Broadcasting với (3, 4) + (4,)</div>
+  </div>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🧪 Interactive Lab 1: Broadcasting Compatibility Checker</h4><span class="lab-badge">Shape Validator</span></div>
+    <div class="lab-grid">
+      <div class="control-group"><label>Shape A (phân cách bằng dấu phẩy)</label><input type="text" id="bc-a" value="3, 4"></div>
+      <div class="control-group"><label>Shape B (phân cách bằng dấu phẩy)</label><input type="text" id="bc-b" value="4"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn sm secondary" onclick="setBC('3, 4','4')">(3, 4) + (4,)</button>
+      <button class="btn sm secondary" onclick="setBC('3, 1','3')">(3, 1) + (3,)</button>
+      <button class="btn sm secondary" onclick="setBC('2, 3','2')">Case 1: (2, 3) + (2,)</button>
+      <button class="btn sm secondary" onclick="setBC('3, 2','3')">Case 2: (3, 2) + (3,)</button>
+      <button class="btn sm secondary" onclick="setBC('2, 3','4, 2, 5')">Case 3: (2, 3) + (4, 2, 5)</button>
+    </div>
+    <div id="bc-out" class="sticky tip" style="margin-bottom:0;transform:none;"></div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">broadcasting_demo.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Compatible: (3, 4) + (4,) -&gt; (3, 4)</span>
+prices = np.array([[<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>], [<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>], [<span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>]])
+surcharge = np.array([<span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">6</span>, <span class="tok-num">8</span>])
+<span class="tok-kw">print</span>(prices + surcharge)
+<span class="tok-com"># [[ 3  6  9 12]</span>
+<span class="tok-com">#  [ 3  5  7  9]</span>
+<span class="tok-com">#  [ 4  6  8 10]]</span>
+
+<span class="tok-com"># Column + Row broadcasting: (3, 1) + (3,) -&gt; (3, 3)</span>
+col_vec = np.arange(<span class="tok-num">3</span>).reshape((<span class="tok-num">3</span>, <span class="tok-num">1</span>))
+row_vec = np.arange(<span class="tok-num">3</span>)
+<span class="tok-kw">print</span>(col_vec + row_vec)</code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-5">
+  <div class="washi top-right lavender"></div>
+  <div class="section-header"><span class="sec-num">05</span><h2>Statistical Analysis, Filtering &amp; Set Operations</h2></div>
+  <h3>5.1. Axis-Aware Aggregations &amp; <code>NaN</code>-Safe Functions</h3>
+  <ul>
+    <li><code>axis=None</code> (mặc định): Gộp toàn bộ phần tử.</li>
+    <li><code>axis=0</code>: Ép <i>dọc theo hàng</i> → 1 giá trị tóm tắt cho mỗi <b>cột</b>.</li>
+    <li><code>axis=1</code>: Ép <i>ngang qua cột</i> → 1 giá trị tóm tắt cho mỗi <b>hàng</b>.</li>
+  </ul>
+  <div class="table-wrap">
+    <table class="compact">
+      <thead><tr><th>Standard Function</th><th>NaN-Safe Variant</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>np.sum</code></td><td><code>np.nansum</code></td><td>Tổng các phần tử</td></tr>
+        <tr><td><code>np.prod</code></td><td><code>np.nanprod</code></td><td>Tích các phần tử</td></tr>
+        <tr><td><code>np.mean</code></td><td><code>np.nanmean</code></td><td>Trung bình cộng</td></tr>
+        <tr><td><code>np.median</code></td><td><code>np.nanmedian</code></td><td>Trung vị</td></tr>
+        <tr><td><code>np.std</code></td><td><code>np.nanstd</code></td><td>Độ lệch chuẩn</td></tr>
+        <tr><td><code>np.var</code></td><td><code>np.nanvar</code></td><td>Phương sai</td></tr>
+        <tr><td><code>np.min</code> / <code>np.amin</code></td><td><code>np.nanmin</code></td><td>Giá trị nhỏ nhất</td></tr>
+        <tr><td><code>np.max</code> / <code>np.amax</code></td><td><code>np.nanmax</code></td><td>Giá trị lớn nhất</td></tr>
+        <tr><td><code>np.argmin</code></td><td><code>np.nanargmin</code></td><td>Chỉ số của giá trị nhỏ nhất</td></tr>
+        <tr><td><code>np.argmax</code></td><td><code>np.nanargmax</code></td><td>Chỉ số của giá trị lớn nhất</td></tr>
+        <tr><td><code>np.percentile</code></td><td><code>np.nanpercentile</code></td><td>Thống kê phân vị</td></tr>
+        <tr><td><code>np.any</code> / <code>np.all</code></td><td><i>N/A</i></td><td>Kiểm tra có ít nhất một / tất cả là <code>True</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">axis_and_corrcoef.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+sales = np.array([[<span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>],
+                  [<span class="tok-num">4</span>, <span class="tok-num">8</span>, <span class="tok-num">9</span>],
+                  [<span class="tok-num">4</span>, <span class="tok-num">9</span>, <span class="tok-num">7</span>]])
+
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Column sums (axis=0):&quot;</span>, np.sum(sales, axis=<span class="tok-num">0</span>))  <span class="tok-com"># [11, 21, 21]</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Row std dev (axis=1):&quot;</span>, np.std(sales, axis=<span class="tok-num">1</span>))  <span class="tok-com"># [0.816..., 2.160..., 2.054...]</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Overall median:&quot;</span>, np.median(sales))             <span class="tok-com"># 5.0</span>
+
+<span class="tok-com"># Pearson correlation</span>
+x = np.array([-<span class="tok-num">2</span>, -<span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>])
+y = np.array([<span class="tok-num">4</span>, <span class="tok-num">1</span>, <span class="tok-num">3</span>, <span class="tok-num">2</span>, <span class="tok-num">0</span>])
+<span class="tok-kw">print</span>(np.corrcoef(x, y))  <span class="tok-com"># off-diagonal r = -0.7</span></code></pre>
+</div>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">📊 Interactive Lab 2: Axis Aggregation Playground</h4><span class="lab-badge">Visual Matrix</span></div>
+    <p style="font-size:0.88rem;margin:0 0 10px;">Ma trận <code>sales = [[3, 4, 5], [4, 8, 9], [4, 9, 7]]</code> — chọn hàm và trục <code>axis</code> để xem chiều gộp:</p>
+    <div class="btn-row">
+      <select id="ax-fn" style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--accent);font-family:var(--font-mono);">
+        <option value="sum">np.sum</option><option value="mean">np.mean</option><option value="median">np.median</option>
+        <option value="std">np.std</option><option value="min">np.min</option><option value="max">np.max</option>
+      </select>
+      <button class="btn sm secondary" onclick="runAxis(null)">axis=None</button>
+      <button class="btn sm" onclick="runAxis(0)">axis=0 (theo cột ↓)</button>
+      <button class="btn sm secondary" onclick="runAxis(1)">axis=1 (theo hàng →)</button>
+    </div>
+    <div id="ax-vis" style="margin-top:12px;"></div>
+  </div>
+
+  <h3>5.2. Pearson Correlation Coefficient (<span class="math-inline">r</span>)</h3>
+  <div class="math-box">
+    <i>r</i> = <span class="frac"><span>∑<sub>i=1</sub><sup>n</sup> (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)</span><span><span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">∑(x<sub>i</sub> − x̄)² · ∑(y<sub>i</sub> − ȳ)²</span></span></span></span> &nbsp;∈ [−1, +1]
+  </div>
+  <p><code>+1</code>: tương quan dương hoàn hảo; <code>+0.8</code>: mạnh dương; <code>+0.6</code>: vừa dương; <code>0</code>: không tương quan tuyến tính; <code>−0.6/−0.8/−1</code>: âm vừa / mạnh / hoàn hảo.</p>
+
+  <h3>5.3. Sorting, Conditional Selection, Set Logic &amp; Structured <code>dtype</code></h3>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">filter_sets_dtype.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+scores = np.array([<span class="tok-num">3</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">4</span>, <span class="tok-num">7</span>, <span class="tok-num">3</span>, <span class="tok-num">8</span>, <span class="tok-num">9</span>, <span class="tok-num">5</span>, <span class="tok-num">6</span>])
+
+<span class="tok-com"># Sorting ascending and descending</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Ascending:&quot;</span>, np.sort(scores))
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Descending:&quot;</span>, -np.sort(-scores))
+
+<span class="tok-com"># np.where: 1 arg -&gt; indices; 3 args -&gt; vectorized if-else</span>
+idx = np.where(scores &gt;= <span class="tok-num">8</span>)                        <span class="tok-com"># (array([6, 7]),)</span>
+scaled = np.where(scores &lt; <span class="tok-num">5</span>, scores, <span class="tok-num">10</span> * scores)
+
+<span class="tok-com"># np.extract for even numbers</span>
+evens = np.extract(np.mod(scores, <span class="tok-num">2</span>) == <span class="tok-num">0</span>, scores) <span class="tok-com"># [2, 4, 8, 6]</span>
+
+<span class="tok-com"># Set operations comparing Store A and Store B product IDs</span>
+store_a = np.array([<span class="tok-num">0</span>, <span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">40</span>, <span class="tok-num">60</span>, <span class="tok-num">80</span>])
+store_b = np.array([<span class="tok-num">10</span>, <span class="tok-num">30</span>, <span class="tok-num">40</span>, <span class="tok-num">50</span>, <span class="tok-num">70</span>])
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Common IDs:&quot;</span>, np.intersect1d(store_a, store_b))   <span class="tok-com"># [10, 40]</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Only in Store A:&quot;</span>, np.setdiff1d(store_a, store_b)) <span class="tok-com"># [0, 20, 60, 80]</span>
+
+<span class="tok-com"># Structured Array with custom dtype</span>
+emp_dtype = np.dtype([(<span class="tok-str">&#x27;name&#x27;</span>, <span class="tok-str">&#x27;S10&#x27;</span>), (<span class="tok-str">&#x27;age&#x27;</span>, <span class="tok-str">&#x27;i4&#x27;</span>), (<span class="tok-str">&#x27;weight&#x27;</span>, <span class="tok-str">&#x27;f8&#x27;</span>)])
+employees = np.array([(<span class="tok-str">&#x27;Brad&#x27;</span>, <span class="tok-num">33</span>, <span class="tok-num">135.0</span>), (<span class="tok-str">&#x27;Jane&#x27;</span>, <span class="tok-num">25</span>, <span class="tok-num">105.0</span>)], dtype=emp_dtype)
+<span class="tok-kw">print</span>(employees[<span class="tok-str">&#x27;name&#x27;</span>], employees[<span class="tok-str">&#x27;age&#x27;</span>])</code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-6">
+  <div class="washi top-left peach"></div>
+  <div class="section-header"><span class="sec-num">06</span><h2>Matrix Algebra &amp; Solving Linear Systems</h2></div>
+  <p>Tránh nhầm <b>nhân từng phần tử (<code>*</code>)</b> với <b>nhân ma trận chuẩn (<code>@</code> hoặc <code>np.dot</code>)</b>. Với <span class="math-inline">A (m×n)</span> và <span class="math-inline">B (n×p)</span>, kết quả là <span class="math-inline">(m×p)</span>. Các phép khác: <code>np.transpose(A)</code> / <code>A.T</code>, ma trận đơn vị <code>np.eye(n)</code>, và nghịch đảo giả <code>np.linalg.pinv(A)</code>.</p>
+  <div class="math-box">
+    <span class="cases-box"><span>2x − y − z = 4</span><span>3x + 4y − 2z = 11</span><span>3x − 2y + 4z = 11</span></span>
+    &nbsp;⟹&nbsp; <b>AX = B</b> &nbsp;⟹&nbsp; <b>X = A<sup>−1</sup>B = [3, 1, 1]<sup>T</sup></b>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">solve_linear_system.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+A = np.array([[<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>], [<span class="tok-num">4</span>, <span class="tok-num">5</span>, <span class="tok-num">6</span>]])        <span class="tok-com"># (2, 3)</span>
+B = np.array([[<span class="tok-num">7</span>, <span class="tok-num">8</span>], [<span class="tok-num">9</span>, <span class="tok-num">10</span>], [<span class="tok-num">11</span>, <span class="tok-num">12</span>]])   <span class="tok-com"># (3, 2)</span>
+<span class="tok-kw">print</span>(&quot;Matrix product:
+&quot;, A @ B)           <span class="tok-com"># (2, 2); entry [1,1] = 154</span>
+<span class="tok-kw">print</span>(&quot;Transpose:
+&quot;, np.transpose(A))      <span class="tok-com"># (3, 2)</span>
+
+<span class="tok-com"># Solving AX = B</span>
+A_sys = np.array([[<span class="tok-num">2</span>, -<span class="tok-num">1</span>, -<span class="tok-num">1</span>],
+                  [<span class="tok-num">3</span>,  <span class="tok-num">4</span>, -<span class="tok-num">2</span>],
+                  [<span class="tok-num">3</span>, -<span class="tok-num">2</span>,  <span class="tok-num">4</span>]])
+B_sys = np.array([<span class="tok-num">4</span>, <span class="tok-num">11</span>, <span class="tok-num">11</span>])
+X = np.dot(np.linalg.pinv(A_sys), B_sys)
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Solution [x, y, z]:&quot;</span>, X)  <span class="tok-com"># [3. 1. 1.]</span></code></pre>
+</div>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🧮 Interactive Lab 3: 3×3 Linear System Solver (AX = B)</h4><span class="lab-badge">Gaussian Solver</span></div>
+    <div style="overflow-x:auto;">
+      <table class="compact" style="max-width:520px;margin:0 auto;">
+        <thead><tr><th>a₁ (x)</th><th>a₂ (y)</th><th>a₃ (z)</th><th>=</th><th>B</th></tr></thead>
+        <tbody>
+          <tr><td><input type="number" id="m00" value="2" style="width:65px"></td><td><input type="number" id="m01" value="-1" style="width:65px"></td><td><input type="number" id="m02" value="-1" style="width:65px"></td><td>=</td><td><input type="number" id="b0" value="4" style="width:65px"></td></tr>
+          <tr><td><input type="number" id="m10" value="3" style="width:65px"></td><td><input type="number" id="m11" value="4" style="width:65px"></td><td><input type="number" id="m12" value="-2" style="width:65px"></td><td>=</td><td><input type="number" id="b1" value="11" style="width:65px"></td></tr>
+          <tr><td><input type="number" id="m20" value="3" style="width:65px"></td><td><input type="number" id="m21" value="-2" style="width:65px"></td><td><input type="number" id="m22" value="4" style="width:65px"></td><td>=</td><td><input type="number" id="b2" value="11" style="width:65px"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="btn-row" style="justify-content:center;"><button class="btn sm" onclick="solve3x3()">Giải hệ AX = B</button></div>
+    <div class="kpi-row">
+      <div class="kpi good"><div class="k-label">x</div><div class="k-val" id="sol-x">3.00</div></div>
+      <div class="kpi good"><div class="k-label">y</div><div class="k-val" id="sol-y">1.00</div></div>
+      <div class="kpi good"><div class="k-label">z</div><div class="k-val" id="sol-z">1.00</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-7">
+  <div class="washi top-center mint"></div>
+  <div class="section-header"><span class="sec-num">07</span><h2>Putting It All Together — FreshMart Simulation</h2></div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">freshmart_pipeline.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+np.random.seed(<span class="tok-num">1</span>)
+
+<span class="tok-com"># 1. Base prices (3 stores x 4 products) and product-level discount (4,)</span>
+base_prices = np.array([[<span class="tok-num">10.0</span>, <span class="tok-num">20.0</span>, <span class="tok-num">15.0</span>, <span class="tok-num">30.0</span>],
+                        [<span class="tok-num">10.5</span>, <span class="tok-num">19.5</span>, <span class="tok-num">15.0</span>, <span class="tok-num">29.0</span>],
+                        [ <span class="tok-num">9.8</span>, <span class="tok-num">20.2</span>, <span class="tok-num">14.8</span>, <span class="tok-num">31.0</span>]])
+discounts = np.array([<span class="tok-num">1.0</span>, <span class="tok-num">2.0</span>, <span class="tok-num">0.5</span>, <span class="tok-num">3.0</span>])
+
+<span class="tok-com"># Broadcasting subtracts discounts (4,) from every store row (3, 4)</span>
+net_prices = base_prices - discounts
+
+<span class="tok-com"># 2. Simulate 1,000 days of demand for 4 products (4 products x 1,000 trials)</span>
+simulated_demand = np.random.normal(loc=[[<span class="tok-num">100</span>], [<span class="tok-num">60</span>], [<span class="tok-num">80</span>], [<span class="tok-num">40</span>]], scale=<span class="tok-num">10</span>, size=(<span class="tok-num">4</span>, <span class="tok-num">1000</span>))
+
+<span class="tok-com"># Matrix multiplication: (3 x 4) @ (4 x 1000) -&gt; (3 x 1000)</span>
+daily_revenue = net_prices @ simulated_demand
+
+<span class="tok-com"># 3. Aggregate across trials (axis=1) and evaluate risk (&lt; $3,500 threshold)</span>
+mean_store_rev = np.mean(daily_revenue, axis=<span class="tok-num">1</span>)
+low_rev_days = np.where(daily_revenue[<span class="tok-num">0</span>] &lt; <span class="tok-num">3500</span>)[<span class="tok-num">0</span>]
+
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Mean daily revenue per store:&quot;</span>, np.round(mean_store_rev, <span class="tok-num">2</span>))
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Store 0 high-risk days count (out of 1,000):&quot;</span>, <span class="tok-kw">len</span>(low_rev_days))</code></pre>
+</div>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🎯 Interactive Lab 4: Live FreshMart Monte Carlo (1,000 ngày)</h4><span class="lab-badge">Stochastic Sim</span></div>
+    <div class="lab-grid">
+      <div class="control-group"><label>Demand Std Dev (σ) <span class="val" id="mc-std-v">10</span></label><input type="range" id="mc-std" min="2" max="25" step="1" value="10"></div>
+      <div class="control-group"><label>Risk Threshold ($) <span class="val" id="mc-th-v">$3,500</span></label><input type="range" id="mc-th" min="2800" max="4200" step="50" value="3500"></div>
+      <div class="control-group"><label>Extra Discount Factor <span class="val" id="mc-disc-v">1.0×</span></label><input type="range" id="mc-disc" min="0" max="2.5" step="0.25" value="1.0"></div>
+    </div>
+    <div class="btn-row"><button class="btn sm" onclick="runMC()">🔄 Chạy lại 1,000 ngày mô phỏng</button></div>
+    <div class="diagram-polaroid" style="margin:12px 0;">
+      <svg id="mc-svg" viewBox="0 0 640 200" width="620" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="diagram-caption">Phân phối doanh thu ngày mô phỏng của Store 0 (vùng đỏ = dưới ngưỡng rủi ro)</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-label">Store 0 Mean</div><div class="k-val" id="mc-s0">—</div></div>
+      <div class="kpi"><div class="k-label">Store 1 Mean</div><div class="k-val" id="mc-s1">—</div></div>
+      <div class="kpi"><div class="k-label">Store 2 Mean</div><div class="k-val" id="mc-s2">—</div></div>
+      <div class="kpi warn"><div class="k-label">Store 0 Risk Days</div><div class="k-val" id="mc-risk">—</div></div>
+    </div>
+  </div>
+  <div class="sticky note">
+    <div class="sticky-title">📚 Sources and Scope</div>
+    <ul>
+      <li><b>Primary source:</b> <i>Lecture 2: NumPy</i> (<code>Lecture 2 - Numpy - SV-2026.pdf</code>, Python for Data Analysis).</li>
+      <li><b>Additional sources:</b> Official NumPy Documentation on Broadcasting &amp; Array Creation.</li>
+      <li><b>Limitations:</b> Slide gốc nhắc bài tập lớp 30 phút (<code>numpy-ex2-2D.ipynb</code>) không kèm đề nên không tự tạo bài tập ngoài. Trong production với hệ vuông khả nghịch, <code>np.linalg.solve(A, B)</code> nhanh và chính xác hơn <code>np.linalg.pinv(A) @ B</code>, nhưng chương giữ <code>pinv</code> đúng theo bài giảng.</li>
+    </ul>
+  </div>
+</section>
+
+
+  <footer class="chapter-footer">
+    <div><a class="nav-link" href="chapter-1-business-analytics.html">← Ch 1: Business Analytics</a></div>
+    <div><a class="nav-link" href="chapter-3-pandas.html">Ch 3: Pandas →</a></div>
+  </footer>
+  <p class="footer-note">Scrapbook Study Guide • Khóa học <b>Phân tích dữ liệu bằng Python</b> (2026) • Thiết kế offline-ready, tương tác trực tiếp trên trình duyệt.</p>
+</main>
+
+<script>
+
+// Progress bar & active nav scrollspy
+(function() {
+  const bar = document.getElementById('progress-bar');
+  const links = Array.from(document.querySelectorAll('.ribbon-links a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    let current = null;
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top <= 140) current = s.id;
+    }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  }, { passive: true });
+})();
+
+// Copy code helper
+function copyCode(btn) {
+  const pre = btn.closest('.code-card').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = old, 1400);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = 'Copy code', 1400);
+  });
+}
+
+// Quiz checker
+function answerQuiz(btn, isCorrect, explain) {
+  const box = btn.closest('.quiz-box');
+  if (box.dataset.done === '1') return;
+  box.dataset.done = '1';
+  box.querySelectorAll('.quiz-opt').forEach(o => o.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = box.querySelector('.quiz-feedback');
+  fb.innerHTML = (isCorrect ? '✅ <b>Chính xác!</b> ' : '❌ <b>Chưa đúng lắm.</b> ') + explain;
+}
+
+
+function parseShape(str) { return str.split(',').map(s => s.trim()).filter(Boolean).map(Number); }
+function checkBC() {
+  const a = parseShape(document.getElementById('bc-a').value);
+  const b = parseShape(document.getElementById('bc-b').value);
+  const out = document.getElementById('bc-out');
+  if (a.some(isNaN) || b.some(isNaN) || a.some(v => v < 1) || b.some(v => v < 1)) {
+    out.className = 'sticky warning';
+    out.innerHTML = '<div class="sticky-title">⚠️ Nhập chưa hợp lệ</div><p>Hãy nhập số nguyên dương phân cách bằng dấu phẩy, vd <code>3, 4</code>.</p>';
+    return;
+  }
+  const nd = Math.max(a.length, b.length);
+  const pa = Array(nd - a.length).fill(1).concat(a);
+  const pb = Array(nd - b.length).fill(1).concat(b);
+  const res = [], checks = []; let ok = true;
+  for (let i = nd - 1; i >= 0; i--) {
+    const x = pa[i], y = pb[i];
+    if (x === y) { res.unshift(x); checks.unshift(`Axis ${i}: <code>${x} == ${y}</code> ✓`); }
+    else if (x === 1) { res.unshift(y); checks.unshift(`Axis ${i}: <code>1 → ${y}</code> (stretch A) ✓`); }
+    else if (y === 1) { res.unshift(x); checks.unshift(`Axis ${i}: <code>${x} ← 1</code> (stretch B) ✓`); }
+    else { ok = false; checks.unshift(`Axis ${i}: <code>${x} vs ${y}</code> <b>FAIL ✗</b>`); }
+  }
+  out.className = ok ? 'sticky tip' : 'sticky warning';
+  out.innerHTML = `<div class="sticky-title">${ok ? '✅ Tương thích — Kết quả: (' + res.join(', ') + ')' : '❌ ValueError: operands could not be broadcast together'}</div>
+    <p style="margin:4px 0;">Step 1 (Pad trái): A = <code>(${pa.join(', ')})</code>, B = <code>(${pb.join(', ')})</code></p>
+    <p style="margin:4px 0;">Step 2 (Phải → Trái): ${checks.reverse().join(' &nbsp;|&nbsp; ')}</p>`;
+}
+function setBC(a, b) { document.getElementById('bc-a').value = a; document.getElementById('bc-b').value = b; checkBC(); }
+['bc-a','bc-b'].forEach(id => document.getElementById(id).addEventListener('input', checkBC));
+checkBC();
+
+const salesMat = [[3, 4, 5], [4, 8, 9], [4, 9, 7]];
+function calcAgg(arr, fn) {
+  const n = arr.length;
+  if (fn === 'sum') return arr.reduce((a, b) => a + b, 0);
+  if (fn === 'mean') return arr.reduce((a, b) => a + b, 0) / n;
+  if (fn === 'min') return Math.min(...arr);
+  if (fn === 'max') return Math.max(...arr);
+  if (fn === 'median') { const s = [...arr].sort((a, b) => a - b); return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+  const m = arr.reduce((a, b) => a + b, 0) / n;
+  return Math.sqrt(arr.reduce((a, b) => a + (b - m) ** 2, 0) / n);
+}
+let curAxis = 0;
+function runAxis(axis) {
+  curAxis = axis;
+  const fn = document.getElementById('ax-fn').value;
+  let html = '';
+  if (axis === null) {
+    html = `<div class="kpi hi" style="max-width:260px;"><div class="k-label">np.${fn}(sales, axis=None)</div><div class="k-val">${calcAgg(salesMat.flat(), fn).toFixed(3).replace(/\.000$/,'')}</div></div>`;
+  } else if (axis === 0) {
+    const cols = [0,1,2].map(j => calcAgg(salesMat.map(r => r[j]), fn));
+    html = `<table class="compact" style="max-width:340px;"><thead><tr><th>Col 0</th><th>Col 1</th><th>Col 2</th></tr></thead><tbody>
+      ${salesMat.map(r => `<tr>${r.map(v => `<td style="text-align:center;">${v}</td>`).join('')}</tr>`).join('')}
+      <tr style="background:var(--mint);font-weight:700;">${cols.map(v => `<td style="text-align:center;">↓ ${v.toFixed(2).replace(/\.00$/,'')}</td>`).join('')}</tr>
+    </tbody></table>`;
+  } else {
+    const rows = salesMat.map(r => calcAgg(r, fn));
+    html = `<table class="compact" style="max-width:380px;"><thead><tr><th>Col 0</th><th>Col 1</th><th>Col 2</th><th>Result (axis=1)</th></tr></thead><tbody>
+      ${salesMat.map((r,i) => `<tr>${r.map(v => `<td style="text-align:center;">${v}</td>`).join('')}<td style="background:var(--sky);font-weight:700;">→ ${rows[i].toFixed(2).replace(/\.00$/,'')}</td></tr>`).join('')}
+    </tbody></table>`;
+  }
+  document.getElementById('ax-vis').innerHTML = html;
+}
+document.getElementById('ax-fn').addEventListener('change', () => runAxis(curAxis));
+runAxis(0);
+
+function solve3x3() {
+  const A = [0,1,2].map(r => [0,1,2].map(c => parseFloat(document.getElementById(`m${r}${c}`).value)));
+  const b = [0,1,2].map(r => parseFloat(document.getElementById(`b${r}`).value));
+  const M = A.map((row, i) => [...row, b[i]]);
+  for (let i = 0; i < 3; i++) {
+    let maxRow = i;
+    for (let k = i + 1; k < 3; k++) if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+    [M[i], M[maxRow]] = [M[maxRow], M[i]];
+    if (Math.abs(M[i][i]) < 1e-12) { ['sol-x','sol-y','sol-z'].forEach(id => document.getElementById(id).textContent = 'Singular'); return; }
+    for (let k = i + 1; k < 3; k++) { const f = M[k][i] / M[i][i]; for (let j = i; j <= 3; j++) M[k][j] -= f * M[i][j]; }
+  }
+  const x = [0,0,0];
+  for (let i = 2; i >= 0; i--) { let s = M[i][3]; for (let j = i + 1; j < 3; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+  document.getElementById('sol-x').textContent = x[0].toFixed(2);
+  document.getElementById('sol-y').textContent = x[1].toFixed(2);
+  document.getElementById('sol-z').textContent = x[2].toFixed(2);
+}
+solve3x3();
+
+function randn() { let u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function runMC() {
+  const sd = +document.getElementById('mc-std').value;
+  const th = +document.getElementById('mc-th').value;
+  const df = +document.getElementById('mc-disc').value;
+  document.getElementById('mc-std-v').textContent = sd;
+  document.getElementById('mc-th-v').textContent = '$' + th.toLocaleString();
+  document.getElementById('mc-disc-v').textContent = df.toFixed(2) + '×';
+  const base = [[10,20,15,30],[10.5,19.5,15,29],[9.8,20.2,14.8,31]];
+  const disc = [1.0,2.0,0.5,3.0].map(v => v * df);
+  const net = base.map(r => r.map((v,j) => v - disc[j]));
+  const means = [100,60,80,40];
+  const rev = [[],[],[]];
+  for (let t = 0; t < 1000; t++) {
+    const d = means.map(m => m + sd * randn());
+    for (let s = 0; s < 3; s++) { let sum = 0; for (let p = 0; p < 4; p++) sum += net[s][p] * d[p]; rev[s].push(sum); }
+  }
+  const avg = arr => arr.reduce((a,b) => a+b, 0) / arr.length;
+  document.getElementById('mc-s0').textContent = '$' + Math.round(avg(rev[0])).toLocaleString();
+  document.getElementById('mc-s1').textContent = '$' + Math.round(avg(rev[1])).toLocaleString();
+  document.getElementById('mc-s2').textContent = '$' + Math.round(avg(rev[2])).toLocaleString();
+  document.getElementById('mc-risk').textContent = rev[0].filter(v => v < th).length + ' / 1000';
+  const data = rev[0], minV = Math.min(...data), maxV = Math.max(...data);
+  const bins = 24, bw = (maxV - minV) / bins || 1, counts = Array(bins).fill(0);
+  data.forEach(v => { counts[Math.min(bins - 1, Math.floor((v - minV) / bw))]++; });
+  const maxC = Math.max(...counts), W = 640, H = 200, padL = 40, padR = 20, padT = 16, padB = 34;
+  const xPos = v => padL + ((v - minV) / (maxV - minV || 1)) * (W - padL - padR);
+  const plotW = (W - padL - padR) / bins;
+  let h = '';
+  counts.forEach((c, i) => {
+    const x = padL + i * plotW, bh = (c / maxC) * (H - padT - padB), mid = minV + (i + 0.5) * bw;
+    h += `<rect x="${x+1}" y="${H-padB-bh}" width="${Math.max(1,plotW-2)}" height="${bh}" rx="2" fill="${mid < th ? '#e57373' : '#4da67d'}" opacity="0.88"/>`;
+  });
+  if (th >= minV && th <= maxV) {
+    const tx = xPos(th);
+    h += `<line x1="${tx}" y1="${padT}" x2="${tx}" y2="${H-padB}" stroke="#9c2b23" stroke-width="2" stroke-dasharray="5 3"/>`;
+    h += `<text x="${tx}" y="${padT+10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9c2b23">$${th}</text>`;
+  }
+  h += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#534d44" stroke-width="1.5"/>`;
+  for (let i = 0; i <= 4; i++) { const val = minV + (maxV - minV) * i / 4; h += `<text x="${xPos(val)}" y="${H-padB+16}" text-anchor="middle" font-size="10" fill="#6b6358">$${Math.round(val)}</text>`; }
+  document.getElementById('mc-svg').innerHTML = h;
+}
+['mc-std','mc-th','mc-disc'].forEach(id => document.getElementById(id).addEventListener('input', runMC));
+runMC();
+
+</script>
+</body>
+</html>

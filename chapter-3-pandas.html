@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 3: Pandas — Tabular Data Analysis — Scrapbook Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Mali:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --paper: #fbf8f1;
+  --paper-alt: #f4efe4;
+  --card: #fffdf8;
+  --ink: #2b2b2b;
+  --ink-soft: #534d44;
+  --ink-muted: #787064;
+  --rule: #e2d9c8;
+  --grid-dot: rgba(120, 108, 88, 0.16);
+  --shadow-sm: 0 2px 6px rgba(62, 48, 28, 0.08);
+  --shadow-md: 0 8px 22px rgba(62, 48, 28, 0.11);
+  --shadow-lg: 0 14px 32px rgba(62, 48, 28, 0.14);
+
+  /* Soft Pastel Scrapbook Palette */
+  --butter: #fff4b8;
+  --butter-border: #e6d16a;
+  --mint: #dff6ea;
+  --mint-border: #82cca7;
+  --coral: #ffe4e1;
+  --coral-border: #e7968d;
+  --sky: #e0f2fe;
+  --sky-border: #7cc4fa;
+  --lavender: #efe9ff;
+  --lavender-border: #b39ddb;
+  --peach: #ffedd5;
+  --peach-border: #f0b175;
+
+  /* Chapter Accent (overridden per chapter) */
+  --accent: #3b82a6;
+  --accent-bg: #e0f2fe;
+  --accent-soft: #c7e6fa;
+  --accent-dark: #215774;
+
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.68;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    linear-gradient(to right, rgba(160, 145, 120, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px, 110px 110px;
+  overflow-x: hidden;
+}
+
+/* Reading Progress Bar */
+#progress-wrap {
+  position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+  background: rgba(200, 188, 165, 0.35); z-index: 1000;
+}
+#progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), #e6a23c, #59b389);
+  transition: width 0.08s linear;
+}
+
+/* Sticky Navigation Ribbon */
+.ribbon-nav {
+  position: sticky; top: 4px; z-index: 900;
+  max-width: 1120px; margin: 0 auto;
+  padding: 0 14px;
+}
+.ribbon-inner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: thin;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed var(--rule);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.ribbon-brand {
+  font-family: var(--font-hand);
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-dark);
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1.5px dashed var(--rule);
+  text-decoration: none;
+}
+.ribbon-links {
+  display: flex; align-items: center; gap: 6px; flex: 1;
+}
+.ribbon-links a {
+  font-size: 0.84rem; font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+}
+.ribbon-links a:hover, .ribbon-links a.active {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.ch-switcher {
+  display: flex; gap: 4px; margin-left: auto; padding-left: 8px;
+  border-left: 1.5px dashed var(--rule);
+}
+.ch-pill {
+  font-size: 0.74rem; font-weight: 600;
+  padding: 3px 7px; border-radius: 6px;
+  text-decoration: none; color: var(--ink-muted);
+  background: var(--paper-alt); border: 1px solid var(--rule);
+  transition: all 0.15s;
+}
+.ch-pill:hover { background: var(--butter); color: var(--ink); }
+.ch-pill.current {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+}
+
+/* Main Container */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 26px 18px 80px;
+}
+
+/* Hero / Chapter Cover (Polaroid Scrapbook Header) */
+.hero-sheet {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 44px 36px 34px;
+  margin: 18px 0 36px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-0.35deg);
+  transition: transform 0.25s ease;
+}
+.hero-sheet:hover { transform: rotate(0deg); }
+.hero-sheet::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom, transparent, transparent 31px, rgba(168, 194, 214, 0.22) 32px
+  );
+  opacity: 0.55;
+}
+.hero-content { position: relative; z-index: 1; }
+.badge-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.ch-stamp {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.05rem; letter-spacing: 0.04em;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 2px 12px;
+  transform: rotate(-1.5deg);
+}
+.lang-badge {
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--butter); color: #614f08;
+  border: 1px dashed var(--butter-border);
+  border-radius: 999px; padding: 3px 10px;
+}
+.hero-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+  line-height: 1.15;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+.hero-subtitle {
+  font-size: 1.04rem;
+  color: var(--ink-soft);
+  max-width: 780px;
+  margin: 0 0 22px;
+}
+.hero-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* Washi Tape Decorations */
+.washi {
+  position: absolute; height: 26px; width: 118px;
+  border-radius: 3px;
+  opacity: 0.78;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border-left: 2px dotted rgba(255,255,255,0.65);
+  border-right: 2px dotted rgba(255,255,255,0.65);
+}
+.washi.top-left { top: -12px; left: 26px; transform: rotate(-6deg); }
+.washi.top-right { top: -12px; right: 28px; transform: rotate(5deg); }
+.washi.top-center { top: -13px; left: 50%; margin-left: -60px; transform: rotate(-2deg); }
+.washi.mint {
+  background: repeating-linear-gradient(45deg, rgba(130,204,167,0.75), rgba(130,204,167,0.75) 8px, rgba(200,240,219,0.8) 8px, rgba(200,240,219,0.8) 16px);
+}
+.washi.coral {
+  background: repeating-linear-gradient(-45deg, rgba(239,154,144,0.72), rgba(239,154,144,0.72) 8px, rgba(255,214,209,0.78) 8px, rgba(255,214,209,0.78) 16px);
+}
+.washi.sky {
+  background: repeating-linear-gradient(45deg, rgba(124,196,250,0.72), rgba(124,196,250,0.72) 10px, rgba(210,237,255,0.8) 10px, rgba(210,237,255,0.8) 20px);
+}
+.washi.butter {
+  background: repeating-linear-gradient(-45deg, rgba(238,214,102,0.76), rgba(238,214,102,0.76) 7px, rgba(255,246,196,0.82) 7px, rgba(255,246,196,0.82) 14px);
+}
+.washi.lavender {
+  background: repeating-linear-gradient(45deg, rgba(179,157,219,0.72), rgba(179,157,219,0.72) 8px, rgba(232,223,252,0.8) 8px, rgba(232,223,252,0.8) 16px);
+}
+.washi.peach {
+  background: repeating-linear-gradient(-45deg, rgba(240,177,117,0.72), rgba(240,177,117,0.72) 9px, rgba(255,233,210,0.8) 9px, rgba(255,233,210,0.8) 18px);
+}
+
+/* Sticky Notes / Callouts */
+.sticky {
+  position: relative;
+  border-radius: 6px 14px 10px 10px;
+  padding: 18px 22px 16px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticky:hover { transform: translateY(-2px) rotate(0deg) !important; box-shadow: var(--shadow-md); }
+.sticky::after {
+  content: "●";
+  position: absolute; top: 8px; right: 12px;
+  font-size: 13px; opacity: 0.45;
+}
+.sticky.abstract { background: var(--sky); border-left: 5px solid var(--sky-border); }
+.sticky.tip { background: var(--mint); border-left: 5px solid var(--mint-border); transform: rotate(0.4deg); }
+.sticky.warning { background: var(--coral); border-left: 5px solid var(--coral-border); transform: rotate(-0.4deg); }
+.sticky.example { background: var(--butter); border-left: 5px solid var(--butter-border); transform: rotate(0.3deg); }
+.sticky.note { background: var(--lavender); border-left: 5px solid var(--lavender-border); }
+.sticky.peach { background: var(--peach); border-left: 5px solid var(--peach-border); }
+
+.sticky-title {
+  font-family: var(--font-hand);
+  font-size: 1.24rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.sticky p:last-child, .sticky ul:last-child, .sticky ol:last-child { margin-bottom: 0; }
+
+/* Section Cards (Polaroid / Notebook Page) */
+.section-card {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 32px 32px 26px;
+  margin: 34px 0;
+  box-shadow: var(--shadow-md);
+}
+.section-header {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 2px dashed var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+.sec-num {
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  color: var(--accent-dark);
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft);
+  padding: 0px 12px;
+  border-radius: 10px;
+  transform: rotate(-2deg);
+  flex-shrink: 0;
+}
+h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+  margin: 0;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h3 {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  margin: 26px 0 10px;
+  color: var(--accent-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+h3::before {
+  content: "";
+  display: inline-block; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 3px;
+  transform: rotate(45deg); flex-shrink: 0;
+}
+h4 {
+  font-size: 1.04rem; font-weight: 700;
+  margin: 18px 0 8px; color: var(--ink);
+}
+
+/* Marker Highlight */
+mark.hl {
+  background: linear-gradient(104deg, rgba(255,244,184,0) 0.9%, rgba(255,235,120,0.85) 2.4%, rgba(255,235,120,0.65) 94%, rgba(255,244,184,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-mint {
+  background: linear-gradient(104deg, rgba(190,242,216,0) 0.9%, rgba(169,235,202,0.85) 2.4%, rgba(169,235,202,0.6) 94%, rgba(190,242,216,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-sky {
+  background: linear-gradient(104deg, rgba(186,230,253,0) 0.9%, rgba(186,230,253,0.85) 2.4%, rgba(186,230,253,0.6) 94%, rgba(186,230,253,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+
+/* Polaroid Diagram Frame */
+.diagram-polaroid {
+  background: #fff;
+  border: 1.5px solid #dfd7c6;
+  border-radius: 10px;
+  padding: 16px 16px 12px;
+  margin: 22px 0;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  text-align: center;
+}
+.diagram-polaroid svg {
+  max-width: 100%; height: auto; display: block; margin: 0 auto;
+}
+.diagram-caption {
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #ebe3d3;
+}
+
+/* Ruled Notebook Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.92rem; text-align: left;
+}
+thead th {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 700;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--accent-soft);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px dashed #e6dfd0;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #fdfaf3; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fff9e6; }
+table.compact td, table.compact th { padding: 7px 10px; font-size: 0.86rem; }
+
+/* Code Blocks (Index Card Style) */
+.code-card {
+  margin: 18px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #2e3440;
+  box-shadow: var(--shadow-sm);
+  background: #1f2430;
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 14px;
+  background: #2b3242;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-bottom: 1px solid #3b4459;
+}
+.code-dots { display: flex; gap: 6px; align-items: center; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.code-dots .d1 { background: #f28b82; }
+.code-dots .d2 { background: #fdd663; }
+.code-dots .d3 { background: #81c995; }
+.copy-btn {
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.74rem; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+pre.code-body {
+  margin: 0; padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem; line-height: 1.58;
+  color: #e6edf3;
+}
+/* Lightweight Syntax Highlight */
+.tok-kw { color: #ffab70; font-weight: 600; }
+.tok-fn { color: #b392f0; }
+.tok-str { color: #9ecbff; }
+.tok-com { color: #7f8c9f; font-style: italic; }
+.tok-num { color: #79b8ff; }
+
+/* Inline Code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f0eadc;
+  color: #8c3420;
+  padding: 1.5px 5.5px;
+  border-radius: 5px;
+  border: 1px solid #e3dac6;
+}
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+
+/* Math Typography (100% offline crisp equations) */
+.math-box {
+  background: #faf6eb;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 13px 18px;
+  margin: 14px 0;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.07rem;
+  color: #1f1f1f;
+  overflow-x: auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
+.math-inline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  padding: 0 2px;
+}
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15;
+}
+.frac > span:first-child {
+  border-bottom: 1.3px solid #2b2b2b; padding: 0 5px 2px;
+}
+.frac > span:last-child { padding: 2px 5px 0; }
+.sqrt {
+  display: inline-flex; align-items: center; vertical-align: middle;
+}
+.sqrt-rad { font-size: 1.25em; margin-right: 1px; line-height: 1; }
+.sqrt-body {
+  border-top: 1.3px solid #2b2b2b; padding: 2px 4px 0 3px;
+}
+.matrix {
+  display: inline-grid; gap: 2px 12px;
+  border-left: 2px solid #2b2b2b; border-right: 2px solid #2b2b2b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  vertical-align: middle;
+  font-style: normal;
+}
+.cases-box {
+  display: inline-flex; align-items: center;
+  border-left: 2.5px solid #2b2b2b; border-radius: 8px 0 0 8px;
+  padding: 4px 12px; text-align: left; flex-direction: column; gap: 4px;
+}
+
+/* Interactive Lab Panel */
+.lab-card {
+  position: relative;
+  background: linear-gradient(135deg, #fffef9 0%, #f5f9fc 100%);
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  padding: 24px 24px 22px;
+  margin: 26px 0;
+  box-shadow: var(--shadow-md);
+}
+.lab-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--accent-soft);
+}
+.lab-title {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--accent-dark);
+  margin: 0;
+}
+.lab-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--accent); color: #fff;
+  padding: 3px 9px; border-radius: 999px;
+}
+.lab-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; align-items: start;
+}
+.control-group {
+  background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 13px;
+}
+.control-group label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px;
+}
+.control-group label .val {
+  font-family: var(--font-mono); color: var(--accent-dark);
+  background: var(--accent-bg); padding: 1px 7px; border-radius: 6px; font-size: 0.83rem;
+}
+.control-group input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.control-group input[type=number], .control-group input[type=text], .control-group select {
+  width: 100%; padding: 6px 9px; border: 1.5px solid #d7cfc0; border-radius: 7px;
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink); background: #fffdf9;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 9px; border: 1.5px solid var(--accent-dark);
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 0.86rem;
+  font-family: var(--font-body); cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+.btn.secondary {
+  background: #fff; color: var(--accent-dark); border-color: var(--accent);
+}
+.btn.secondary:hover { background: var(--accent-bg); }
+.btn.sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.kpi {
+  background: #fff; border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 12px; text-align: center;
+}
+.kpi .k-label { font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .k-val { font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; color: var(--accent-dark); margin-top: 3px; }
+.kpi.good { background: var(--mint); border-color: var(--mint-border); }
+.kpi.good .k-val { color: #196b45; }
+.kpi.warn { background: var(--coral); border-color: var(--coral-border); }
+.kpi.warn .k-val { color: #9c2b23; }
+.kpi.hi { background: var(--butter); border-color: var(--butter-border); }
+.kpi.hi .k-val { color: #745b00; }
+
+/* Card Grids & Step Strips */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: #fffdf8; border: 1.5px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+}
+.mini-card h4 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--font-hand); font-size: 1.2rem; }
+.mini-card p { margin: 0; font-size: 0.92rem; }
+
+.step-list { counter-reset: st; list-style: none; padding: 0; margin: 14px 0; }
+.step-list li {
+  counter-increment: st;
+  position: relative; padding: 10px 14px 10px 46px;
+  margin-bottom: 10px;
+  background: #fffdf8; border: 1px solid var(--rule); border-radius: 10px;
+}
+.step-list li::before {
+  content: counter(st);
+  position: absolute; left: 12px; top: 10px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-hand); font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Collapsible Details */
+details.scrap-fold {
+  background: #faf6ec;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+details.scrap-fold summary {
+  cursor: pointer; font-weight: 700; color: var(--accent-dark);
+  font-family: var(--font-hand); font-size: 1.15rem;
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.scrap-fold summary::before { content: "▸"; transition: transform 0.2s; }
+details.scrap-fold[open] summary::before { transform: rotate(90deg); }
+details.scrap-fold .fold-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #dfd5c2; }
+
+/* Quiz Widget */
+.quiz-box {
+  background: var(--paper-alt); border: 1.5px dashed var(--rule);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.quiz-q { font-weight: 700; margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  text-align: left; background: #fff; border: 1.5px solid #ddd3bf;
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.9rem; color: var(--ink);
+  transition: all 0.15s;
+}
+.quiz-opt:hover { background: var(--accent-bg); border-color: var(--accent); }
+.quiz-opt.correct { background: var(--mint); border-color: var(--mint-border); font-weight: 600; }
+.quiz-opt.wrong { background: var(--coral); border-color: var(--coral-border); }
+.quiz-feedback { font-size: 0.87rem; margin-top: 8px; font-style: italic; color: var(--ink-soft); }
+
+/* Chapter Footer Nav */
+.chapter-footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 40px; padding: 18px 24px;
+  background: var(--card); border: 1.5px dashed var(--rule); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-link {
+  text-decoration: none; color: var(--accent-dark); font-weight: 600;
+  font-family: var(--font-hand); font-size: 1.2rem;
+  padding: 6px 14px; border-radius: 10px; background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft); transition: all 0.15s;
+}
+.nav-link:hover { background: var(--accent); color: #fff; }
+.footer-note { font-size: 0.84rem; color: var(--ink-muted); text-align: center; margin-top: 18px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .hero-sheet, .section-card { padding: 24px 18px 20px; }
+  .hero-sheet { transform: none; }
+  .ch-switcher { display: none; }
+  .lab-card { padding: 16px 14px; }
+}
+@media print {
+  .ribbon-nav, #progress-wrap, .btn, .copy-btn { display: none !important; }
+  body { background: #fff; }
+  .section-card, .hero-sheet { box-shadow: none; break-inside: avoid; }
+}
+
+:root {
+  --accent: #6c53a8;
+  --accent-bg: #efe9ff;
+  --accent-soft: #d2c4f5;
+  --accent-dark: #47327a;
+}
+</style>
+</head>
+<body>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<nav class="ribbon-nav" aria-label="Chapter Navigation">
+  <div class="ribbon-inner">
+    <a class="ribbon-brand" href="#top">📓 Ch 3</a>
+    <div class="ribbon-links"><a href="#sec-1">1. Big Picture</a><a href="#sec-2">2. Architecture</a><a href="#sec-3">3. 1D Series</a><a href="#sec-4">4. 2D DataFrame</a><a href="#sec-5">5. Stats & ABC</a><a href="#sec-6">6. End-to-End</a></div>
+    <div class="ch-switcher"><a class="ch-pill" href="chapter-1-business-analytics.html" title="Business Analytics">Ch 1</a><a class="ch-pill" href="chapter-2-numpy.html" title="NumPy">Ch 2</a><a class="ch-pill current" href="chapter-3-pandas.html" title="Pandas">Ch 3</a><a class="ch-pill" href="chapter-4-data-preprocessing.html" title="Data Preprocessing">Ch 4</a><a class="ch-pill" href="chapter-5-tests-of-hypothesis.html" title="Tests of Hypothesis">Ch 5</a><a class="ch-pill" href="chapter-6-data-mining-regression.html" title="Data Mining & Regression">Ch 6</a><a class="ch-pill" href="chapter-7-time-series-forecasting.html" title="Time-Series & Forecasting">Ch 7</a></div>
+  </div>
+</nav>
+
+<main class="page" id="top">
+  <header class="hero-sheet">
+    <div class="washi top-left lavender"></div>
+    <div class="washi top-right sky"></div>
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="ch-stamp">Chapter 3 / 7</span>
+        <span class="lang-badge">🇻🇳 Việt hóa • Giữ từ chuyên ngành</span>
+      </div>
+      <h1 class="hero-title">Pandas — Tabular Data Analysis</h1>
+      <p class="hero-subtitle">Quản lý bảng dữ liệu có nhãn (Series, DataFrame), .loc vs .iloc và phân loại tồn kho ABC Analysis.</p>
+      
+<div class="sticky abstract">
+  <div class="sticky-title">📌 Chapter Overview — Tổng quan chương</div>
+  <p><b>Central question (Câu hỏi trọng tâm):</b> Làm thế nào <b>Pandas</b> lấp đầy khoảng trống giữa mảng số học tốc độ cao (NumPy) và các bảng dữ liệu kinh doanh thực tế có nhãn (<i>labeled</i>) và đa kiểu (<i>heterogeneous</i>)?</p>
+  <p><b>You should already know (Kiến thức nền):</b> Kiến trúc <code>ndarray</code> của NumPy, zero-based indexing, slicing và Python dictionaries/lists.</p>
+  <p><b>By the end, you can (Mục tiêu đầu ra):</b></p>
+  <ul>
+    <li>Giải thích lý do cần Pandas song hành cùng NumPy và phân biệt <code>Series</code>, <code>DataFrame</code>, <code>Panel</code>.</li>
+    <li>Khởi tạo, kiểm tra, truy xuất, cập nhật và biến đổi đối tượng 1D có nhãn <code>Series</code>.</li>
+    <li>Tạo, thao tác, lọc, sắp xếp, xếp hạng và nối bảng 2D <code>DataFrame</code> bằng <code>.loc</code> (theo nhãn) và <code>.iloc</code> (theo vị trí).</li>
+    <li>Tính toán thống kê mô tả, chỉ số tích lũy, kiểm tra logic (<code>any</code>, <code>all</code>) và triển khai pipeline <b>ABC Inventory Classification</b>.</li>
+  </ul>
+</div>
+
+    </div>
+  </header>
+
+  
+<section class="section-card" id="sec-1">
+  <div class="washi top-center lavender"></div>
+  <div class="section-header"><span class="sec-num">01</span><h2>The Big Picture — Cầu nối tới bảng dữ liệu thực</h2></div>
+  <p>Ở Chương 2, chúng ta đã dựng động cơ tính toán số tốc độ cao bằng NumPy. Tuy nhiên, <code>ndarray</code> thô có hai điểm vướng khi làm việc với bảng tính kinh doanh hằng ngày: mọi phần tử phải cùng một kiểu dữ liệu, và hàng/cột chỉ được truy xuất bằng chỉ số số nguyên (<code>arr[0, 2]</code>) thay vì nhãn có nghĩa (<code>sales_df.loc['Store_A', 'Revenue']</code>).</p>
+  <p><b>Pandas</b> giải quyết cả hai giới hạn: xây dựng trực tiếp trên nền NumPy để giữ tốc độ cao, đồng thời cung cấp cấu trúc bảng có nhãn linh hoạt cho thao tác dữ liệu, thống kê mô tả, tích hợp dữ liệu và phân tích chuỗi thời gian.</p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 860 116" width="840" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6c53a8"/></marker></defs>
+      <g text-anchor="middle">
+        <rect x="8" y="22" width="150" height="68" rx="10" fill="#ffebee" stroke="#c62828" stroke-width="1.7"/><text x="83" y="50" font-size="11.2" font-weight="700" fill="#8e1b1b">NumPy Limitation</text><text x="83" y="68" font-size="10" fill="#6b3333">Unlabeled &amp; Homogeneous</text>
+        <line x1="158" y1="56" x2="184" y2="56" stroke="#6c53a8" stroke-width="2" marker-end="url(#arr3)"/>
+        <rect x="186" y="22" width="150" height="68" rx="10" fill="#efe9ff" stroke="#6c53a8" stroke-width="1.7"/><text x="261" y="50" font-size="11.2" font-weight="700" fill="#47327a">Pandas Architecture</text><text x="261" y="68" font-size="10" fill="#5b4391">Labeled &amp; Heterogeneous</text>
+        <line x1="336" y1="56" x2="362" y2="56" stroke="#6c53a8" stroke-width="2" marker-end="url(#arr3)"/>
+        <rect x="364" y="22" width="144" height="68" rx="10" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.7"/><text x="436" y="50" font-size="11.5" font-weight="700" fill="#6b5608">1D Series</text><text x="436" y="68" font-size="10" fill="#5e5210">Vector + Index</text>
+        <line x1="508" y1="56" x2="534" y2="56" stroke="#6c53a8" stroke-width="2" marker-end="url(#arr3)"/>
+        <rect x="536" y="22" width="148" height="68" rx="10" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.7"/><text x="610" y="50" font-size="11.5" font-weight="700" fill="#1b556a">2D DataFrame</text><text x="610" y="68" font-size="10" fill="#2c5d70">Container of Series</text>
+        <line x1="684" y1="56" x2="710" y2="56" stroke="#6c53a8" stroke-width="2" marker-end="url(#arr3)"/>
+        <rect x="712" y="22" width="140" height="68" rx="10" fill="#dff6ea" stroke="#2e7d5b" stroke-width="2"/><text x="782" y="50" font-size="11.2" font-weight="700" fill="#1b543c">Analytical Ops</text><text x="782" y="68" font-size="10" fill="#2c634b">ABC Analysis</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">Hình 3.1: Lộ trình kiến trúc dữ liệu trong Pandas</div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-2">
+  <div class="washi top-left sky"></div>
+  <div class="section-header"><span class="sec-num">02</span><h2>Pandas Architecture &amp; Core Data Structures</h2></div>
+  <p>Cài đặt bằng <code>pip install pandas</code> và import chuẩn <code>import pandas as pd</code>. Pandas bọc mảng NumPy bên trong trục nhãn thông minh gọi là <mark class="hl">Index</mark>, với 3 cấu trúc lồng nhau:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Data Structure</th><th>Dimension</th><th>Structure &amp; Mutability</th><th>Key Characteristics</th></tr></thead>
+      <tbody>
+        <tr><td><b><code>Series</code></b></td><td>1D</td><td>Mảng 1D có nhãn; <i>size-immutable</i> (thêm/xóa trả về object mới).</td><td>Chứa mọi kiểu dữ liệu; nhãn trục gọi chung là <b><code>Index</code></b>.</td></tr>
+        <tr><td><b><code>DataFrame</code></b></td><td>2D</td><td>Bảng 2D có nhãn; <i>size-mutable</i> (thêm/xóa cột và hàng được).</td><td>Tập hợp các <code>Series</code> dùng chung row <code>Index</code>; các cột có thể khác kiểu.</td></tr>
+        <tr><td><b><code>Panel</code></b></td><td>3D</td><td>Mảng 3D có nhãn; <i>size-mutable</i>.</td><td>Tập hợp <code>DataFrame</code> (lịch sử; Pandas hiện đại ưu tiên <code>MultiIndex</code> DataFrame).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 680 185" width="660" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <rect x="20" y="14" width="640" height="156" rx="14" fill="#f9f6ff" stroke="#6c53a8" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="340" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#47327a">DataFrame (2D Labeled Table)</text>
+      <rect x="44" y="54" width="132" height="98" rx="9" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.8"/>
+      <text x="110" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#6b5608">Row Index</text>
+      <text x="110" y="102" text-anchor="middle" font-size="10.5" fill="#534d44">Row-1</text>
+      <text x="110" y="120" text-anchor="middle" font-size="10.5" fill="#534d44">Row-2</text>
+      <text x="110" y="138" text-anchor="middle" font-size="10.5" fill="#534d44">... Row-n</text>
+
+      <rect x="192" y="54" width="142" height="98" rx="9" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.8"/>
+      <text x="263" y="79" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b556a">Series: Col-1</text>
+      <text x="263" y="108" text-anchor="middle" font-size="10.5" fill="#2c5d70">Strings (str)</text>
+
+      <rect x="350" y="54" width="142" height="98" rx="9" fill="#dff6ea" stroke="#2e7d5b" stroke-width="1.8"/>
+      <text x="421" y="79" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b543c">Series: Col-2</text>
+      <text x="421" y="108" text-anchor="middle" font-size="10.5" fill="#2c634b">Integers (int64)</text>
+
+      <rect x="508" y="54" width="132" height="98" rx="9" fill="#ffedd5" stroke="#d99450" stroke-width="1.8"/>
+      <text x="574" y="79" text-anchor="middle" font-size="11.5" font-weight="700" fill="#82460c">Series: Col-n</text>
+      <text x="574" y="108" text-anchor="middle" font-size="10.5" fill="#82460c">Floats (float64)</text>
+    </svg>
+    <div class="diagram-caption">Hình 3.2: DataFrame là tập hợp các Series dùng chung Row Index</div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-3">
+  <div class="washi top-right butter"></div>
+  <div class="section-header"><span class="sec-num">03</span><h2>Working with 1D Labeled Data: <code>Series</code></h2></div>
+  <h3>3.1. Constructing &amp; Inspecting a <code>Series</code></h3>
+  <p>Cú pháp: <code>pd.Series(data, index=None, dtype=None, copy=False)</code>. Khi truyền <code>dict</code>, keys tự động trở thành index; khi truyền scalar, bắt buộc truyền <code>index</code> để broadcast giá trị.</p>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">series_create.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+<span class="tok-com"># 1. Empty Series</span>
+s_empty = pd.Series(dtype=float)
+
+<span class="tok-com"># 2. From ndarray with automatic RangeIndex (0, 1, 2)</span>
+data_arr = np.array([<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>])
+se_auto = pd.Series(data_arr)
+
+<span class="tok-com"># 3. From ndarray with custom index labels</span>
+se_custom = pd.Series(np.array([<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>, <span class="tok-str">&#x27;d&#x27;</span>]), index=[<span class="tok-num">100</span>, <span class="tok-num">101</span>, <span class="tok-num">102</span>, <span class="tok-num">103</span>])
+
+<span class="tok-com"># 4. From Python dictionary (keys -&gt; index, values -&gt; data)</span>
+price_dict = {<span class="tok-str">&#x27;a&#x27;</span>: <span class="tok-num">0</span>, <span class="tok-str">&#x27;b&#x27;</span>: <span class="tok-num">1</span>., <span class="tok-str">&#x27;c&#x27;</span>: <span class="tok-num">2</span>.}
+se_dict = pd.Series(price_dict, dtype=int)
+
+<span class="tok-com"># 5. From a scalar constant (index must be provided to repeat the value)</span>
+se_scalar = pd.Series(<span class="tok-num">15</span>, index=[<span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>])
+<span class="tok-kw">print</span>(se_scalar)</code></pre>
+</div>
+  <p>Các thuộc tính kiểm tra nhanh: <code>axes</code>, <code>dtype</code>, <code>ndim</code> (1), <code>size</code>, <code>empty</code>, <code>values</code> (trả mảng NumPy gốc), <code>head(n)</code>, <code>tail(n)</code> (mặc định 5).</p>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">series_access_mutate.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+s = pd.Series([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>], index=[<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>, <span class="tok-str">&#x27;d&#x27;</span>, <span class="tok-str">&#x27;e&#x27;</span>])
+<span class="tok-kw">print</span>(s[<span class="tok-str">&#x27;a&#x27;</span>])          <span class="tok-com"># Label lookup -&gt; 1</span>
+<span class="tok-kw">print</span>(s.iloc[<span class="tok-num">0</span>])       <span class="tok-com"># Positional lookup -&gt; 1</span>
+<span class="tok-kw">print</span>(s[:<span class="tok-num">3</span>])           <span class="tok-com"># Positional slice -&gt; a:1, b:2, c:3</span>
+<span class="tok-kw">print</span>(s[-<span class="tok-num">3</span>:])          <span class="tok-com"># Last 3 elements -&gt; c:3, d:4, e:5</span>
+<span class="tok-kw">print</span>(s[[<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>]])   <span class="tok-com"># Multiple labels -&gt; a:1, c:3</span>
+
+<span class="tok-com"># Updating and inserting via label assignment</span>
+s[<span class="tok-str">&#x27;e&#x27;</span>] = <span class="tok-num">100</span>
+s[<span class="tok-str">&#x27;f&#x27;</span>] = <span class="tok-num">10</span>
+
+<span class="tok-com"># Dropping elements (returns a new Series)</span>
+s_no_a = s.drop([<span class="tok-str">&#x27;a&#x27;</span>])
+s_dropped_pos = s.drop(s.index[[<span class="tok-num">0</span>, <span class="tok-num">2</span>, <span class="tok-num">4</span>]])</code></pre>
+</div>
+
+  <div class="sticky warning">
+    <div class="sticky-title">⚠️ Positional Indexing Deprecation trên Series nhãn chuỗi</div>
+    <p>Trong Pandas cũ, <code>s[0]</code> trên <code>Series</code> có nhãn chuỗi (<code>['a', 'b', ...]</code>) tự lùi về vị trí 0. Pandas hiện đại đã ngừng khuyến khích cách viết mơ hồ này — luôn dùng <code>s.iloc[0]</code> cho vị trí và <code>s['a']</code> hoặc <code>s.loc['a']</code> cho nhãn!</p>
+  </div>
+
+  <h3>3.2. Element-Wise <code>.map()</code> &amp; Statistical Summaries</h3>
+  <div class="table-wrap">
+    <table class="compact">
+      <thead><tr><th>Method</th><th>Description</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>count()</code></td><td>Số quan sát không null</td><td><code>min()</code> / <code>max()</code></td><td>Giá trị nhỏ nhất / lớn nhất</td></tr>
+        <tr><td><code>sum()</code></td><td>Tổng các giá trị</td><td><code>abs()</code></td><td>Giá trị tuyệt đối</td></tr>
+        <tr><td><code>mean()</code></td><td>Trung bình cộng</td><td><code>prod()</code></td><td>Tích toàn bộ giá trị</td></tr>
+        <tr><td><code>median()</code></td><td>Trung vị (phân vị 50%)</td><td><code>cumsum()</code></td><td>Tổng tích lũy chạy dần</td></tr>
+        <tr><td><code>mode()</code></td><td>Giá trị xuất hiện nhiều nhất</td><td><code>cumprod()</code></td><td>Tích tích lũy chạy dần</td></tr>
+        <tr><td><code>std()</code></td><td>Độ lệch chuẩn mẫu</td><td><code>describe()</code></td><td>Count, mean, std, min, quartiles, max</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">series_stats.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+s = pd.Series([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>], index=[<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>, <span class="tok-str">&#x27;d&#x27;</span>, <span class="tok-str">&#x27;e&#x27;</span>])
+squared = s.map(<span class="tok-kw">lambda</span> x: x * x)  <span class="tok-com"># a:1, b:4, c:9, d:16, e:25</span>
+
+ratings = pd.Series([<span class="tok-num">4</span>, <span class="tok-num">5</span>, <span class="tok-num">6</span>, <span class="tok-num">4</span>, <span class="tok-num">7</span>, <span class="tok-num">8</span>, <span class="tok-num">9</span>, <span class="tok-num">10</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>, <span class="tok-num">6</span>, <span class="tok-num">5</span>, <span class="tok-num">7</span>, <span class="tok-num">5</span>, <span class="tok-num">5</span>, <span class="tok-num">8</span>, <span class="tok-num">9</span>, <span class="tok-num">10</span>, <span class="tok-num">5</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>, <span class="tok-num">5</span>])
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Mean:&quot;</span>, ratings.mean())      <span class="tok-com"># 6.1818...</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Median:&quot;</span>, ratings.median())  <span class="tok-com"># 5.0</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Mode:\n&quot;</span>, ratings.mode())    <span class="tok-com"># 0    5 (trả về Series vì có thể hòa)</span>
+<span class="tok-kw">print</span>(ratings.describe())</code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-4">
+  <div class="washi top-left mint"></div>
+  <div class="section-header"><span class="sec-num">04</span><h2>Working with 2D Tabular Data: <code>DataFrame</code></h2></div>
+  <h3>4.1. Constructing a <code>DataFrame</code> &amp; Column Operations</h3>
+  <p>Cú pháp: <code>pd.DataFrame(data, index=None, columns=None, dtype=None, copy=False)</code>. Chấp nhận nested list, dict of lists/ndarrays, list of dicts (thiếu key tự điền <code>NaN</code>), hoặc dict of <code>Series</code> (tự căn chỉnh theo row <code>Index</code>).</p>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">dataframe_create.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+<span class="tok-com"># 1. From nested list</span>
+rows = [[<span class="tok-str">&#x27;Bibi&#x27;</span>, <span class="tok-num">7</span>], [<span class="tok-str">&#x27;Xuxu&#x27;</span>, <span class="tok-num">5</span>], [<span class="tok-str">&#x27;Kent&#x27;</span>, <span class="tok-num">10</span>]]
+df_list = pd.DataFrame(rows, columns=[<span class="tok-str">&#x27;Name&#x27;</span>, <span class="tok-str">&#x27;Age&#x27;</span>])
+
+<span class="tok-com"># 2. From dictionary of lists with custom row index</span>
+students = {<span class="tok-str">&#x27;Name&#x27;</span>: [<span class="tok-str">&#x27;Tom&#x27;</span>, <span class="tok-str">&#x27;Jack&#x27;</span>, <span class="tok-str">&#x27;Steve&#x27;</span>, <span class="tok-str">&#x27;Ricky&#x27;</span>], <span class="tok-str">&#x27;Age&#x27;</span>: [<span class="tok-num">19</span>, <span class="tok-num">22</span>, <span class="tok-num">21</span>, <span class="tok-num">23</span>]}
+df_dict = pd.DataFrame(students, index=[<span class="tok-str">&#x27;stu1&#x27;</span>, <span class="tok-str">&#x27;stu2&#x27;</span>, <span class="tok-str">&#x27;stu3&#x27;</span>, <span class="tok-str">&#x27;stu4&#x27;</span>])
+
+<span class="tok-com"># 3. From list of dictionaries</span>
+records = [{<span class="tok-str">&#x27;i&#x27;</span>: <span class="tok-num">10</span>, <span class="tok-str">&#x27;j&#x27;</span>: <span class="tok-num">20</span>, <span class="tok-str">&#x27;k&#x27;</span>: <span class="tok-num">30</span>}, {<span class="tok-str">&#x27;i&#x27;</span>: <span class="tok-num">8</span>, <span class="tok-str">&#x27;j&#x27;</span>: <span class="tok-num">40</span>, <span class="tok-str">&#x27;k&#x27;</span>: <span class="tok-num">60</span>}]
+df_records = pd.DataFrame(records, index=[<span class="tok-num">100</span>, <span class="tok-num">101</span>])
+
+<span class="tok-com"># 4. From dictionary of Series (automatic index alignment)</span>
+aligned_data = {
+    <span class="tok-str">&#x27;ab&#x27;</span>: pd.Series([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>], index=[<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>]),
+    <span class="tok-str">&#x27;mn&#x27;</span>: pd.Series([<span class="tok-num">56</span>, <span class="tok-num">78</span>, <span class="tok-num">13</span>, <span class="tok-num">13</span>], index=[<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>, <span class="tok-str">&#x27;d&#x27;</span>])
+}
+df_series = pd.DataFrame(aligned_data)
+<span class="tok-kw">print</span>(df_series)</code></pre>
+</div>
+  <p>Kiểm tra nhanh bằng <code>df.columns</code> và <code>df.info()</code>; quản lý cột/hàng bằng <code>df['col']</code>, <code>del df['col']</code>, <code>df.pop('col')</code>, <code>df.drop(labels, axis=0/1)</code> và <code>df.set_index('col')</code>.</p>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">dataframe_columns.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="tok-str">&#x27;one&#x27;</span>: pd.Series([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>], index=[<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>]),
+    <span class="tok-str">&#x27;two&#x27;</span>: pd.Series([<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>], index=[<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>, <span class="tok-str">&#x27;d&#x27;</span>])
+})
+
+<span class="tok-com"># Add a new column</span>
+df[<span class="tok-str">&#x27;three&#x27;</span>] = pd.Series([<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>, <span class="tok-num">40</span>], index=[<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>, <span class="tok-str">&#x27;c&#x27;</span>, <span class="tok-str">&#x27;d&#x27;</span>])
+
+<span class="tok-com"># Delete columns</span>
+del df[<span class="tok-str">&#x27;three&#x27;</span>]            <span class="tok-com"># In-place deletion</span>
+popped_col = df.pop(<span class="tok-str">&#x27;one&#x27;</span>) <span class="tok-com"># Removes &#x27;one&#x27; and returns it</span>
+
+<span class="tok-com"># Drop rows by label (returns a copy unless inplace=True)</span>
+df_remaining = df.drop([<span class="tok-str">&#x27;a&#x27;</span>, <span class="tok-str">&#x27;b&#x27;</span>])</code></pre>
+</div>
+
+  <h3>4.2. Label vs. Position Selection: <code>.loc</code> and <code>.iloc</code></h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Indexer</th><th>Lookup Mechanism</th><th>Syntax</th><th>Slicing Endpoint Behavior</th></tr></thead>
+      <tbody>
+        <tr><td><b><code>.loc[row_label, col_label]</code></b></td><td>Theo <b>nhãn</b> (tên hàng/cột tường minh)</td><td><code>df.loc['USA', 'GDP']</code></td><td><b>Inclusive</b> — lấy cả nhãn bắt đầu và kết thúc (<code>'a':'c'</code> gồm cả <code>'c'</code>)</td></tr>
+        <tr><td><b><code>.iloc[row_pos, col_pos]</code></b></td><td>Theo <b>vị trí số nguyên</b> (<code>0</code> đến <code>len-1</code>)</td><td><code>df.iloc[0, 2]</code></td><td><b>Exclusive</b> — bỏ điểm cuối (<code>0:2</code> chỉ lấy index <code>0, 1</code>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">loc_vs_iloc.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+df = pd.DataFrame(
+    {<span class="tok-str">&#x27;Name&#x27;</span>: [<span class="tok-str">&#x27;Tom&#x27;</span>, <span class="tok-str">&#x27;Jack&#x27;</span>, <span class="tok-str">&#x27;Steve&#x27;</span>, <span class="tok-str">&#x27;Ricky&#x27;</span>], <span class="tok-str">&#x27;Age&#x27;</span>: [<span class="tok-num">19</span>, <span class="tok-num">22</span>, <span class="tok-num">21</span>, <span class="tok-num">23</span>]},
+    index=[<span class="tok-str">&#x27;stu1&#x27;</span>, <span class="tok-str">&#x27;stu2&#x27;</span>, <span class="tok-str">&#x27;stu3&#x27;</span>, <span class="tok-str">&#x27;stu4&#x27;</span>]
+)
+
+<span class="tok-com"># Label-based selection and update (.loc)</span>
+<span class="tok-kw">print</span>(df.loc[<span class="tok-str">&#x27;stu2&#x27;</span>])              <span class="tok-com"># Entire row for &#x27;stu2&#x27;</span>
+df.loc[<span class="tok-str">&#x27;stu2&#x27;</span>, <span class="tok-str">&#x27;Age&#x27;</span>] = <span class="tok-num">23</span>         <span class="tok-com"># Update cell at row &#x27;stu2&#x27;, col &#x27;Age&#x27;</span>
+
+<span class="tok-com"># Position-based selection (.iloc)</span>
+<span class="tok-kw">print</span>(df.iloc[<span class="tok-num">1</span>])                  <span class="tok-com"># 2nd row (index 1 -&gt; &#x27;stu2&#x27;)</span>
+<span class="tok-kw">print</span>(df.iloc[<span class="tok-num">0</span>:<span class="tok-num">2</span>, <span class="tok-num">0</span>:<span class="tok-num">1</span>])           <span class="tok-com"># First 2 rows, first column (&#x27;Name&#x27;)</span></code></pre>
+</div>
+
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🔍 Interactive Lab 1: <code>.loc</code> vs <code>.iloc</code> Endpoint Explorer</h4><span class="lab-badge">Live Highlight</span></div>
+    <p style="font-size:0.88rem;margin:0 0 10px;">Bấm từng biểu thức để quan sát sự khác biệt giữa <b>inclusive</b> (<code>.loc</code>) và <b>exclusive</b> (<code>.iloc</code>) trên bảng <code>df</code>:</p>
+    <div class="btn-row">
+      <button class="btn sm" onclick="hiLoc('loc1')">df.loc['stu1':'stu3', 'Name']</button>
+      <button class="btn sm secondary" onclick="hiLoc('iloc1')">df.iloc[0:2, 0:1]</button>
+      <button class="btn sm secondary" onclick="hiLoc('loc2')">df.loc['stu2', :]</button>
+      <button class="btn sm secondary" onclick="hiLoc('iloc2')">df.iloc[1:4, :]</button>
+      <button class="btn sm secondary" onclick="hiLoc('filter')">df.loc[df['Age'] &gt;= 22]</button>
+    </div>
+    <div id="loc-table-wrap" class="table-wrap" style="margin-top:10px;"></div>
+    <div id="loc-note" class="sticky tip" style="margin-bottom:0;transform:none;padding:10px 16px;"></div>
+  </div>
+
+  <h3>4.3. Filtering, Transformations, Concatenation, Sorting &amp; Logic Checks</h3>
+  <p>Lưu ý: Trong Pandas hiện đại (≥ 2.1), <code>df.map(func)</code> thay thế <code>df.applymap(func)</code> đã lỗi thời cho thao tác element-wise toàn bảng. Khi nối dọc với <code>pd.concat([df1, df2], ignore_index=True)</code>, tham số <code>ignore_index=True</code> giúp đánh lại chỉ số sạch <code>0..n-1</code>.</p>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">filter_apply_concat.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+staff = pd.DataFrame({
+    <span class="tok-str">&#x27;Name&#x27;</span>: [<span class="tok-str">&#x27;An&#x27;</span>, <span class="tok-str">&#x27;Hoa&#x27;</span>, <span class="tok-str">&#x27;Trung&#x27;</span>, <span class="tok-str">&#x27;Huy&#x27;</span>],
+    <span class="tok-str">&#x27;Age&#x27;</span>: [<span class="tok-num">24</span>, <span class="tok-num">28</span>, <span class="tok-num">29</span>, <span class="tok-num">35</span>]
+}, index=[<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>, <span class="tok-num">4</span>])
+
+<span class="tok-com"># 1. Conditional filtering: employees under age 30</span>
+under_30 = staff.loc[staff[<span class="tok-str">&#x27;Age&#x27;</span>] &lt; <span class="tok-num">30</span>]
+
+<span class="tok-com"># 2. Apply lambda to transform values</span>
+nums = pd.DataFrame({<span class="tok-str">&#x27;A&#x27;</span>: [<span class="tok-num">3</span>, <span class="tok-num">2</span>, <span class="tok-num">5</span>], <span class="tok-str">&#x27;B&#x27;</span>: [<span class="tok-num">5</span>, <span class="tok-num">4</span>, <span class="tok-num">8</span>], <span class="tok-str">&#x27;C&#x27;</span>: [<span class="tok-num">7</span>, <span class="tok-num">6</span>, <span class="tok-num">9</span>]})
+nums_plus_10 = nums.apply(<span class="tok-kw">lambda</span> x: x + <span class="tok-num">10</span>)
+nums[<span class="tok-str">&#x27;A&#x27;</span>] = nums[<span class="tok-str">&#x27;A&#x27;</span>].apply(<span class="tok-kw">lambda</span> x: x - <span class="tok-num">2</span>)
+
+<span class="tok-com"># 3. Concatenating vertically and resetting index</span>
+df1 = pd.DataFrame({<span class="tok-str">&#x27;a&#x27;</span>: [<span class="tok-num">1</span>, <span class="tok-num">2</span>], <span class="tok-str">&#x27;b&#x27;</span>: [<span class="tok-num">5</span>, <span class="tok-num">6</span>]})
+df2 = pd.DataFrame({<span class="tok-str">&#x27;a&#x27;</span>: [<span class="tok-num">1</span>, <span class="tok-num">2</span>], <span class="tok-str">&#x27;b&#x27;</span>: [<span class="tok-num">5</span>, <span class="tok-num">6</span>]})
+combined = pd.concat([df1, df2], ignore_index=<span class="tok-kw">True</span>)</code></pre>
+</div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">sort_rank_all.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+df = pd.DataFrame(
+    {<span class="tok-str">&#x27;Name&#x27;</span>: [<span class="tok-str">&#x27;Tom&#x27;</span>, <span class="tok-str">&#x27;Jack&#x27;</span>, <span class="tok-str">&#x27;Steve&#x27;</span>, <span class="tok-str">&#x27;Ricky&#x27;</span>], <span class="tok-str">&#x27;Age&#x27;</span>: [<span class="tok-num">19</span>, <span class="tok-num">22</span>, <span class="tok-num">21</span>, <span class="tok-num">23</span>]},
+    index=[<span class="tok-str">&#x27;stu1&#x27;</span>, <span class="tok-str">&#x27;stu2&#x27;</span>, <span class="tok-str">&#x27;stu3&#x27;</span>, <span class="tok-str">&#x27;stu4&#x27;</span>]
+)
+
+<span class="tok-kw">print</span>(df.sort_values(by=<span class="tok-str">&#x27;Age&#x27;</span>))
+df[<span class="tok-str">&#x27;Age_Rank&#x27;</span>] = df[<span class="tok-str">&#x27;Age&#x27;</span>].rank(ascending=<span class="tok-kw">False</span>)  <span class="tok-com"># Oldest gets rank 1.0</span>
+
+flags = pd.DataFrame({<span class="tok-str">&#x27;col1&#x27;</span>: [<span class="tok-kw">True</span>, <span class="tok-kw">True</span>], <span class="tok-str">&#x27;col2&#x27;</span>: [<span class="tok-kw">True</span>, <span class="tok-kw">False</span>]})
+<span class="tok-kw">print</span>(flags.all())         <span class="tok-com"># col1: True, col2: False</span>
+<span class="tok-kw">print</span>(flags.all(axis=<span class="tok-num">1</span>))   <span class="tok-com"># row 0: True, row 1: False</span></code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-5">
+  <div class="washi top-right coral"></div>
+  <div class="section-header"><span class="sec-num">05</span><h2>Statistical Profiling &amp; ABC Inventory Analysis</h2></div>
+  <p>Mặc định <code>df.describe()</code> chỉ tóm tắt cột số. Truyền <mark class="hl-mint">df.describe(include='all')</mark> để mở rộng cho cả cột chuỗi/phân loại (thêm <code>unique</code>, <code>top</code>, <code>freq</code>).</p>
+  <p>Trong quản trị kho bán lẻ, đối xử như nhau với cả 10,000 mã hàng (SKU) gây lãng phí nguồn lực. <b>ABC Analysis</b> (dựa trên nguyên lý Pareto) phân tầng tồn kho theo tỷ trọng giá trị tiêu thụ tích lũy:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Inventory Tier</th><th>Typical Share of Items</th><th>Typical Share of Value</th><th>Management Control</th><th>Review Frequency</th></tr></thead>
+      <tbody>
+        <tr><td><b>Category A</b></td><td>~20% số mặt hàng</td><td>~80% tổng giá trị</td><td>Kiểm soát nghiêm ngặt, cấp cao</td><td>Rà soát rất thường xuyên</td></tr>
+        <tr><td><b>Category B</b></td><td>~30% số mặt hàng</td><td>~15% tổng giá trị</td><td>Kiểm soát vừa phải, cấp trung</td><td>Rà soát định kỳ vừa</td></tr>
+        <tr><td><b>Category C</b></td><td>~50% số mặt hàng</td><td>~5% tổng giá trị</td><td>Kiểm soát thấp, theo lệ thường</td><td>Rà soát ít thường xuyên</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-card" id="sec-6">
+  <div class="washi top-center peach"></div>
+  <div class="section-header"><span class="sec-num">06</span><h2>Putting It All Together — FreshMart ABC Pipeline</h2></div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">abc_inventory.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+<span class="tok-com"># 1. Construct FreshMart&#x27;s product consumption DataFrame</span>
+inventory = pd.DataFrame({
+    <span class="tok-str">&#x27;SKU&#x27;</span>: [<span class="tok-str">&#x27;SKU-101&#x27;</span>, <span class="tok-str">&#x27;SKU-102&#x27;</span>, <span class="tok-str">&#x27;SKU-103&#x27;</span>, <span class="tok-str">&#x27;SKU-104&#x27;</span>, <span class="tok-str">&#x27;SKU-105&#x27;</span>, <span class="tok-str">&#x27;SKU-106&#x27;</span>],
+    <span class="tok-str">&#x27;Item&#x27;</span>: [<span class="tok-str">&#x27;Olive Oil&#x27;</span>, <span class="tok-str">&#x27;Organic Honey&#x27;</span>, <span class="tok-str">&#x27;Jasmine Rice&#x27;</span>, <span class="tok-str">&#x27;Sea Salt&#x27;</span>, <span class="tok-str">&#x27;Toothpicks&#x27;</span>, <span class="tok-str">&#x27;Paper Napkins&#x27;</span>],
+    <span class="tok-str">&#x27;Annual_Value&#x27;</span>: [<span class="tok-num">42000</span>, <span class="tok-num">38000</span>, <span class="tok-num">11000</span>, <span class="tok-num">5000</span>, <span class="tok-num">2500</span>, <span class="tok-num">1500</span>]
+})
+
+<span class="tok-com"># 2. Sort products from highest to lowest Annual_Value and reset index</span>
+inventory = inventory.sort_values(by=<span class="tok-str">&#x27;Annual_Value&#x27;</span>, ascending=<span class="tok-kw">False</span>).reset_index(drop=<span class="tok-kw">True</span>)
+
+<span class="tok-com"># 3. Compute cumulative consumption value and cumulative percentage</span>
+total_value = inventory[<span class="tok-str">&#x27;Annual_Value&#x27;</span>].sum()
+inventory[<span class="tok-str">&#x27;Cum_Value&#x27;</span>] = inventory[<span class="tok-str">&#x27;Annual_Value&#x27;</span>].cumsum()
+inventory[<span class="tok-str">&#x27;Cum_Pct&#x27;</span>] = (inventory[<span class="tok-str">&#x27;Cum_Value&#x27;</span>] / total_value) * <span class="tok-num">100</span>
+
+<span class="tok-com"># 4. Classify into A (&lt;= 80%), B (&lt;= 95%), and C (&gt; 95%)</span>
+<span class="tok-kw">def</span> classify_abc(pct):
+    <span class="tok-kw">if</span> pct &lt;= <span class="tok-num">80.0</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&#x27;A&#x27;</span>
+    <span class="tok-kw">elif</span> pct &lt;= <span class="tok-num">95.0</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&#x27;B&#x27;</span>
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">&#x27;C&#x27;</span>
+
+inventory[<span class="tok-str">&#x27;Category&#x27;</span>] = inventory[<span class="tok-str">&#x27;Cum_Pct&#x27;</span>].apply(classify_abc)
+<span class="tok-kw">print</span>(inventory)</code></pre>
+</div>
+
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">📦 Interactive Lab 2: Live ABC Inventory Classifier &amp; Pareto Chart</h4><span class="lab-badge">Editable SKU Table</span></div>
+    <p style="font-size:0.88rem;margin:0 0 10px;">Chỉnh sửa <code>Annual_Value</code> hoặc ngưỡng phân loại A/B bên dưới để thấy <code>Cum_Value</code>, <code>Cum_Pct</code>, <code>Category</code> và biểu đồ Pareto cập nhật ngay lập tức!</p>
+    <div class="lab-grid" style="margin-bottom:12px;">
+      <div class="control-group"><label>Ngưỡng Category A (≤ %) <span class="val" id="abc-ta-v">80%</span></label><input type="range" id="abc-ta" min="50" max="90" step="1" value="80"></div>
+      <div class="control-group"><label>Ngưỡng Category B (≤ %) <span class="val" id="abc-tb-v">95%</span></label><input type="range" id="abc-tb" min="85" max="99" step="1" value="95"></div>
+    </div>
+    <div class="table-wrap"><table class="compact" id="abc-tbl"><thead><tr><th>SKU</th><th>Item</th><th>Annual_Value ($)</th><th>Cum_Value</th><th>Cum_Pct (%)</th><th>Category</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="btn-row">
+      <button class="btn sm secondary" onclick="addAbcRow()">+ Thêm SKU</button>
+      <button class="btn sm secondary" onclick="resetAbc()">↺ Khôi phục dữ liệu mẫu</button>
+    </div>
+    <div class="diagram-polaroid" style="margin:12px 0;">
+      <svg id="abc-svg" viewBox="0 0 660 220" width="640" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="diagram-caption">Biểu đồ Pareto ABC Inventory (Cột = Giá trị tiêu thụ, Đường = % Tích lũy)</div>
+    </div>
+  </div>
+
+  <div class="sticky tip">
+    <div class="sticky-title">✅ Kết luận kinh doanh từ bảng mẫu FreshMart</div>
+    <p>Chỉ hai mặt hàng <b>Olive Oil</b> ($42,000) và <b>Organic Honey</b> ($38,000) đã tạo ra đúng <b>80.0%</b> tổng giá trị ($80,000 / $100,000) → xếp <b>Category A</b> cần giám sát tồn kho nghiêm ngặt; <b>Jasmine Rice</b> ($11,000, tích lũy 91.0%) thuộc <b>Category B</b>; ba mặt hàng còn lại thuộc <b>Category C</b> có thể tự động hóa đặt hàng định kỳ.</p>
+  </div>
+
+  <div class="sticky note">
+    <div class="sticky-title">📚 Sources and Scope</div>
+    <ul>
+      <li><b>Primary source:</b> <i>Lecture 3.1: Overview of Pandas</i> (<code>Lecture 3 - SV-2026.pdf</code>, Python for Data Analysis).</li>
+      <li><b>Additional sources:</b> Official Pandas Documentation on Indexing (<code>loc</code> vs. <code>iloc</code>) and Data Structures.</li>
+      <li><b>Limitations:</b> Slide gốc nhắc bài thực hành ABC Analysis mà không đính kèm dataset gốc; bảng 6 SKU FreshMart ở Mục 6 là dữ liệu minh họa giả định dùng để trình bày đúng quy trình ở Slide 54.</li>
+    </ul>
+  </div>
+</section>
+
+
+  <footer class="chapter-footer">
+    <div><a class="nav-link" href="chapter-2-numpy.html">← Ch 2: NumPy</a></div>
+    <div><a class="nav-link" href="chapter-4-data-preprocessing.html">Ch 4: Data Preprocessing →</a></div>
+  </footer>
+  <p class="footer-note">Scrapbook Study Guide • Khóa học <b>Phân tích dữ liệu bằng Python</b> (2026) • Thiết kế offline-ready, tương tác trực tiếp trên trình duyệt.</p>
+</main>
+
+<script>
+
+// Progress bar & active nav scrollspy
+(function() {
+  const bar = document.getElementById('progress-bar');
+  const links = Array.from(document.querySelectorAll('.ribbon-links a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    let current = null;
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top <= 140) current = s.id;
+    }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  }, { passive: true });
+})();
+
+// Copy code helper
+function copyCode(btn) {
+  const pre = btn.closest('.code-card').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = old, 1400);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = 'Copy code', 1400);
+  });
+}
+
+// Quiz checker
+function answerQuiz(btn, isCorrect, explain) {
+  const box = btn.closest('.quiz-box');
+  if (box.dataset.done === '1') return;
+  box.dataset.done = '1';
+  box.querySelectorAll('.quiz-opt').forEach(o => o.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = box.querySelector('.quiz-feedback');
+  fb.innerHTML = (isCorrect ? '✅ <b>Chính xác!</b> ' : '❌ <b>Chưa đúng lắm.</b> ') + explain;
+}
+
+
+// Lab 1: .loc vs .iloc highlighter
+const locData = [
+  { idx: 'stu1', pos: 0, Name: 'Tom', Age: 19 },
+  { idx: 'stu2', pos: 1, Name: 'Jack', Age: 22 },
+  { idx: 'stu3', pos: 2, Name: 'Steve', Age: 21 },
+  { idx: 'stu4', pos: 3, Name: 'Ricky', Age: 23 },
+];
+const locPresets = {
+  loc1: { rows: [0,1,2], cols: ['Name'], msg: "<code>.loc['stu1':'stu3', 'Name']</code> → <b>Inclusive!</b> Lấy đủ 3 hàng từ <code>stu1</code> đến cả <code>stu3</code>, chỉ cột <code>Name</code>." },
+  iloc1: { rows: [0,1], cols: ['Name'], msg: "<code>.iloc[0:2, 0:1]</code> → <b>Exclusive!</b> Dừng TRƯỚC vị trí 2 và cột 1 → chỉ lấy 2 hàng đầu (<code>stu1, stu2</code>) và cột <code>Name</code>." },
+  loc2: { rows: [1], cols: ['Name','Age'], msg: "<code>.loc['stu2', :]</code> → Lấy trọn hàng có nhãn <code>'stu2'</code>." },
+  iloc2: { rows: [1,2,3], cols: ['Name','Age'], msg: "<code>.iloc[1:4, :]</code> → Vị trí 1, 2, 3 (bỏ vị trí 4)." },
+  filter: { rows: [1,3], cols: ['Name','Age'], msg: "<code>.loc[df['Age'] &gt;= 22]</code> → Lọc theo mặt nạ Boolean: <code>Jack (22)</code> và <code>Ricky (23)</code>." },
+};
+function hiLoc(key) {
+  const p = locPresets[key];
+  let html = '<table class="compact"><thead><tr><th>pos</th><th>index</th><th>Name</th><th>Age</th></tr></thead><tbody>';
+  locData.forEach((r, i) => {
+    const rSel = p.rows.includes(i);
+    const cellStyle = c => (rSel && p.cols.includes(c)) ? 'style="background:#fff0a6;font-weight:700;outline:2px solid #c8a200;"' : '';
+    html += `<tr><td style="color:#787064;font-family:var(--font-mono);">${r.pos}</td><td style="font-weight:700;background:${rSel?'#efe9ff':'#faf6eb'};">${r.idx}</td><td ${cellStyle('Name')}>${r.Name}</td><td ${cellStyle('Age')}>${r.Age}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('loc-table-wrap').innerHTML = html;
+  document.getElementById('loc-note').innerHTML = p.msg;
+}
+hiLoc('loc1');
+
+// Lab 2: ABC Inventory Classifier
+const defaultAbc = [
+  { sku: 'SKU-101', item: 'Olive Oil', val: 42000 },
+  { sku: 'SKU-102', item: 'Organic Honey', val: 38000 },
+  { sku: 'SKU-103', item: 'Jasmine Rice', val: 11000 },
+  { sku: 'SKU-104', item: 'Sea Salt', val: 5000 },
+  { sku: 'SKU-105', item: 'Toothpicks', val: 2500 },
+  { sku: 'SKU-106', item: 'Paper Napkins', val: 1500 },
+];
+let abcRows = defaultAbc.map(r => ({...r}));
+
+function renderAbc() {
+  const ta = +document.getElementById('abc-ta').value;
+  const tb = Math.max(ta + 1, +document.getElementById('abc-tb').value);
+  document.getElementById('abc-ta-v').textContent = ta + '%';
+  document.getElementById('abc-tb-v').textContent = tb + '%';
+
+  const sorted = abcRows.map((r, idx) => ({...r, origIdx: idx})).sort((a, b) => b.val - a.val);
+  const total = sorted.reduce((s, r) => s + Math.max(0, r.val), 0) || 1;
+  let cum = 0;
+  const enriched = sorted.map(r => {
+    cum += Math.max(0, r.val);
+    const pct = (cum / total) * 100;
+    const cat = pct <= ta ? 'A' : (pct <= tb ? 'B' : 'C');
+    return {...r, cum, pct, cat};
+  });
+
+  const catStyle = { A: 'background:#dff6ea;color:#1b543c;font-weight:700;', B: 'background:#fff4b8;color:#6b5608;font-weight:700;', C: 'background:#efe9ff;color:#47327a;font-weight:700;' };
+  const tbEl = document.querySelector('#abc-tbl tbody');
+  tbEl.innerHTML = enriched.map(r => `<tr>
+    <td><input type="text" value="${r.sku}" onchange="updateAbc(${r.origIdx},'sku',this.value)" style="width:76px;font-family:var(--font-mono);font-size:0.8rem;border:1px solid #d7cfc0;border-radius:4px;padding:2px 4px;"></td>
+    <td><input type="text" value="${r.item}" onchange="updateAbc(${r.origIdx},'item',this.value)" style="width:118px;font-size:0.83rem;border:1px solid #d7cfc0;border-radius:4px;padding:2px 5px;"></td>
+    <td><input type="number" value="${r.val}" min="0" step="500" onchange="updateAbc(${r.origIdx},'val',+this.value)" style="width:92px;font-family:var(--font-mono);font-size:0.83rem;border:1px solid #d7cfc0;border-radius:4px;padding:2px 5px;"></td>
+    <td style="font-family:var(--font-mono);">$${r.cum.toLocaleString()}</td>
+    <td style="font-family:var(--font-mono);">${r.pct.toFixed(1)}%</td>
+    <td style="text-align:center;${catStyle[r.cat]}">${r.cat}</td>
+    <td><button class="btn sm secondary" style="padding:1px 6px;" onclick="delAbc(${r.origIdx})">×</button></td>
+  </tr>`).join('');
+
+  // Pareto SVG
+  const svg = document.getElementById('abc-svg');
+  const W = 660, H = 220, padL = 56, padR = 46, padT = 18, padB = 46;
+  const maxVal = Math.max(...enriched.map(r => r.val), 100);
+  const bw = (W - padL - padR) / Math.max(1, enriched.length);
+  const yVal = v => H - padB - (v / maxVal) * (H - padT - padB);
+  const yPct = p => H - padB - (p / 100) * (H - padT - padB);
+
+  let h = '';
+  [0, 50, 80, 95, 100].forEach(p => {
+    const y = yPct(p);
+    h += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${p===ta?'#2e7d5b':p===tb?'#c8b03e':'#ebe4d6'}" stroke-dasharray="4 3"/>`;
+    h += `<text x="${W-padR+6}" y="${y+3}" font-size="9.5" fill="#6b6358">${p}%</text>`;
+  });
+  const colMap = { A: '#59b389', B: '#e6c84f', C: '#9e84d6' };
+  let polyPts = [];
+  enriched.forEach((r, i) => {
+    const cx = padL + i * bw + bw / 2;
+    const bh = (Math.max(0, r.val) / maxVal) * (H - padT - padB);
+    h += `<rect x="${padL+i*bw+6}" y="${H-padB-bh}" width="${Math.max(8,bw-12)}" height="${bh}" rx="3" fill="${colMap[r.cat]}" opacity="0.88"/>`;
+    h += `<text x="${cx}" y="${H-padB+14}" text-anchor="middle" font-size="9.2" fill="#2b2b2b">${r.item.slice(0,11)}</text>`;
+    h += `<text x="${cx}" y="${H-padB+27}" text-anchor="middle" font-size="9" font-weight="700" fill="${colMap[r.cat]==='#e6c84f'?'#8a6d00':colMap[r.cat]}">${r.cat}</text>`;
+    polyPts.push(`${cx},${yPct(r.pct)}`);
+  });
+  h += `<polyline fill="none" stroke="#c0392b" stroke-width="2.4" points="${polyPts.join(' ')}"/>`;
+  enriched.forEach((r, i) => {
+    const cx = padL + i * bw + bw / 2;
+    h += `<circle cx="${cx}" cy="${yPct(r.pct)}" r="4" fill="#fff" stroke="#c0392b" stroke-width="2"/>`;
+  });
+  h += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#534d44" stroke-width="1.5"/>`;
+  h += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#534d44" stroke-width="1.5"/>`;
+  h += `<text x="${padL-6}" y="${padT+8}" text-anchor="end" font-size="9.5" fill="#6b6358">$${Math.round(maxVal/1000)}k</text>`;
+  h += `<text x="${padL-6}" y="${H-padB+3}" text-anchor="end" font-size="9.5" fill="#6b6358">$0</text>`;
+  svg.innerHTML = h;
+}
+function updateAbc(i, k, v) { abcRows[i][k] = v; renderAbc(); }
+function delAbc(i) { if (abcRows.length > 1) { abcRows.splice(i, 1); renderAbc(); } }
+function addAbcRow() { abcRows.push({ sku: 'SKU-' + (101 + abcRows.length), item: 'New Item', val: 4000 }); renderAbc(); }
+function resetAbc() { abcRows = defaultAbc.map(r => ({...r})); document.getElementById('abc-ta').value = 80; document.getElementById('abc-tb').value = 95; renderAbc(); }
+['abc-ta', 'abc-tb'].forEach(id => document.getElementById(id).addEventListener('input', renderAbc));
+renderAbc();
+
+</script>
+</body>
+</html>

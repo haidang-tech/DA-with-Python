@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 5: Tests of Hypothesis — Scrapbook Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Mali:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --paper: #fbf8f1;
+  --paper-alt: #f4efe4;
+  --card: #fffdf8;
+  --ink: #2b2b2b;
+  --ink-soft: #534d44;
+  --ink-muted: #787064;
+  --rule: #e2d9c8;
+  --grid-dot: rgba(120, 108, 88, 0.16);
+  --shadow-sm: 0 2px 6px rgba(62, 48, 28, 0.08);
+  --shadow-md: 0 8px 22px rgba(62, 48, 28, 0.11);
+  --shadow-lg: 0 14px 32px rgba(62, 48, 28, 0.14);
+
+  /* Soft Pastel Scrapbook Palette */
+  --butter: #fff4b8;
+  --butter-border: #e6d16a;
+  --mint: #dff6ea;
+  --mint-border: #82cca7;
+  --coral: #ffe4e1;
+  --coral-border: #e7968d;
+  --sky: #e0f2fe;
+  --sky-border: #7cc4fa;
+  --lavender: #efe9ff;
+  --lavender-border: #b39ddb;
+  --peach: #ffedd5;
+  --peach-border: #f0b175;
+
+  /* Chapter Accent (overridden per chapter) */
+  --accent: #3b82a6;
+  --accent-bg: #e0f2fe;
+  --accent-soft: #c7e6fa;
+  --accent-dark: #215774;
+
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.68;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    linear-gradient(to right, rgba(160, 145, 120, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px, 110px 110px;
+  overflow-x: hidden;
+}
+
+/* Reading Progress Bar */
+#progress-wrap {
+  position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+  background: rgba(200, 188, 165, 0.35); z-index: 1000;
+}
+#progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), #e6a23c, #59b389);
+  transition: width 0.08s linear;
+}
+
+/* Sticky Navigation Ribbon */
+.ribbon-nav {
+  position: sticky; top: 4px; z-index: 900;
+  max-width: 1120px; margin: 0 auto;
+  padding: 0 14px;
+}
+.ribbon-inner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: thin;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed var(--rule);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.ribbon-brand {
+  font-family: var(--font-hand);
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-dark);
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1.5px dashed var(--rule);
+  text-decoration: none;
+}
+.ribbon-links {
+  display: flex; align-items: center; gap: 6px; flex: 1;
+}
+.ribbon-links a {
+  font-size: 0.84rem; font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+}
+.ribbon-links a:hover, .ribbon-links a.active {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.ch-switcher {
+  display: flex; gap: 4px; margin-left: auto; padding-left: 8px;
+  border-left: 1.5px dashed var(--rule);
+}
+.ch-pill {
+  font-size: 0.74rem; font-weight: 600;
+  padding: 3px 7px; border-radius: 6px;
+  text-decoration: none; color: var(--ink-muted);
+  background: var(--paper-alt); border: 1px solid var(--rule);
+  transition: all 0.15s;
+}
+.ch-pill:hover { background: var(--butter); color: var(--ink); }
+.ch-pill.current {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+}
+
+/* Main Container */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 26px 18px 80px;
+}
+
+/* Hero / Chapter Cover (Polaroid Scrapbook Header) */
+.hero-sheet {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 44px 36px 34px;
+  margin: 18px 0 36px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-0.35deg);
+  transition: transform 0.25s ease;
+}
+.hero-sheet:hover { transform: rotate(0deg); }
+.hero-sheet::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom, transparent, transparent 31px, rgba(168, 194, 214, 0.22) 32px
+  );
+  opacity: 0.55;
+}
+.hero-content { position: relative; z-index: 1; }
+.badge-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.ch-stamp {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.05rem; letter-spacing: 0.04em;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 2px 12px;
+  transform: rotate(-1.5deg);
+}
+.lang-badge {
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--butter); color: #614f08;
+  border: 1px dashed var(--butter-border);
+  border-radius: 999px; padding: 3px 10px;
+}
+.hero-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+  line-height: 1.15;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+.hero-subtitle {
+  font-size: 1.04rem;
+  color: var(--ink-soft);
+  max-width: 780px;
+  margin: 0 0 22px;
+}
+.hero-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* Washi Tape Decorations */
+.washi {
+  position: absolute; height: 26px; width: 118px;
+  border-radius: 3px;
+  opacity: 0.78;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border-left: 2px dotted rgba(255,255,255,0.65);
+  border-right: 2px dotted rgba(255,255,255,0.65);
+}
+.washi.top-left { top: -12px; left: 26px; transform: rotate(-6deg); }
+.washi.top-right { top: -12px; right: 28px; transform: rotate(5deg); }
+.washi.top-center { top: -13px; left: 50%; margin-left: -60px; transform: rotate(-2deg); }
+.washi.mint {
+  background: repeating-linear-gradient(45deg, rgba(130,204,167,0.75), rgba(130,204,167,0.75) 8px, rgba(200,240,219,0.8) 8px, rgba(200,240,219,0.8) 16px);
+}
+.washi.coral {
+  background: repeating-linear-gradient(-45deg, rgba(239,154,144,0.72), rgba(239,154,144,0.72) 8px, rgba(255,214,209,0.78) 8px, rgba(255,214,209,0.78) 16px);
+}
+.washi.sky {
+  background: repeating-linear-gradient(45deg, rgba(124,196,250,0.72), rgba(124,196,250,0.72) 10px, rgba(210,237,255,0.8) 10px, rgba(210,237,255,0.8) 20px);
+}
+.washi.butter {
+  background: repeating-linear-gradient(-45deg, rgba(238,214,102,0.76), rgba(238,214,102,0.76) 7px, rgba(255,246,196,0.82) 7px, rgba(255,246,196,0.82) 14px);
+}
+.washi.lavender {
+  background: repeating-linear-gradient(45deg, rgba(179,157,219,0.72), rgba(179,157,219,0.72) 8px, rgba(232,223,252,0.8) 8px, rgba(232,223,252,0.8) 16px);
+}
+.washi.peach {
+  background: repeating-linear-gradient(-45deg, rgba(240,177,117,0.72), rgba(240,177,117,0.72) 9px, rgba(255,233,210,0.8) 9px, rgba(255,233,210,0.8) 18px);
+}
+
+/* Sticky Notes / Callouts */
+.sticky {
+  position: relative;
+  border-radius: 6px 14px 10px 10px;
+  padding: 18px 22px 16px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticky:hover { transform: translateY(-2px) rotate(0deg) !important; box-shadow: var(--shadow-md); }
+.sticky::after {
+  content: "●";
+  position: absolute; top: 8px; right: 12px;
+  font-size: 13px; opacity: 0.45;
+}
+.sticky.abstract { background: var(--sky); border-left: 5px solid var(--sky-border); }
+.sticky.tip { background: var(--mint); border-left: 5px solid var(--mint-border); transform: rotate(0.4deg); }
+.sticky.warning { background: var(--coral); border-left: 5px solid var(--coral-border); transform: rotate(-0.4deg); }
+.sticky.example { background: var(--butter); border-left: 5px solid var(--butter-border); transform: rotate(0.3deg); }
+.sticky.note { background: var(--lavender); border-left: 5px solid var(--lavender-border); }
+.sticky.peach { background: var(--peach); border-left: 5px solid var(--peach-border); }
+
+.sticky-title {
+  font-family: var(--font-hand);
+  font-size: 1.24rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.sticky p:last-child, .sticky ul:last-child, .sticky ol:last-child { margin-bottom: 0; }
+
+/* Section Cards (Polaroid / Notebook Page) */
+.section-card {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 32px 32px 26px;
+  margin: 34px 0;
+  box-shadow: var(--shadow-md);
+}
+.section-header {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 2px dashed var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+.sec-num {
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  color: var(--accent-dark);
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft);
+  padding: 0px 12px;
+  border-radius: 10px;
+  transform: rotate(-2deg);
+  flex-shrink: 0;
+}
+h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+  margin: 0;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h3 {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  margin: 26px 0 10px;
+  color: var(--accent-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+h3::before {
+  content: "";
+  display: inline-block; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 3px;
+  transform: rotate(45deg); flex-shrink: 0;
+}
+h4 {
+  font-size: 1.04rem; font-weight: 700;
+  margin: 18px 0 8px; color: var(--ink);
+}
+
+/* Marker Highlight */
+mark.hl {
+  background: linear-gradient(104deg, rgba(255,244,184,0) 0.9%, rgba(255,235,120,0.85) 2.4%, rgba(255,235,120,0.65) 94%, rgba(255,244,184,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-mint {
+  background: linear-gradient(104deg, rgba(190,242,216,0) 0.9%, rgba(169,235,202,0.85) 2.4%, rgba(169,235,202,0.6) 94%, rgba(190,242,216,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-sky {
+  background: linear-gradient(104deg, rgba(186,230,253,0) 0.9%, rgba(186,230,253,0.85) 2.4%, rgba(186,230,253,0.6) 94%, rgba(186,230,253,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+
+/* Polaroid Diagram Frame */
+.diagram-polaroid {
+  background: #fff;
+  border: 1.5px solid #dfd7c6;
+  border-radius: 10px;
+  padding: 16px 16px 12px;
+  margin: 22px 0;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  text-align: center;
+}
+.diagram-polaroid svg {
+  max-width: 100%; height: auto; display: block; margin: 0 auto;
+}
+.diagram-caption {
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #ebe3d3;
+}
+
+/* Ruled Notebook Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.92rem; text-align: left;
+}
+thead th {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 700;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--accent-soft);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px dashed #e6dfd0;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #fdfaf3; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fff9e6; }
+table.compact td, table.compact th { padding: 7px 10px; font-size: 0.86rem; }
+
+/* Code Blocks (Index Card Style) */
+.code-card {
+  margin: 18px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #2e3440;
+  box-shadow: var(--shadow-sm);
+  background: #1f2430;
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 14px;
+  background: #2b3242;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-bottom: 1px solid #3b4459;
+}
+.code-dots { display: flex; gap: 6px; align-items: center; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.code-dots .d1 { background: #f28b82; }
+.code-dots .d2 { background: #fdd663; }
+.code-dots .d3 { background: #81c995; }
+.copy-btn {
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.74rem; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+pre.code-body {
+  margin: 0; padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem; line-height: 1.58;
+  color: #e6edf3;
+}
+/* Lightweight Syntax Highlight */
+.tok-kw { color: #ffab70; font-weight: 600; }
+.tok-fn { color: #b392f0; }
+.tok-str { color: #9ecbff; }
+.tok-com { color: #7f8c9f; font-style: italic; }
+.tok-num { color: #79b8ff; }
+
+/* Inline Code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f0eadc;
+  color: #8c3420;
+  padding: 1.5px 5.5px;
+  border-radius: 5px;
+  border: 1px solid #e3dac6;
+}
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+
+/* Math Typography (100% offline crisp equations) */
+.math-box {
+  background: #faf6eb;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 13px 18px;
+  margin: 14px 0;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.07rem;
+  color: #1f1f1f;
+  overflow-x: auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
+.math-inline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  padding: 0 2px;
+}
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15;
+}
+.frac > span:first-child {
+  border-bottom: 1.3px solid #2b2b2b; padding: 0 5px 2px;
+}
+.frac > span:last-child { padding: 2px 5px 0; }
+.sqrt {
+  display: inline-flex; align-items: center; vertical-align: middle;
+}
+.sqrt-rad { font-size: 1.25em; margin-right: 1px; line-height: 1; }
+.sqrt-body {
+  border-top: 1.3px solid #2b2b2b; padding: 2px 4px 0 3px;
+}
+.matrix {
+  display: inline-grid; gap: 2px 12px;
+  border-left: 2px solid #2b2b2b; border-right: 2px solid #2b2b2b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  vertical-align: middle;
+  font-style: normal;
+}
+.cases-box {
+  display: inline-flex; align-items: center;
+  border-left: 2.5px solid #2b2b2b; border-radius: 8px 0 0 8px;
+  padding: 4px 12px; text-align: left; flex-direction: column; gap: 4px;
+}
+
+/* Interactive Lab Panel */
+.lab-card {
+  position: relative;
+  background: linear-gradient(135deg, #fffef9 0%, #f5f9fc 100%);
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  padding: 24px 24px 22px;
+  margin: 26px 0;
+  box-shadow: var(--shadow-md);
+}
+.lab-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--accent-soft);
+}
+.lab-title {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--accent-dark);
+  margin: 0;
+}
+.lab-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--accent); color: #fff;
+  padding: 3px 9px; border-radius: 999px;
+}
+.lab-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; align-items: start;
+}
+.control-group {
+  background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 13px;
+}
+.control-group label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px;
+}
+.control-group label .val {
+  font-family: var(--font-mono); color: var(--accent-dark);
+  background: var(--accent-bg); padding: 1px 7px; border-radius: 6px; font-size: 0.83rem;
+}
+.control-group input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.control-group input[type=number], .control-group input[type=text], .control-group select {
+  width: 100%; padding: 6px 9px; border: 1.5px solid #d7cfc0; border-radius: 7px;
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink); background: #fffdf9;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 9px; border: 1.5px solid var(--accent-dark);
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 0.86rem;
+  font-family: var(--font-body); cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+.btn.secondary {
+  background: #fff; color: var(--accent-dark); border-color: var(--accent);
+}
+.btn.secondary:hover { background: var(--accent-bg); }
+.btn.sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.kpi {
+  background: #fff; border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 12px; text-align: center;
+}
+.kpi .k-label { font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .k-val { font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; color: var(--accent-dark); margin-top: 3px; }
+.kpi.good { background: var(--mint); border-color: var(--mint-border); }
+.kpi.good .k-val { color: #196b45; }
+.kpi.warn { background: var(--coral); border-color: var(--coral-border); }
+.kpi.warn .k-val { color: #9c2b23; }
+.kpi.hi { background: var(--butter); border-color: var(--butter-border); }
+.kpi.hi .k-val { color: #745b00; }
+
+/* Card Grids & Step Strips */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: #fffdf8; border: 1.5px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+}
+.mini-card h4 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--font-hand); font-size: 1.2rem; }
+.mini-card p { margin: 0; font-size: 0.92rem; }
+
+.step-list { counter-reset: st; list-style: none; padding: 0; margin: 14px 0; }
+.step-list li {
+  counter-increment: st;
+  position: relative; padding: 10px 14px 10px 46px;
+  margin-bottom: 10px;
+  background: #fffdf8; border: 1px solid var(--rule); border-radius: 10px;
+}
+.step-list li::before {
+  content: counter(st);
+  position: absolute; left: 12px; top: 10px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-hand); font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Collapsible Details */
+details.scrap-fold {
+  background: #faf6ec;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+details.scrap-fold summary {
+  cursor: pointer; font-weight: 700; color: var(--accent-dark);
+  font-family: var(--font-hand); font-size: 1.15rem;
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.scrap-fold summary::before { content: "▸"; transition: transform 0.2s; }
+details.scrap-fold[open] summary::before { transform: rotate(90deg); }
+details.scrap-fold .fold-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #dfd5c2; }
+
+/* Quiz Widget */
+.quiz-box {
+  background: var(--paper-alt); border: 1.5px dashed var(--rule);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.quiz-q { font-weight: 700; margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  text-align: left; background: #fff; border: 1.5px solid #ddd3bf;
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.9rem; color: var(--ink);
+  transition: all 0.15s;
+}
+.quiz-opt:hover { background: var(--accent-bg); border-color: var(--accent); }
+.quiz-opt.correct { background: var(--mint); border-color: var(--mint-border); font-weight: 600; }
+.quiz-opt.wrong { background: var(--coral); border-color: var(--coral-border); }
+.quiz-feedback { font-size: 0.87rem; margin-top: 8px; font-style: italic; color: var(--ink-soft); }
+
+/* Chapter Footer Nav */
+.chapter-footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 40px; padding: 18px 24px;
+  background: var(--card); border: 1.5px dashed var(--rule); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-link {
+  text-decoration: none; color: var(--accent-dark); font-weight: 600;
+  font-family: var(--font-hand); font-size: 1.2rem;
+  padding: 6px 14px; border-radius: 10px; background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft); transition: all 0.15s;
+}
+.nav-link:hover { background: var(--accent); color: #fff; }
+.footer-note { font-size: 0.84rem; color: var(--ink-muted); text-align: center; margin-top: 18px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .hero-sheet, .section-card { padding: 24px 18px 20px; }
+  .hero-sheet { transform: none; }
+  .ch-switcher { display: none; }
+  .lab-card { padding: 16px 14px; }
+}
+@media print {
+  .ribbon-nav, #progress-wrap, .btn, .copy-btn { display: none !important; }
+  body { background: #fff; }
+  .section-card, .hero-sheet { box-shadow: none; break-inside: avoid; }
+}
+
+:root {
+  --accent: #b83b5e;
+  --accent-bg: #fde8ee;
+  --accent-soft: #f4bccb;
+  --accent-dark: #7f203b;
+}
+</style>
+</head>
+<body>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<nav class="ribbon-nav" aria-label="Chapter Navigation">
+  <div class="ribbon-inner">
+    <a class="ribbon-brand" href="#top">📓 Ch 5</a>
+    <div class="ribbon-links"><a href="#sec-1">1. Big Picture</a><a href="#sec-2">2. Foundations</a><a href="#sec-3">3. 1-Sample Test</a><a href="#sec-4">4. 2-Sample Tests</a><a href="#sec-5">5. One-Way ANOVA</a><a href="#sec-6">6. Tukey HSD</a></div>
+    <div class="ch-switcher"><a class="ch-pill" href="chapter-1-business-analytics.html" title="Business Analytics">Ch 1</a><a class="ch-pill" href="chapter-2-numpy.html" title="NumPy">Ch 2</a><a class="ch-pill" href="chapter-3-pandas.html" title="Pandas">Ch 3</a><a class="ch-pill" href="chapter-4-data-preprocessing.html" title="Data Preprocessing">Ch 4</a><a class="ch-pill current" href="chapter-5-tests-of-hypothesis.html" title="Tests of Hypothesis">Ch 5</a><a class="ch-pill" href="chapter-6-data-mining-regression.html" title="Data Mining & Regression">Ch 6</a><a class="ch-pill" href="chapter-7-time-series-forecasting.html" title="Time-Series & Forecasting">Ch 7</a></div>
+  </div>
+</nav>
+
+<main class="page" id="top">
+  <header class="hero-sheet">
+    <div class="washi top-left coral"></div>
+    <div class="washi top-right butter"></div>
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="ch-stamp">Chapter 5 / 7</span>
+        <span class="lang-badge">🇻🇳 Việt hóa • Giữ từ chuyên ngành</span>
+      </div>
+      <h1 class="hero-title">Tests of Hypothesis</h1>
+      <p class="hero-subtitle">Kiểm định giả thuyết 1 mẫu, 2 mẫu, One-Way ANOVA và hậu kiểm Tukey's HSD.</p>
+      
+<div class="sticky abstract">
+  <div class="sticky-title">📌 Chapter Overview — Tổng quan chương</div>
+  <p><b>Central question (Câu hỏi trọng tâm):</b> Làm thế nào để dùng bằng chứng mẫu phân biệt được một khác biệt thực sự trong hoạt động kinh doanh với nhiễu ngẫu nhiên của quá trình lấy mẫu (<i>random sampling noise</i>)?</p>
+  <p><b>You should already know (Kiến thức nền):</b> Thống kê mô tả (mean, sample variance, std dev), phân phối chuẩn, Z-score và Python NumPy/SciPy cơ bản.</p>
+  <p><b>By the end, you can (Mục tiêu đầu ra):</b></p>
+  <ul>
+    <li>Thiết lập giả thuyết gốc (<span class="math-inline">H<sub>0</sub></span>), giả thuyết đối (<span class="math-inline">H<sub>1</sub></span>), mức ý nghĩa <span class="math-inline">α</span> và phân biệt kiểm định trái, phải, hai phía.</li>
+    <li>Thực hiện <b>one-sample Z-test</b> bằng cả cách tiếp cận <i>Critical Value</i> lẫn <i>p-value</i>, kèm khoảng tin cậy (CI).</li>
+    <li>Áp dụng <b>independent two-sample Z-test</b> và <b>pooled-variance t-test</b> so sánh trung bình hai nhóm độc lập.</li>
+    <li>Thực hiện <b>One-Way ANOVA</b> kiểm định từ 3 nhóm trở lên và chạy hậu kiểm <b>Tukey's HSD</b> xác định cặp nhóm khác biệt.</li>
+  </ul>
+</div>
+
+    </div>
+  </header>
+
+  
+<section class="section-card" id="sec-1">
+  <div class="washi top-center coral"></div>
+  <div class="section-header"><span class="sec-num">01</span><h2>The Big Picture — Sơ đồ chọn phép kiểm định</h2></div>
+  <p>Các quản lý tại <b>FreshMart</b> liên tục đối mặt các nhận định: máy đóng hộp có đúng chuẩn 368g? Chiến dịch quảng cáo ở Đà Nẵng có bán chạy hơn Hà Nội? Ba máy đóng gói có cho trọng lượng trung bình như nhau? <b>Hypothesis testing</b> là khung suy luận thống kê chặt chẽ trả lời câu hỏi đó dựa trên số lượng quần thể cần so sánh:</p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 820 205" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <defs><marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#b83b5e"/></marker></defs>
+      <rect x="290" y="10" width="240" height="44" rx="10" fill="#b83b5e"/><text x="410" y="37" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">So sánh giá trị trung bình?</text>
+      <path d="M 410 54 L 410 74 L 135 74 L 135 94" fill="none" stroke="#b83b5e" stroke-width="1.9" marker-end="url(#arr5)"/>
+      <path d="M 410 54 L 410 94" fill="none" stroke="#b83b5e" stroke-width="1.9" marker-end="url(#arr5)"/>
+      <path d="M 410 54 L 410 74 L 685 74 L 685 94" fill="none" stroke="#b83b5e" stroke-width="1.9" marker-end="url(#arr5)"/>
+      <g text-anchor="middle">
+        <rect x="18" y="96" width="234" height="94" rx="12" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.8"/>
+        <text x="135" y="120" font-size="12.5" font-weight="700" fill="#1b556a">1 Population</text>
+        <text x="135" y="142" font-size="10.8" fill="#2b2b2b">One-Sample Z-Test / t-Test</text>
+        <text x="135" y="160" font-size="10" fill="#534d44">So μ mẫu với chuẩn μ₀</text>
+        <text x="135" y="177" font-size="9.5" fill="#2d7d9a" font-weight="600">(Vd: Hộp ngũ cốc 368g)</text>
+        <rect x="293" y="96" width="234" height="94" rx="12" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.8"/>
+        <text x="410" y="120" font-size="12.5" font-weight="700" fill="#6b5608">2 Populations</text>
+        <text x="410" y="142" font-size="10.8" fill="#2b2b2b">Two-Sample Z-Test / Pooled t-Test</text>
+        <text x="410" y="160" font-size="10" fill="#534d44">So sánh μ₁ và μ₂</text>
+        <text x="410" y="177" font-size="9.5" fill="#8a6d00" font-weight="600">(Vd: Group 1 vs Group 2)</text>
+        <rect x="568" y="96" width="234" height="94" rx="12" fill="#dff6ea" stroke="#2e7d5b" stroke-width="2"/>
+        <text x="685" y="120" font-size="12.5" font-weight="700" fill="#1b543c">≥ 3 Populations</text>
+        <text x="685" y="142" font-size="10.8" fill="#2b2b2b">One-Way ANOVA (F-test)</text>
+        <text x="685" y="160" font-size="10" fill="#534d44">Nếu Reject H₀ → Tukey's HSD</text>
+        <text x="685" y="177" font-size="9.5" fill="#2e7d5b" font-weight="600">(Vd: Machine 1 vs 2 vs 3)</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">Hình 5.1: Cây quyết định chọn phép kiểm định giả thuyết theo số lượng quần thể</div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-2">
+  <div class="washi top-left sky"></div>
+  <div class="section-header"><span class="sec-num">02</span><h2>Theoretical Foundations &amp; Hypothesis Framework</h2></div>
+  <h3>2.1. Central Limit Theorem (CLT) &amp; Test Statistics</h3>
+  <p>Theo <b>Định lý Giới hạn Trung tâm (CLT)</b>, khi cỡ mẫu đủ lớn (thường <span class="math-inline">n ≥ 30</span> hoặc gốc đã chuẩn), phân phối của trung bình mẫu <span class="math-inline">X̄</span> xấp xỉ phân phối chuẩn với trung bình <span class="math-inline">μ<sub>X̄</sub> = μ</span> và sai số chuẩn <span class="math-inline">σ<sub>X̄</sub> = σ / √n</span>.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Test Type</th><th>When to Use</th><th>Test Statistic Formula</th><th>Null Distribution</th></tr></thead>
+      <tbody>
+        <tr><td><b>Z-Test for Mean</b></td><td>Biết độ lệch chuẩn quần thể <span class="math-inline">σ</span></td><td><span class="math-inline">Z = (X̄ − μ₀) / (σ / √n)</span></td><td>Standard Normal <span class="math-inline">N(0, 1)</span></td></tr>
+        <tr><td><b>t-Test for Mean</b></td><td>Chưa biết <span class="math-inline">σ</span>, dùng <span class="math-inline">s</span> của mẫu</td><td><span class="math-inline">t = (X̄ − μ₀) / (s / √n)</span></td><td>Student's t (<span class="math-inline">df = n − 1</span>)</td></tr>
+        <tr><td><b>Z-Test for Proportion</b></td><td>Dữ liệu nhị phân, <span class="math-inline">np₀ ≥ 5</span> và <span class="math-inline">n(1−p₀) ≥ 5</span></td><td><span class="math-inline">Z = (p − p₀) / √(p₀(1−p₀)/n)</span></td><td>Standard Normal <span class="math-inline">N(0, 1)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.2. Null (<span class="math-inline">H<sub>0</sub></span>), Alternative (<span class="math-inline">H<sub>1</sub></span>) &amp; Tail Directions</h3>
+  <p>Luôn đặt dấu bằng (<code>=</code>, <code>≤</code>, <code>≥</code>) trong <mark class="hl">H₀</mark>. Mức ý nghĩa <b>α</b> là xác suất bác bỏ nhầm H₀ khi H₀ thực sự đúng (<b>Type I Error</b>, thường <code>0.05</code> hoặc <code>0.01</code>). Nguyên tắc vàng: dùng <i>"Do not reject H₀"</i> thay vì "Accept H₀".</p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 820 155" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <g transform="translate(15,10)">
+        <rect x="0" y="0" width="248" height="132" rx="10" fill="#fffdf8" stroke="#dfd7c6"/>
+        <text x="124" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7f203b">Left-Tailed (H₁: μ &lt; μ₀)</text>
+        <path d="M 24 102 Q 70 100 124 38 Q 178 100 224 102" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+        <path d="M 24 102 L 72 102 L 72 80 Q 52 97 24 102 Z" fill="#e57373" opacity="0.78"/>
+        <line x1="20" y1="102" x2="228" y2="102" stroke="#534d44"/>
+        <text x="58" y="119" text-anchor="middle" font-size="9.5" fill="#9c2b23" font-weight="700">Reject (α)</text>
+      </g>
+      <g transform="translate(286,10)">
+        <rect x="0" y="0" width="248" height="132" rx="10" fill="#fffdf8" stroke="#dfd7c6"/>
+        <text x="124" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7f203b">Right-Tailed (H₁: μ &gt; μ₀)</text>
+        <path d="M 24 102 Q 70 100 124 38 Q 178 100 224 102" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+        <path d="M 176 102 L 224 102 Q 196 97 176 80 Z" fill="#e57373" opacity="0.78"/>
+        <line x1="20" y1="102" x2="228" y2="102" stroke="#534d44"/>
+        <text x="190" y="119" text-anchor="middle" font-size="9.5" fill="#9c2b23" font-weight="700">Reject (α)</text>
+      </g>
+      <g transform="translate(557,10)">
+        <rect x="0" y="0" width="248" height="132" rx="10" fill="#fffdf8" stroke="#dfd7c6"/>
+        <text x="124" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7f203b">Two-Tailed (H₁: μ ≠ μ₀)</text>
+        <path d="M 24 102 Q 70 100 124 38 Q 178 100 224 102" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+        <path d="M 24 102 L 66 102 L 66 84 Q 48 98 24 102 Z" fill="#e57373" opacity="0.78"/>
+        <path d="M 182 102 L 224 102 Q 200 98 182 84 Z" fill="#e57373" opacity="0.78"/>
+        <line x1="20" y1="102" x2="228" y2="102" stroke="#534d44"/>
+        <text x="52" y="119" text-anchor="middle" font-size="9.5" fill="#9c2b23" font-weight="700">α/2</text>
+        <text x="196" y="119" text-anchor="middle" font-size="9.5" fill="#9c2b23" font-weight="700">α/2</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">Hình 5.2: Ba dạng miền bác bỏ (Rejection Region) trong kiểm định giả thuyết</div>
+  </div>
+  <div class="sticky tip">
+    <div class="sticky-title">💡 Critical Value vs. p-value (Hai cách ra quyết định tương đương)</div>
+    <p><b>Critical Value Approach:</b> Bác bỏ H₀ nếu trị thống kê rơi vào vùng đỏ (vượt <span class="math-inline">±Z<sub>α/2</sub></span> hoặc <span class="math-inline">Z<sub>α</sub></span>).<br>
+    <b>p-value Approach:</b> Bác bỏ H₀ nếu <b><code>p-value &lt; α</code></b> (<i>"If p is low, H₀ must go!"</i>).</p>
+  </div>
+</section>
+
+<section class="section-card" id="sec-3">
+  <div class="washi top-right butter"></div>
+  <div class="section-header"><span class="sec-num">03</span><h2>One-Sample Hypothesis Testing</h2></div>
+  <p><b>Worked Example 1 — Dây chuyền ngũ cốc Cereal-O's:</b> <span class="math-inline">μ₀ = 368g, σ = 15g, n = 25, X̄ = 372.5g, α = 0.05</span>.</p>
+  <ul>
+    <li><b>Case A (Right-tailed: <span class="math-inline">H₁: μ &gt; 368</span>):</b> <span class="math-inline">Z = (372.5 − 368)/(15/√25) = <b>1.50</b> &lt; Z<sub>0.05</sub> = 1.645</span>, <span class="math-inline">p = 0.0668 &gt; 0.05</span> → <b>Do not reject H₀</b>.</li>
+    <li><b>Case B (Two-tailed: <span class="math-inline">H₁: μ ≠ 368</span>):</b> <span class="math-inline">Z = 1.50 ∈ [-1.96, +1.96]</span>. Khoảng tin cậy 95%: <code>372.5 ± 1.96 × 3 = [366.62, 378.38]</code> — chứa <code>368</code> nên <b>Do not reject H₀</b>!</li>
+  </ul>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🧪 Interactive Lab 1: Live One-Sample Z-Test &amp; Rejection Curve</h4><span class="lab-badge">Real-Time Math</span></div>
+    <div class="lab-grid">
+      <div class="control-group"><label>Pop Mean (μ₀) <span class="val" id="z-mu-v">368</span></label><input type="number" id="z-mu" value="368" step="1"></div>
+      <div class="control-group"><label>Pop Std (σ) <span class="val" id="z-sd-v">15</span></label><input type="number" id="z-sd" value="15" step="1" min="1"></div>
+      <div class="control-group"><label>Sample Size (n) <span class="val" id="z-n-v">25</span></label><input type="number" id="z-n" value="25" step="1" min="1"></div>
+      <div class="control-group"><label>Sample Mean (X̄) <span class="val" id="z-xb-v">372.5</span></label><input type="number" id="z-xb" value="372.5" step="0.5"></div>
+      <div class="control-group"><label>Alpha (α)</label><select id="z-al"><option value="0.05" selected>0.05</option><option value="0.01">0.01</option><option value="0.10">0.10</option></select></div>
+      <div class="control-group"><label>Tail Type</label><select id="z-tail"><option value="right" selected>Right-tailed (H₁: μ &gt; μ₀)</option><option value="left">Left-tailed (H₁: μ &lt; μ₀)</option><option value="two">Two-tailed (H₁: μ ≠ μ₀)</option></select></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn sm secondary" onclick="setZPreset(368,15,25,372.5,0.05,'right')">Cereal-O's Right-Tailed</button>
+      <button class="btn sm secondary" onclick="setZPreset(368,15,25,372.5,0.05,'two')">Cereal-O's Two-Tailed</button>
+      <button class="btn sm secondary" onclick="setZPreset(600,100,20,641,0.05,'right')">SAT Verbal Scores (p=0.0334)</button>
+    </div>
+    <div class="diagram-polaroid" style="margin:12px 0;">
+      <svg id="z-svg" viewBox="0 0 660 190" width="640" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="diagram-caption">Phân phối chuẩn Z, vùng bác bỏ (đỏ) và vị trí Z-stat quan sát (mũi tên xanh)</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-label">Z-Statistic</div><div class="k-val" id="z-stat">1.500</div></div>
+      <div class="kpi"><div class="k-label">Z-Critical</div><div class="k-val" id="z-crit">+1.645</div></div>
+      <div class="kpi"><div class="k-label">p-value</div><div class="k-val" id="z-pval">0.0668</div></div>
+      <div class="kpi good" id="z-verdict-box"><div class="k-label">Decision</div><div class="k-val" id="z-verdict" style="font-size:0.95rem;">Do not reject H₀</div></div>
+    </div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">sat_verbal_ztest.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> norm
+
+sample_marks = [<span class="tok-num">650</span>, <span class="tok-num">730</span>, <span class="tok-num">510</span>, <span class="tok-num">670</span>, <span class="tok-num">480</span>, <span class="tok-num">800</span>, <span class="tok-num">690</span>, <span class="tok-num">530</span>, <span class="tok-num">590</span>, <span class="tok-num">620</span>,
+                <span class="tok-num">710</span>, <span class="tok-num">670</span>, <span class="tok-num">640</span>, <span class="tok-num">780</span>, <span class="tok-num">650</span>, <span class="tok-num">490</span>, <span class="tok-num">800</span>, <span class="tok-num">600</span>, <span class="tok-num">510</span>, <span class="tok-num">700</span>]
+
+<span class="tok-com"># Compute sample statistics</span>
+sample_mean = np.mean(sample_marks)
+n = <span class="tok-kw">len</span>(sample_marks)
+pop_mean = <span class="tok-num">600</span>
+pop_std = <span class="tok-num">100</span>
+alpha = <span class="tok-num">0.05</span>
+
+<span class="tok-com"># Calculate Z-statistic</span>
+z_stat = (sample_mean - pop_mean) / (pop_std / np.sqrt(n))
+
+<span class="tok-com"># Critical value and p-value (right-tailed test)</span>
+z_critical = norm.ppf(<span class="tok-num">1</span> - alpha)
+p_value = <span class="tok-num">1</span> - norm.cdf(z_stat)
+
+<span class="tok-kw">print</span>(f<span class="tok-str">&quot;Sample Mean = {sample_mean:.2f}, Z-Stat = {z_stat:.4f}&quot;</span>)
+<span class="tok-kw">print</span>(f<span class="tok-str">&quot;Critical Z  = {z_critical:.4f}, p-value = {p_value:.4f}&quot;</span>)
+
+<span class="tok-kw">if</span> z_stat &gt; z_critical:
+    <span class="tok-kw">print</span>(<span class="tok-str">&quot;Decision: Reject H0 (Mean SAT Verbal Score is significantly &gt; 600).&quot;</span>)
+<span class="tok-kw">else</span>:
+    <span class="tok-kw">print</span>(<span class="tok-str">&quot;Decision: Do not reject H0.&quot;</span>)</code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-4">
+  <div class="washi top-left mint"></div>
+  <div class="section-header"><span class="sec-num">04</span><h2>Independent Two-Sample Tests</h2></div>
+  <p>Khi so sánh trung bình hai quần thể độc lập (<span class="math-inline">H₀: μ₁ − μ₂ = 0</span>):</p>
+  <div class="math-box">
+    <b>Z-test (biết σ₁, σ₂):</b> Z = <span class="frac"><span>X̄₁ − X̄₂</span><span><span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">σ₁²/n₁ + σ₂²/n₂</span></span></span></span> &nbsp;|&nbsp;
+    <b>Pooled t-test (σ₁=σ₂ chưa biết):</b> S<sub>p</sub>² = <span class="frac"><span>(n₁−1)S₁² + (n₂−1)S₂²</span><span>n₁+n₂−2</span></span>
+  </div>
+  <p>Quy tắc thực hành kiểm định phương sai bằng nhau: nếu <span class="math-inline">max(S₁², S₂²) / min(S₁², S₂²) &lt; 4</span>, ta có thể dùng <code>equal_var=True</code> trong <code>scipy.stats.ttest_ind</code>. Ngược lại hãy dùng <b>Welch's t-test</b> (<code>equal_var=False</code>).</p>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">two_sample_tests.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+
+<span class="tok-com"># 1. Two-Sample Independent Pooled-Variance t-test</span>
+group1 = np.array([<span class="tok-num">14</span>, <span class="tok-num">15</span>, <span class="tok-num">15</span>, <span class="tok-num">16</span>, <span class="tok-num">13</span>, <span class="tok-num">8</span>, <span class="tok-num">14</span>, <span class="tok-num">17</span>, <span class="tok-num">16</span>, <span class="tok-num">14</span>, <span class="tok-num">19</span>, <span class="tok-num">20</span>, <span class="tok-num">21</span>, <span class="tok-num">15</span>, <span class="tok-num">15</span>, <span class="tok-num">16</span>, <span class="tok-num">16</span>, <span class="tok-num">13</span>, <span class="tok-num">14</span>, <span class="tok-num">12</span>])
+group2 = np.array([<span class="tok-num">15</span>, <span class="tok-num">17</span>, <span class="tok-num">14</span>, <span class="tok-num">17</span>, <span class="tok-num">14</span>, <span class="tok-num">8</span>, <span class="tok-num">12</span>, <span class="tok-num">19</span>, <span class="tok-num">19</span>, <span class="tok-num">14</span>, <span class="tok-num">17</span>, <span class="tok-num">22</span>, <span class="tok-num">24</span>, <span class="tok-num">16</span>, <span class="tok-num">13</span>, <span class="tok-num">16</span>, <span class="tok-num">13</span>, <span class="tok-num">18</span>, <span class="tok-num">15</span>, <span class="tok-num">13</span>])
+
+<span class="tok-com"># Check variance ratio rule (max/min &lt; 4) before assuming equal variances</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Var ratio:&quot;</span>, np.var(group1) / np.var(group2))
+t_stat, p_val = stats.ttest_ind(a=group1, b=group2, equal_var=<span class="tok-kw">True</span>)
+<span class="tok-kw">print</span>(f<span class="tok-str">&quot;t-stat = {t_stat:.4f}, p-value = {p_val:.4f}&quot;</span>)
+
+<span class="tok-com"># 2. Two-Sample Z-test (custom function for known population SDs)</span>
+<span class="tok-kw">def</span> z_and_p(x1, x2, sigma1, sigma2, n1, n2):
+    z = (x1 - x2) / np.sqrt((sigma1**<span class="tok-num">2</span> / n1) + (sigma2**<span class="tok-num">2</span> / n2))
+    p = stats.norm.sf(abs(z))  <span class="tok-com"># One-tailed survival function</span>
+    <span class="tok-kw">return</span> z, p
+
+z_val, p_z = z_and_p(<span class="tok-num">121</span>, <span class="tok-num">112</span>, <span class="tok-num">8</span>, <span class="tok-num">8</span>, <span class="tok-num">10</span>, <span class="tok-num">10</span>)
+<span class="tok-kw">print</span>(f<span class="tok-str">&quot;Z-stat = {z_val:.4f}, one-tailed p-value = {p_z:.4f}&quot;</span>)</code></pre>
+</div>
+  <div class="code-card" style="border-color:#5a6577;">
+  <div class="code-bar" style="background:#3a4354;">
+    <span>📟 Lecture 5 Output Reference</span>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre class="code-body" style="background:#242b38;color:#d6f5d6;">t-stat = 0.3536, p-value = 0.7289 (df = 14 in lecture table -&gt; Do not reject H0)
+Z-stat = 2.5156, one-tailed p-value = 0.0059 (&lt; 0.05 -&gt; Reject H0!)</pre>
+</div>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">⚖️ Interactive Lab 2: Two-Sample Z-Test Calculator</h4><span class="lab-badge">Instant Result</span></div>
+    <div class="lab-grid">
+      <div class="control-group"><label>X̄₁ <input type="number" id="t2-x1" value="121" style="width:76px;display:inline;"></label><label>σ₁ <input type="number" id="t2-s1" value="8" style="width:76px;display:inline;"></label><label>n₁ <input type="number" id="t2-n1" value="10" style="width:76px;display:inline;"></label></div>
+      <div class="control-group"><label>X̄₂ <input type="number" id="t2-x2" value="112" style="width:76px;display:inline;"></label><label>σ₂ <input type="number" id="t2-s2" value="8" style="width:76px;display:inline;"></label><label>n₂ <input type="number" id="t2-n2" value="10" style="width:76px;display:inline;"></label></div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-label">Mean Diff (X̄₁−X̄₂)</div><div class="k-val" id="t2-diff">9.00</div></div>
+      <div class="kpi"><div class="k-label">Z-Stat</div><div class="k-val" id="t2-z">2.5156</div></div>
+      <div class="kpi hi"><div class="k-label">One-Tailed p</div><div class="k-val" id="t2-p1">0.0059</div></div>
+      <div class="kpi"><div class="k-label">Two-Tailed p</div><div class="k-val" id="t2-p2">0.0119</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-5">
+  <div class="washi top-right lavender"></div>
+  <div class="section-header"><span class="sec-num">05</span><h2>Comparing ≥ 3 Groups: One-Way ANOVA</h2></div>
+  <p><b>Giả thuyết:</b> <span class="math-inline">H₀: μ₁ = μ₂ = … = μ<sub>c</sub></span> vs. <span class="math-inline">H₁</span>: ít nhất một trung bình khác biệt. Ba giả định cốt lõi: <b>Randomness &amp; Independence</b>, <b>Normality</b>, và <b>Homogeneity of Variance</b>. Tổng biến thiên tách làm 2 phần: <mark class="hl-mint">SST = SSA + SSW</mark>.</p>
+  <div class="table-wrap">
+    <table class="compact">
+      <thead><tr><th>Source of Variation</th><th>SS</th><th>df</th><th>Mean Square (MS)</th><th>F Statistic</th></tr></thead>
+      <tbody>
+        <tr><td><b>Among Groups (Treatment)</b></td><td><code>SSA = 47.1640</code></td><td><code>c − 1 = 2</code></td><td><code>MSA = 23.5820</code></td><td rowspan="2" style="vertical-align:middle;font-weight:700;background:#fde8ee;"><code>F = 25.60</code><br><small>F<sub>crit</sub> = 3.89<br>p = 4.68×10⁻⁵</small></td></tr>
+        <tr><td><b>Within Groups (Error)</b></td><td><code>SSW = 11.0532</code></td><td><code>n − c = 12</code></td><td><code>MSW = 0.9211</code></td></tr>
+        <tr><td><b>Total</b></td><td><code>SST = 58.2172</code></td><td><code>n − 1 = 14</code></td><td>—</td><td><b>Reject H₀!</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🏭 Interactive Lab 3: Live One-Way ANOVA Calculator (Machines 1–3)</h4><span class="lab-badge">Editable Data</span></div>
+    <p style="font-size:0.87rem;margin:0 0 8px;">Chỉnh sửa số đo của 3 nhóm để tính ngay <code>SSA</code>, <code>SSW</code>, <code>SST</code>, <code>MSA</code>, <code>MSW</code> và <code>F</code>:</p>
+    <div class="lab-grid">
+      <div class="control-group"><label>Machine 1 (Group A)</label><input type="text" id="av-a" value="25.40, 26.31, 24.10, 23.74, 25.10"></div>
+      <div class="control-group"><label>Machine 2 (Group B)</label><input type="text" id="av-b" value="23.40, 21.80, 23.50, 22.75, 21.60"></div>
+      <div class="control-group"><label>Machine 3 (Group C)</label><input type="text" id="av-c" value="20.00, 22.20, 19.75, 20.60, 20.40"></div>
+    </div>
+    <div class="kpi-row" id="av-kpis"></div>
+    <div class="table-wrap" style="margin-bottom:0;" id="av-tbl"></div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-6">
+  <div class="washi top-center sky"></div>
+  <div class="section-header"><span class="sec-num">06</span><h2>Post-Hoc Testing: Tukey's HSD</h2></div>
+  <p>ANOVA chỉ báo <i>"có ít nhất một cặp khác nhau"</i> mà không chỉ đích danh cặp nào. Khi bác bỏ H₀, ta chạy <b>Tukey's Honestly Significant Difference (HSD)</b> để kiểm soát sai số Type I toàn cục:</p>
+  <div class="math-box">
+    Q = <span class="frac"><span>|X̄<sub>i</sub> − X̄<sub>j</sub>|</span><span><span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">MSW / n<sub>group</sub></span></span></span></span>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">anova_tukey.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">from</span> scipy.stats <span class="tok-kw">import</span> f_oneway
+<span class="tok-kw">from</span> statsmodels.stats.multicomp <span class="tok-kw">import</span> pairwise_tukeyhsd
+
+<span class="tok-com"># Machine fill-weight measurements (in ounces)</span>
+m1 = [<span class="tok-num">25.40</span>, <span class="tok-num">26.31</span>, <span class="tok-num">24.10</span>, <span class="tok-num">23.74</span>, <span class="tok-num">25.10</span>]
+m2 = [<span class="tok-num">23.40</span>, <span class="tok-num">21.80</span>, <span class="tok-num">23.50</span>, <span class="tok-num">22.75</span>, <span class="tok-num">21.60</span>]
+m3 = [<span class="tok-num">20.00</span>, <span class="tok-num">22.20</span>, <span class="tok-num">19.75</span>, <span class="tok-num">20.60</span>, <span class="tok-num">20.40</span>]
+
+<span class="tok-com"># Step 1: One-Way ANOVA omnibus test</span>
+f_stat, p_val = f_oneway(m1, m2, m3)
+<span class="tok-kw">print</span>(f<span class="tok-str">&quot;One-Way ANOVA: F = {f_stat:.4f}, p = {p_val:.2e}&quot;</span>)
+
+<span class="tok-com"># Step 2: Tukey&#x27;s HSD post-hoc test (requires long/stacked DataFrame)</span>
+df_tukey = pd.DataFrame({
+    <span class="tok-str">&#x27;score&#x27;</span>: m1 + m2 + m3,
+    <span class="tok-str">&#x27;group&#x27;</span>: [<span class="tok-str">&#x27;A&#x27;</span>]*<span class="tok-num">5</span> + [<span class="tok-str">&#x27;B&#x27;</span>]*<span class="tok-num">5</span> + [<span class="tok-str">&#x27;C&#x27;</span>]*<span class="tok-num">5</span>
+})
+
+tukey_result = pairwise_tukeyhsd(endog=df_tukey[<span class="tok-str">&#x27;score&#x27;</span>],
+                                 groups=df_tukey[<span class="tok-str">&#x27;group&#x27;</span>],
+                                 alpha=<span class="tok-num">0.05</span>)
+<span class="tok-kw">print</span>(tukey_result)</code></pre>
+</div>
+  <div class="code-card" style="border-color:#5a6577;">
+  <div class="code-bar" style="background:#3a4354;">
+    <span>📟 Expected Tukey HSD Output</span>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre class="code-body" style="background:#242b38;color:#d6f5d6;">Multiple Comparison of Means - Tukey HSD, FWER=0.05
+===================================================
+group1 group2 meandiff p-adj   lower  upper  reject
+---------------------------------------------------
+     A      B    -2.32 0.0064 -3.963 -0.677   True
+     A      C    -4.34    0.0 -5.983 -2.697   True
+     B      C    -2.02 0.0154 -3.663 -0.377   True</pre>
+</div>
+  <div class="sticky tip">
+    <div class="sticky-title">✅ Kết luận nghiệp vụ từ Tukey's HSD</div>
+    <p>Cả ba máy <b>A, B, C</b> đều khác biệt có ý nghĩa thống kê ở mức <span class="math-inline">α = 0.05</span> (<code>p-adj &lt; 0.05</code>, cả 3 khoảng tin cậy đều không chứa 0). <b>Machine 1 (A)</b> bơm nặng nhất (~24.93 oz), cao hơn Machine 2 (~22.61 oz) và Machine 3 (~20.59 oz)!</p>
+  </div>
+  <div class="sticky note">
+    <div class="sticky-title">📚 Sources and Scope</div>
+    <ul>
+      <li><b>Primary source:</b> <i>Lecture 5: Tests of Hypothesis</i> (<code>Lecture 5 - Tests of Hypothesis - SV.pdf</code>).</li>
+      <li><b>Additional sources:</b> Levine, Szabat, &amp; Stephan, <i>Business Statistics: A First Course</i> (công thức ANOVA &amp; ví dụ ngũ cốc); SciPy &amp; Statsmodels Docs.</li>
+      <li><b>Limitations:</b> Giá trị kiểm định <i>t</i> trong slide dùng <code>df = 14</code> và <code>t_crit = -2.1448</code>; kiểm chứng độc lập bằng Python trên dữ liệu <code>group1/group2</code> 20 phần tử được chú thích rõ.</li>
+    </ul>
+  </div>
+</section>
+
+
+  <footer class="chapter-footer">
+    <div><a class="nav-link" href="chapter-4-data-preprocessing.html">← Ch 4: Data Preprocessing</a></div>
+    <div><a class="nav-link" href="chapter-6-data-mining-regression.html">Ch 6: Data Mining & Regression →</a></div>
+  </footer>
+  <p class="footer-note">Scrapbook Study Guide • Khóa học <b>Phân tích dữ liệu bằng Python</b> (2026) • Thiết kế offline-ready, tương tác trực tiếp trên trình duyệt.</p>
+</main>
+
+<script>
+
+// Progress bar & active nav scrollspy
+(function() {
+  const bar = document.getElementById('progress-bar');
+  const links = Array.from(document.querySelectorAll('.ribbon-links a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    let current = null;
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top <= 140) current = s.id;
+    }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  }, { passive: true });
+})();
+
+// Copy code helper
+function copyCode(btn) {
+  const pre = btn.closest('.code-card').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = old, 1400);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = 'Copy code', 1400);
+  });
+}
+
+// Quiz checker
+function answerQuiz(btn, isCorrect, explain) {
+  const box = btn.closest('.quiz-box');
+  if (box.dataset.done === '1') return;
+  box.dataset.done = '1';
+  box.querySelectorAll('.quiz-opt').forEach(o => o.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = box.querySelector('.quiz-feedback');
+  fb.innerHTML = (isCorrect ? '✅ <b>Chính xác!</b> ' : '❌ <b>Chưa đúng lắm.</b> ') + explain;
+}
+
+
+function erf(x) {
+  const s = x < 0 ? -1 : 1; x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  return s * (1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-x*x));
+}
+function normCdf(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+function normInv(p) {
+  const c = {0.01: 2.3263, 0.005: 2.5758, 0.025: 1.96, 0.05: 1.6449, 0.10: 1.2816};
+  return c[p] || 1.6449;
+}
+function setZPreset(mu, sd, n, xb, al, tail) {
+  document.getElementById('z-mu').value = mu;
+  document.getElementById('z-sd').value = sd;
+  document.getElementById('z-n').value = n;
+  document.getElementById('z-xb').value = xb;
+  document.getElementById('z-al').value = al.toFixed(2);
+  document.getElementById('z-tail').value = tail;
+  updateZLab();
+}
+function updateZLab() {
+  const mu = +document.getElementById('z-mu').value;
+  const sd = Math.max(0.01, +document.getElementById('z-sd').value);
+  const n = Math.max(1, +document.getElementById('z-n').value);
+  const xb = +document.getElementById('z-xb').value;
+  const al = +document.getElementById('z-al').value;
+  const tail = document.getElementById('z-tail').value;
+  document.getElementById('z-mu-v').textContent = mu;
+  document.getElementById('z-sd-v').textContent = sd;
+  document.getElementById('z-n-v').textContent = n;
+  document.getElementById('z-xb-v').textContent = xb;
+  const se = sd / Math.sqrt(n), z = (xb - mu) / se;
+  let crit = 0, pval = 0, reject = false, critTxt = '';
+  if (tail === 'right') { crit = normInv(al); pval = 1 - normCdf(z); reject = z > crit; critTxt = '+' + crit.toFixed(3); }
+  else if (tail === 'left') { crit = -normInv(al); pval = normCdf(z); reject = z < crit; critTxt = crit.toFixed(3); }
+  else { crit = normInv(al / 2); pval = 2 * (1 - normCdf(Math.abs(z))); reject = Math.abs(z) > crit; critTxt = '±' + crit.toFixed(3); }
+  document.getElementById('z-stat').textContent = z.toFixed(4);
+  document.getElementById('z-crit').textContent = critTxt;
+  document.getElementById('z-pval').textContent = pval.toFixed(4);
+  document.getElementById('z-verdict-box').className = reject ? 'kpi warn' : 'kpi good';
+  document.getElementById('z-verdict').textContent = reject ? 'Reject H₀ ✓' : 'Do not reject H₀';
+
+  const svg = document.getElementById('z-svg');
+  const W = 660, H = 190, padL = 30, padR = 30, baseY = 152;
+  const xp = v => padL + ((Math.max(-4, Math.min(4, v)) + 4) / 8) * (W - padL - padR);
+  const yp = v => baseY - Math.exp(-0.5 * v * v) * 124;
+  let pts = []; for (let v = -4; v <= 4; v += 0.08) pts.push(`${xp(v).toFixed(1)},${yp(v).toFixed(1)}`);
+  const fillSeg = (lo, hi) => {
+    let d = [`M ${xp(lo)} ${baseY}`];
+    for (let v = lo; v <= hi; v += 0.06) d.push(`L ${xp(v).toFixed(1)} ${yp(v).toFixed(1)}`);
+    d.push(`L ${xp(hi)} ${baseY} Z`); return `<path d="${d.join(' ')}" fill="#e57373" opacity="0.65"/>`;
+  };
+  let h = tail === 'right' ? fillSeg(crit, 4) : (tail === 'left' ? fillSeg(-4, crit) : fillSeg(-4, -crit) + fillSeg(crit, 4));
+  h += `<polyline fill="none" stroke="#2b2b2b" stroke-width="2.2" points="${pts.join(' ')}"/>`;
+  h += `<line x1="${padL}" y1="${baseY}" x2="${W-padR}" y2="${baseY}" stroke="#534d44" stroke-width="1.5"/>`;
+  [-3,-2,-1,0,1,2,3].forEach(v => h += `<text x="${xp(v)}" y="${baseY+16}" text-anchor="middle" font-size="9.5" fill="#6b6358">${v}</text>`);
+  const zx = xp(z);
+  h += `<line x1="${zx}" y1="24" x2="${zx}" y2="${baseY}" stroke="#2d7d9a" stroke-width="2.6"/>`;
+  h += `<circle cx="${zx}" cy="24" r="5" fill="#2d7d9a"/><text x="${zx}" y="15" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b556a">Z=${z.toFixed(2)}</text>`;
+  svg.innerHTML = h;
+}
+['z-mu','z-sd','z-n','z-xb','z-al','z-tail'].forEach(id => document.getElementById(id).addEventListener('input', updateZLab));
+updateZLab();
+
+function updateT2() {
+  const x1 = +document.getElementById('t2-x1').value, x2 = +document.getElementById('t2-x2').value;
+  const s1 = +document.getElementById('t2-s1').value, s2 = +document.getElementById('t2-s2').value;
+  const n1 = Math.max(1,+document.getElementById('t2-n1').value), n2 = Math.max(1,+document.getElementById('t2-n2').value);
+  const z = (x1 - x2) / Math.sqrt(s1*s1/n1 + s2*s2/n2), p1 = 1 - normCdf(Math.abs(z));
+  document.getElementById('t2-diff').textContent = (x1 - x2).toFixed(2);
+  document.getElementById('t2-z').textContent = z.toFixed(4);
+  document.getElementById('t2-p1').textContent = p1.toFixed(4);
+  document.getElementById('t2-p2').textContent = (2*p1).toFixed(4);
+}
+['t2-x1','t2-x2','t2-s1','t2-s2','t2-n1','t2-n2'].forEach(id => document.getElementById(id).addEventListener('input', updateT2));
+updateT2();
+
+function parseNums(id) { return document.getElementById(id).value.split(',').map(s => parseFloat(s.trim())).filter(v => !isNaN(v)); }
+function updateAnova() {
+  const gA = parseNums('av-a'), gB = parseNums('av-b'), gC = parseNums('av-c');
+  if (gA.length < 2 || gB.length < 2 || gC.length < 2) return;
+  const groups = [gA, gB, gC], all = [...gA, ...gB, ...gC], N = all.length, c = 3;
+  const mean = a => a.reduce((s,v)=>s+v,0)/a.length, gm = mean(all);
+  const ssa = groups.reduce((s,g) => s + g.length * (mean(g) - gm)**2, 0);
+  const ssw = groups.reduce((s,g) => { const mg = mean(g); return s + g.reduce((t,v)=>t+(v-mg)**2,0); }, 0);
+  const sst = ssa + ssw, msa = ssa / (c - 1), msw = ssw / (N - c), f = msa / (msw || 1e-9);
+  document.getElementById('av-kpis').innerHTML = `
+    <div class="kpi"><div class="k-label">Mean A / B / C</div><div class="k-val" style="font-size:0.95rem;">${mean(gA).toFixed(2)} / ${mean(gB).toFixed(2)} / ${mean(gC).toFixed(2)}</div></div>
+    <div class="kpi"><div class="k-label">Grand Mean</div><div class="k-val">${gm.toFixed(2)}</div></div>
+    <div class="kpi hi"><div class="k-label">F-Statistic</div><div class="k-val">${f.toFixed(2)}</div></div>
+    <div class="kpi ${f>3.89?'warn':'good'}"><div class="k-label">vs F_crit(2,12)=3.89</div><div class="k-val" style="font-size:0.95rem;">${f>3.89?'Reject H₀':'Do not reject'}</div></div>`;
+  document.getElementById('av-tbl').innerHTML = `<table class="compact">
+    <thead><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr></thead>
+    <tbody>
+      <tr><td>Among Groups (SSA)</td><td>${ssa.toFixed(4)}</td><td>${c-1}</td><td>${msa.toFixed(4)}</td><td><b>${f.toFixed(2)}</b></td></tr>
+      <tr><td>Within Groups (SSW)</td><td>${ssw.toFixed(4)}</td><td>${N-c}</td><td>${msw.toFixed(4)}</td><td>—</td></tr>
+      <tr><td>Total (SST)</td><td>${sst.toFixed(4)}</td><td>${N-1}</td><td>—</td><td>—</td></tr>
+    </tbody></table>`;
+}
+['av-a','av-b','av-c'].forEach(id => document.getElementById(id).addEventListener('input', updateAnova));
+updateAnova();
+
+</script>
+</body>
+</html>

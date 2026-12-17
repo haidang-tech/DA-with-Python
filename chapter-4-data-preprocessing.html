@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 4: Data Preprocessing — Scrapbook Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Mali:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --paper: #fbf8f1;
+  --paper-alt: #f4efe4;
+  --card: #fffdf8;
+  --ink: #2b2b2b;
+  --ink-soft: #534d44;
+  --ink-muted: #787064;
+  --rule: #e2d9c8;
+  --grid-dot: rgba(120, 108, 88, 0.16);
+  --shadow-sm: 0 2px 6px rgba(62, 48, 28, 0.08);
+  --shadow-md: 0 8px 22px rgba(62, 48, 28, 0.11);
+  --shadow-lg: 0 14px 32px rgba(62, 48, 28, 0.14);
+
+  /* Soft Pastel Scrapbook Palette */
+  --butter: #fff4b8;
+  --butter-border: #e6d16a;
+  --mint: #dff6ea;
+  --mint-border: #82cca7;
+  --coral: #ffe4e1;
+  --coral-border: #e7968d;
+  --sky: #e0f2fe;
+  --sky-border: #7cc4fa;
+  --lavender: #efe9ff;
+  --lavender-border: #b39ddb;
+  --peach: #ffedd5;
+  --peach-border: #f0b175;
+
+  /* Chapter Accent (overridden per chapter) */
+  --accent: #3b82a6;
+  --accent-bg: #e0f2fe;
+  --accent-soft: #c7e6fa;
+  --accent-dark: #215774;
+
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.68;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    linear-gradient(to right, rgba(160, 145, 120, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px, 110px 110px;
+  overflow-x: hidden;
+}
+
+/* Reading Progress Bar */
+#progress-wrap {
+  position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+  background: rgba(200, 188, 165, 0.35); z-index: 1000;
+}
+#progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), #e6a23c, #59b389);
+  transition: width 0.08s linear;
+}
+
+/* Sticky Navigation Ribbon */
+.ribbon-nav {
+  position: sticky; top: 4px; z-index: 900;
+  max-width: 1120px; margin: 0 auto;
+  padding: 0 14px;
+}
+.ribbon-inner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: thin;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed var(--rule);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.ribbon-brand {
+  font-family: var(--font-hand);
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-dark);
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1.5px dashed var(--rule);
+  text-decoration: none;
+}
+.ribbon-links {
+  display: flex; align-items: center; gap: 6px; flex: 1;
+}
+.ribbon-links a {
+  font-size: 0.84rem; font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+}
+.ribbon-links a:hover, .ribbon-links a.active {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.ch-switcher {
+  display: flex; gap: 4px; margin-left: auto; padding-left: 8px;
+  border-left: 1.5px dashed var(--rule);
+}
+.ch-pill {
+  font-size: 0.74rem; font-weight: 600;
+  padding: 3px 7px; border-radius: 6px;
+  text-decoration: none; color: var(--ink-muted);
+  background: var(--paper-alt); border: 1px solid var(--rule);
+  transition: all 0.15s;
+}
+.ch-pill:hover { background: var(--butter); color: var(--ink); }
+.ch-pill.current {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+}
+
+/* Main Container */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 26px 18px 80px;
+}
+
+/* Hero / Chapter Cover (Polaroid Scrapbook Header) */
+.hero-sheet {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 44px 36px 34px;
+  margin: 18px 0 36px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-0.35deg);
+  transition: transform 0.25s ease;
+}
+.hero-sheet:hover { transform: rotate(0deg); }
+.hero-sheet::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom, transparent, transparent 31px, rgba(168, 194, 214, 0.22) 32px
+  );
+  opacity: 0.55;
+}
+.hero-content { position: relative; z-index: 1; }
+.badge-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.ch-stamp {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.05rem; letter-spacing: 0.04em;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 2px 12px;
+  transform: rotate(-1.5deg);
+}
+.lang-badge {
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--butter); color: #614f08;
+  border: 1px dashed var(--butter-border);
+  border-radius: 999px; padding: 3px 10px;
+}
+.hero-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+  line-height: 1.15;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+.hero-subtitle {
+  font-size: 1.04rem;
+  color: var(--ink-soft);
+  max-width: 780px;
+  margin: 0 0 22px;
+}
+.hero-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* Washi Tape Decorations */
+.washi {
+  position: absolute; height: 26px; width: 118px;
+  border-radius: 3px;
+  opacity: 0.78;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border-left: 2px dotted rgba(255,255,255,0.65);
+  border-right: 2px dotted rgba(255,255,255,0.65);
+}
+.washi.top-left { top: -12px; left: 26px; transform: rotate(-6deg); }
+.washi.top-right { top: -12px; right: 28px; transform: rotate(5deg); }
+.washi.top-center { top: -13px; left: 50%; margin-left: -60px; transform: rotate(-2deg); }
+.washi.mint {
+  background: repeating-linear-gradient(45deg, rgba(130,204,167,0.75), rgba(130,204,167,0.75) 8px, rgba(200,240,219,0.8) 8px, rgba(200,240,219,0.8) 16px);
+}
+.washi.coral {
+  background: repeating-linear-gradient(-45deg, rgba(239,154,144,0.72), rgba(239,154,144,0.72) 8px, rgba(255,214,209,0.78) 8px, rgba(255,214,209,0.78) 16px);
+}
+.washi.sky {
+  background: repeating-linear-gradient(45deg, rgba(124,196,250,0.72), rgba(124,196,250,0.72) 10px, rgba(210,237,255,0.8) 10px, rgba(210,237,255,0.8) 20px);
+}
+.washi.butter {
+  background: repeating-linear-gradient(-45deg, rgba(238,214,102,0.76), rgba(238,214,102,0.76) 7px, rgba(255,246,196,0.82) 7px, rgba(255,246,196,0.82) 14px);
+}
+.washi.lavender {
+  background: repeating-linear-gradient(45deg, rgba(179,157,219,0.72), rgba(179,157,219,0.72) 8px, rgba(232,223,252,0.8) 8px, rgba(232,223,252,0.8) 16px);
+}
+.washi.peach {
+  background: repeating-linear-gradient(-45deg, rgba(240,177,117,0.72), rgba(240,177,117,0.72) 9px, rgba(255,233,210,0.8) 9px, rgba(255,233,210,0.8) 18px);
+}
+
+/* Sticky Notes / Callouts */
+.sticky {
+  position: relative;
+  border-radius: 6px 14px 10px 10px;
+  padding: 18px 22px 16px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticky:hover { transform: translateY(-2px) rotate(0deg) !important; box-shadow: var(--shadow-md); }
+.sticky::after {
+  content: "●";
+  position: absolute; top: 8px; right: 12px;
+  font-size: 13px; opacity: 0.45;
+}
+.sticky.abstract { background: var(--sky); border-left: 5px solid var(--sky-border); }
+.sticky.tip { background: var(--mint); border-left: 5px solid var(--mint-border); transform: rotate(0.4deg); }
+.sticky.warning { background: var(--coral); border-left: 5px solid var(--coral-border); transform: rotate(-0.4deg); }
+.sticky.example { background: var(--butter); border-left: 5px solid var(--butter-border); transform: rotate(0.3deg); }
+.sticky.note { background: var(--lavender); border-left: 5px solid var(--lavender-border); }
+.sticky.peach { background: var(--peach); border-left: 5px solid var(--peach-border); }
+
+.sticky-title {
+  font-family: var(--font-hand);
+  font-size: 1.24rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.sticky p:last-child, .sticky ul:last-child, .sticky ol:last-child { margin-bottom: 0; }
+
+/* Section Cards (Polaroid / Notebook Page) */
+.section-card {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 32px 32px 26px;
+  margin: 34px 0;
+  box-shadow: var(--shadow-md);
+}
+.section-header {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 2px dashed var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+.sec-num {
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  color: var(--accent-dark);
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft);
+  padding: 0px 12px;
+  border-radius: 10px;
+  transform: rotate(-2deg);
+  flex-shrink: 0;
+}
+h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+  margin: 0;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h3 {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  margin: 26px 0 10px;
+  color: var(--accent-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+h3::before {
+  content: "";
+  display: inline-block; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 3px;
+  transform: rotate(45deg); flex-shrink: 0;
+}
+h4 {
+  font-size: 1.04rem; font-weight: 700;
+  margin: 18px 0 8px; color: var(--ink);
+}
+
+/* Marker Highlight */
+mark.hl {
+  background: linear-gradient(104deg, rgba(255,244,184,0) 0.9%, rgba(255,235,120,0.85) 2.4%, rgba(255,235,120,0.65) 94%, rgba(255,244,184,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-mint {
+  background: linear-gradient(104deg, rgba(190,242,216,0) 0.9%, rgba(169,235,202,0.85) 2.4%, rgba(169,235,202,0.6) 94%, rgba(190,242,216,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-sky {
+  background: linear-gradient(104deg, rgba(186,230,253,0) 0.9%, rgba(186,230,253,0.85) 2.4%, rgba(186,230,253,0.6) 94%, rgba(186,230,253,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+
+/* Polaroid Diagram Frame */
+.diagram-polaroid {
+  background: #fff;
+  border: 1.5px solid #dfd7c6;
+  border-radius: 10px;
+  padding: 16px 16px 12px;
+  margin: 22px 0;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  text-align: center;
+}
+.diagram-polaroid svg {
+  max-width: 100%; height: auto; display: block; margin: 0 auto;
+}
+.diagram-caption {
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #ebe3d3;
+}
+
+/* Ruled Notebook Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.92rem; text-align: left;
+}
+thead th {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 700;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--accent-soft);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px dashed #e6dfd0;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #fdfaf3; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fff9e6; }
+table.compact td, table.compact th { padding: 7px 10px; font-size: 0.86rem; }
+
+/* Code Blocks (Index Card Style) */
+.code-card {
+  margin: 18px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #2e3440;
+  box-shadow: var(--shadow-sm);
+  background: #1f2430;
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 14px;
+  background: #2b3242;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-bottom: 1px solid #3b4459;
+}
+.code-dots { display: flex; gap: 6px; align-items: center; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.code-dots .d1 { background: #f28b82; }
+.code-dots .d2 { background: #fdd663; }
+.code-dots .d3 { background: #81c995; }
+.copy-btn {
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.74rem; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+pre.code-body {
+  margin: 0; padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem; line-height: 1.58;
+  color: #e6edf3;
+}
+/* Lightweight Syntax Highlight */
+.tok-kw { color: #ffab70; font-weight: 600; }
+.tok-fn { color: #b392f0; }
+.tok-str { color: #9ecbff; }
+.tok-com { color: #7f8c9f; font-style: italic; }
+.tok-num { color: #79b8ff; }
+
+/* Inline Code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f0eadc;
+  color: #8c3420;
+  padding: 1.5px 5.5px;
+  border-radius: 5px;
+  border: 1px solid #e3dac6;
+}
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+
+/* Math Typography (100% offline crisp equations) */
+.math-box {
+  background: #faf6eb;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 13px 18px;
+  margin: 14px 0;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.07rem;
+  color: #1f1f1f;
+  overflow-x: auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
+.math-inline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  padding: 0 2px;
+}
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15;
+}
+.frac > span:first-child {
+  border-bottom: 1.3px solid #2b2b2b; padding: 0 5px 2px;
+}
+.frac > span:last-child { padding: 2px 5px 0; }
+.sqrt {
+  display: inline-flex; align-items: center; vertical-align: middle;
+}
+.sqrt-rad { font-size: 1.25em; margin-right: 1px; line-height: 1; }
+.sqrt-body {
+  border-top: 1.3px solid #2b2b2b; padding: 2px 4px 0 3px;
+}
+.matrix {
+  display: inline-grid; gap: 2px 12px;
+  border-left: 2px solid #2b2b2b; border-right: 2px solid #2b2b2b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  vertical-align: middle;
+  font-style: normal;
+}
+.cases-box {
+  display: inline-flex; align-items: center;
+  border-left: 2.5px solid #2b2b2b; border-radius: 8px 0 0 8px;
+  padding: 4px 12px; text-align: left; flex-direction: column; gap: 4px;
+}
+
+/* Interactive Lab Panel */
+.lab-card {
+  position: relative;
+  background: linear-gradient(135deg, #fffef9 0%, #f5f9fc 100%);
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  padding: 24px 24px 22px;
+  margin: 26px 0;
+  box-shadow: var(--shadow-md);
+}
+.lab-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--accent-soft);
+}
+.lab-title {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--accent-dark);
+  margin: 0;
+}
+.lab-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--accent); color: #fff;
+  padding: 3px 9px; border-radius: 999px;
+}
+.lab-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; align-items: start;
+}
+.control-group {
+  background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 13px;
+}
+.control-group label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px;
+}
+.control-group label .val {
+  font-family: var(--font-mono); color: var(--accent-dark);
+  background: var(--accent-bg); padding: 1px 7px; border-radius: 6px; font-size: 0.83rem;
+}
+.control-group input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.control-group input[type=number], .control-group input[type=text], .control-group select {
+  width: 100%; padding: 6px 9px; border: 1.5px solid #d7cfc0; border-radius: 7px;
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink); background: #fffdf9;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 9px; border: 1.5px solid var(--accent-dark);
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 0.86rem;
+  font-family: var(--font-body); cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+.btn.secondary {
+  background: #fff; color: var(--accent-dark); border-color: var(--accent);
+}
+.btn.secondary:hover { background: var(--accent-bg); }
+.btn.sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.kpi {
+  background: #fff; border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 12px; text-align: center;
+}
+.kpi .k-label { font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .k-val { font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; color: var(--accent-dark); margin-top: 3px; }
+.kpi.good { background: var(--mint); border-color: var(--mint-border); }
+.kpi.good .k-val { color: #196b45; }
+.kpi.warn { background: var(--coral); border-color: var(--coral-border); }
+.kpi.warn .k-val { color: #9c2b23; }
+.kpi.hi { background: var(--butter); border-color: var(--butter-border); }
+.kpi.hi .k-val { color: #745b00; }
+
+/* Card Grids & Step Strips */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: #fffdf8; border: 1.5px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+}
+.mini-card h4 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--font-hand); font-size: 1.2rem; }
+.mini-card p { margin: 0; font-size: 0.92rem; }
+
+.step-list { counter-reset: st; list-style: none; padding: 0; margin: 14px 0; }
+.step-list li {
+  counter-increment: st;
+  position: relative; padding: 10px 14px 10px 46px;
+  margin-bottom: 10px;
+  background: #fffdf8; border: 1px solid var(--rule); border-radius: 10px;
+}
+.step-list li::before {
+  content: counter(st);
+  position: absolute; left: 12px; top: 10px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-hand); font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Collapsible Details */
+details.scrap-fold {
+  background: #faf6ec;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+details.scrap-fold summary {
+  cursor: pointer; font-weight: 700; color: var(--accent-dark);
+  font-family: var(--font-hand); font-size: 1.15rem;
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.scrap-fold summary::before { content: "▸"; transition: transform 0.2s; }
+details.scrap-fold[open] summary::before { transform: rotate(90deg); }
+details.scrap-fold .fold-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #dfd5c2; }
+
+/* Quiz Widget */
+.quiz-box {
+  background: var(--paper-alt); border: 1.5px dashed var(--rule);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.quiz-q { font-weight: 700; margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  text-align: left; background: #fff; border: 1.5px solid #ddd3bf;
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.9rem; color: var(--ink);
+  transition: all 0.15s;
+}
+.quiz-opt:hover { background: var(--accent-bg); border-color: var(--accent); }
+.quiz-opt.correct { background: var(--mint); border-color: var(--mint-border); font-weight: 600; }
+.quiz-opt.wrong { background: var(--coral); border-color: var(--coral-border); }
+.quiz-feedback { font-size: 0.87rem; margin-top: 8px; font-style: italic; color: var(--ink-soft); }
+
+/* Chapter Footer Nav */
+.chapter-footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 40px; padding: 18px 24px;
+  background: var(--card); border: 1.5px dashed var(--rule); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-link {
+  text-decoration: none; color: var(--accent-dark); font-weight: 600;
+  font-family: var(--font-hand); font-size: 1.2rem;
+  padding: 6px 14px; border-radius: 10px; background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft); transition: all 0.15s;
+}
+.nav-link:hover { background: var(--accent); color: #fff; }
+.footer-note { font-size: 0.84rem; color: var(--ink-muted); text-align: center; margin-top: 18px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .hero-sheet, .section-card { padding: 24px 18px 20px; }
+  .hero-sheet { transform: none; }
+  .ch-switcher { display: none; }
+  .lab-card { padding: 16px 14px; }
+}
+@media print {
+  .ribbon-nav, #progress-wrap, .btn, .copy-btn { display: none !important; }
+  body { background: #fff; }
+  .section-card, .hero-sheet { box-shadow: none; break-inside: avoid; }
+}
+
+:root {
+  --accent: #c06c43;
+  --accent-bg: #ffede3;
+  --accent-soft: #f3c7ae;
+  --accent-dark: #874221;
+}
+</style>
+</head>
+<body>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<nav class="ribbon-nav" aria-label="Chapter Navigation">
+  <div class="ribbon-inner">
+    <a class="ribbon-brand" href="#top">📓 Ch 4</a>
+    <div class="ribbon-links"><a href="#sec-1">1. Big Picture</a><a href="#sec-2">2. Quality & KDD</a><a href="#sec-3">3. Stats & Box Plot</a><a href="#sec-4">4. Data Cleaning</a><a href="#sec-5">5. Transform & Bin</a><a href="#sec-6">6. End-to-End</a></div>
+    <div class="ch-switcher"><a class="ch-pill" href="chapter-1-business-analytics.html" title="Business Analytics">Ch 1</a><a class="ch-pill" href="chapter-2-numpy.html" title="NumPy">Ch 2</a><a class="ch-pill" href="chapter-3-pandas.html" title="Pandas">Ch 3</a><a class="ch-pill current" href="chapter-4-data-preprocessing.html" title="Data Preprocessing">Ch 4</a><a class="ch-pill" href="chapter-5-tests-of-hypothesis.html" title="Tests of Hypothesis">Ch 5</a><a class="ch-pill" href="chapter-6-data-mining-regression.html" title="Data Mining & Regression">Ch 6</a><a class="ch-pill" href="chapter-7-time-series-forecasting.html" title="Time-Series & Forecasting">Ch 7</a></div>
+  </div>
+</nav>
+
+<main class="page" id="top">
+  <header class="hero-sheet">
+    <div class="washi top-left peach"></div>
+    <div class="washi top-right coral"></div>
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="ch-stamp">Chapter 4 / 7</span>
+        <span class="lang-badge">🇻🇳 Việt hóa • Giữ từ chuyên ngành</span>
+      </div>
+      <h1 class="hero-title">Data Preprocessing</h1>
+      <p class="hero-subtitle">Chẩn đoán chất lượng dữ liệu, thống kê mô tả, xử lý ngoại lệ IQR/Z-Score và chuẩn hóa đặc trưng.</p>
+      
+<div class="sticky abstract">
+  <div class="sticky-title">📌 Chapter Overview — Tổng quan chương</div>
+  <p><b>Central question (Câu hỏi trọng tâm):</b> Làm thế nào để chẩn đoán, làm sạch, chuẩn hóa và rời rạc hóa dữ liệu vận hành thô đầy nhiễu để các mô hình thống kê và data mining phía sau cho ra kết quả đáng tin cậy?</p>
+  <p><b>You should already know (Kiến thức nền):</b> Indexing/filtering trên NumPy, thao tác cột Pandas <code>DataFrame</code> và vẽ biểu đồ cơ bản bằng Matplotlib.</p>
+  <p><b>By the end, you can (Mục tiêu đầu ra):</b></p>
+  <ul>
+    <li>Đánh giá chất lượng dữ liệu theo 4 chiều (<i>Accuracy, Currency, Completeness, Consistency</i>) và định vị 4 giai đoạn tiền xử lý.</li>
+    <li>Phân loại biến (<code>Continuous</code>, <code>Discrete</code>, <code>Ordinal</code>, <code>Nominal</code>) và tính các thước đo xu hướng trung tâm, độ phân tán, độ lệch (<i>skewness</i>) cùng tứ phân vị, IQR, Box Plot.</li>
+    <li>Phát hiện &amp; xử lý giá trị khuyết (<i>missing values</i>), ngoại lệ (<i>outliers</i> qua IQR Fences &amp; Z-score) và lỗi nhất quán khóa ngoại (<i>foreign key</i>).</li>
+    <li>Biến đổi dữ liệu bằng <b>Min-Max scaling</b>, <b>Z-score standardization</b>, <i>feature construction</i> và <i>discretization</i> (binning &amp; clustering).</li>
+  </ul>
+</div>
+
+    </div>
+  </header>
+
+  
+<section class="section-card" id="sec-1">
+  <div class="washi top-center peach"></div>
+  <div class="section-header"><span class="sec-num">01</span><h2>The Big Picture — Garbage In, Garbage Out</h2></div>
+  <p>Ở Chương 3, ta giả định bảng sản phẩm của FreshMart sạch sẽ và đầy đủ. Thực tế, dữ liệu thô từ máy POS, hệ thống nhà cung cấp và khảo sát khách hàng luôn rất "bẩn": thu ngân gõ nhầm giá (<code>-999</code> hoặc <code>$50,000</code> cho ổ bánh mì), cảm biến mất bản ghi (<code>NaN</code>), chi nhánh ghi mã không thống nhất, và các cột có thang đo quá chênh lệch (tuổi <code>18–80</code> vs. chi tiêu <code>$50–$50,000</code>).</p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 860 116" width="840" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c06c43"/></marker></defs>
+      <g text-anchor="middle">
+        <rect x="8" y="22" width="144" height="68" rx="10" fill="#ffebee" stroke="#c62828" stroke-width="1.7"/><text x="80" y="50" font-size="11.2" font-weight="700" fill="#8e1b1b">Raw Data Sources</text><text x="80" y="68" font-size="9.8" fill="#6b3333">Structured, Semi/Unstr.</text>
+        <line x1="152" y1="56" x2="178" y2="56" stroke="#c06c43" stroke-width="2" marker-end="url(#arr4)"/>
+        <rect x="180" y="22" width="148" height="68" rx="10" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.7"/><text x="254" y="50" font-size="11.2" font-weight="700" fill="#6b5608">1. Statistical Profiling</text><text x="254" y="68" font-size="9.8" fill="#5e5210">Center, Spread, Skew</text>
+        <line x1="328" y1="56" x2="354" y2="56" stroke="#c06c43" stroke-width="2" marker-end="url(#arr4)"/>
+        <rect x="356" y="22" width="148" height="68" rx="10" fill="#ffede3" stroke="#c06c43" stroke-width="1.7"/><text x="430" y="50" font-size="11.2" font-weight="700" fill="#874221">2. Data Cleaning</text><text x="430" y="68" font-size="9.8" fill="#703f25">NaN, Outliers, Keys</text>
+        <line x1="504" y1="56" x2="530" y2="56" stroke="#c06c43" stroke-width="2" marker-end="url(#arr4)"/>
+        <rect x="532" y="22" width="148" height="68" rx="10" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.7"/><text x="606" y="50" font-size="11.2" font-weight="700" fill="#1b556a">3. Transformation</text><text x="606" y="68" font-size="9.8" fill="#2c5d70">Min-Max, Z-Score, Feat.</text>
+        <line x1="680" y1="56" x2="706" y2="56" stroke="#c06c43" stroke-width="2" marker-end="url(#arr4)"/>
+        <rect x="708" y="22" width="144" height="68" rx="10" fill="#dff6ea" stroke="#2e7d5b" stroke-width="2"/><text x="780" y="50" font-size="11.2" font-weight="700" fill="#1b543c">4. Discretization</text><text x="780" y="68" font-size="9.8" fill="#2c634b">Binning &amp; Reduction</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">Hình 4.1: Pipeline 4 bước tiền xử lý dữ liệu tại FreshMart</div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-2">
+  <div class="washi top-left coral"></div>
+  <div class="section-header"><span class="sec-num">02</span><h2>Data Quality &amp; the KDD Pipeline</h2></div>
+  <h3>2.1. Four Dimensions of Data Quality</h3>
+  <div class="grid-2">
+    <div class="mini-card"><h4>1. Accuracy (Độ chính xác)</h4><p>Giá trị ghi nhận phản ánh đúng thực tế (vd: giá <code>$4.50</code> thay vì lỗi gõ <code>$450.00</code>).</p></div>
+    <div class="mini-card"><h4>2. Currency / Timeliness (Tính kịp thời)</h4><p>Dữ liệu còn mới, chưa lỗi thời (vd: địa chỉ kho hiện tại thay vì kho đã đóng cửa).</p></div>
+    <div class="mini-card"><h4>3. Completeness (Tính đầy đủ)</h4><p>Đầy đủ các biến và thuộc tính bắt buộc, không bị thiếu (<code>NaN</code>) vô lý.</p></div>
+    <div class="mini-card"><h4>4. Consistency (Tính nhất quán)</h4><p>Cùng một thực thể được biểu diễn giống nhau mọi nơi (<code>'OH'</code> thay vì trộn <code>'OH'</code>, <code>'Ohio'</code>, <code>'oh'</code>).</p></div>
+  </div>
+
+  <h3>2.2. Knowledge Discovery in Databases (KDD) Workflow</h3>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 860 150" width="840" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <defs>
+        <marker id="arrK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#534d44"/></marker>
+        <marker id="arrKF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c06c43"/></marker>
+      </defs>
+      <g text-anchor="middle" font-size="10.2" font-weight="700">
+        <rect x="6" y="32" width="96" height="58" rx="9" fill="#f4efe4" stroke="#6b6358"/><text x="54" y="65">Data Sources</text>
+        <line x1="102" y1="61" x2="122" y2="61" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrK)"/>
+        <rect x="124" y="32" width="110" height="58" rx="9" fill="#ffede3" stroke="#c06c43"/><text x="179" y="56">Cleaning &amp;</text><text x="179" y="72">Integration</text>
+        <line x1="234" y1="61" x2="254" y2="61" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrK)"/>
+        <rect x="256" y="32" width="102" height="58" rx="9" fill="#e0f2fe" stroke="#2d7d9a"/><text x="307" y="56">Data</text><text x="307" y="72">Warehouse</text>
+        <line x1="358" y1="61" x2="378" y2="61" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrK)"/>
+        <rect x="380" y="32" width="106" height="58" rx="9" fill="#fff4b8" stroke="#c8b03e"/><text x="433" y="56">Selection &amp;</text><text x="433" y="72">Transform</text>
+        <line x1="486" y1="61" x2="506" y2="61" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrK)"/>
+        <rect x="508" y="32" width="96" height="58" rx="9" fill="#efe9ff" stroke="#6c53a8"/><text x="556" y="56">Task-Relevant</text><text x="556" y="72">Data</text>
+        <line x1="604" y1="61" x2="624" y2="61" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrK)"/>
+        <rect x="626" y="32" width="84" height="58" rx="9" fill="#dff6ea" stroke="#2e7d5b"/><text x="668" y="65">Data Mining</text>
+        <line x1="710" y1="61" x2="730" y2="61" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrK)"/>
+        <rect x="732" y="32" width="120" height="58" rx="9" fill="#2e7d5b" stroke="#1b543c"/><text x="792" y="56" fill="#fff">Evaluation →</text><text x="792" y="72" fill="#fff">Knowledge</text>
+      </g>
+      <path d="M 792 90 Q 612 136 433 93" fill="none" stroke="#c06c43" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrKF)"/>
+      <path d="M 792 90 Q 485 152 179 93" fill="none" stroke="#c06c43" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrKF)"/>
+      <text x="485" y="138" text-anchor="middle" font-size="10" fill="#874221" font-weight="600">Feedback loop</text>
+    </svg>
+    <div class="diagram-caption">Hình 4.2: Quy trình Knowledge Discovery in Databases (Han, Kamber &amp; Pei)</div>
+  </div>
+  <ul>
+    <li><b>Data Cleaning:</b> Điền giá trị khuyết, làm mượt nhiễu, lọc outliers, xử lý mâu thuẫn.</li>
+    <li><b>Data Integration:</b> Gộp dữ liệu từ nhiều nguồn không đồng nhất vào data store thống nhất.</li>
+    <li><b>Data Transformation:</b> Chuẩn hóa (vd: <code>[-2, 32, 100, 59, 48] → [-0.02, 0.32, 1.00, 0.59, 0.48]</code>) và xây dựng đặc trưng mới.</li>
+    <li><b>Data Reduction:</b> Giảm chiều dọc (gộp hàng/clustering) và chiều ngang (bỏ cột dư), ví dụ rút gọn từ <code>2,000 × 126</code> xuống <code>1,456 × 115</code>.</li>
+  </ul>
+</section>
+
+<section class="section-card" id="sec-3">
+  <div class="washi top-right butter"></div>
+  <div class="section-header"><span class="sec-num">03</span><h2>Variable Taxonomy &amp; Descriptive Statistics</h2></div>
+  <h3>3.1. Variable Types (Phân loại biến)</h3>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 740 190" width="720" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <rect x="305" y="10" width="130" height="36" rx="9" fill="#c06c43"/><text x="370" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Variable</text>
+      <path d="M 370 46 L 370 62 L 195 62 L 195 76" fill="none" stroke="#534d44" stroke-width="1.8"/>
+      <path d="M 370 46 L 370 62 L 545 62 L 545 76" fill="none" stroke="#534d44" stroke-width="1.8"/>
+      <rect x="130" y="76" width="130" height="34" rx="8" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.8"/><text x="195" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#1b556a">Numeric</text>
+      <rect x="480" y="76" width="130" height="34" rx="8" fill="#efe9ff" stroke="#6c53a8" stroke-width="1.8"/><text x="545" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#47327a">Categorical</text>
+
+      <path d="M 195 110 L 195 124 L 98 124 L 98 136" fill="none" stroke="#534d44" stroke-width="1.5"/>
+      <path d="M 195 110 L 195 124 L 292 124 L 292 136" fill="none" stroke="#534d44" stroke-width="1.5"/>
+      <rect x="12" y="136" width="172" height="44" rx="8" fill="#f6fbff" stroke="#7cc4fa"/><text x="98" y="154" text-anchor="middle" font-size="11" font-weight="700">Continuous</text><text x="98" y="170" text-anchor="middle" font-size="9.5" fill="#534d44">Cân nặng, doanh thu</text>
+      <rect x="206" y="136" width="172" height="44" rx="8" fill="#f6fbff" stroke="#7cc4fa"/><text x="292" y="154" text-anchor="middle" font-size="11" font-weight="700">Discrete</text><text x="292" y="170" text-anchor="middle" font-size="9.5" fill="#534d44">Số món bán, số khách</text>
+
+      <path d="M 545 110 L 545 124 L 448 124 L 448 136" fill="none" stroke="#534d44" stroke-width="1.5"/>
+      <path d="M 545 110 L 545 124 L 642 124 L 642 136" fill="none" stroke="#534d44" stroke-width="1.5"/>
+      <rect x="362" y="136" width="172" height="44" rx="8" fill="#faf7ff" stroke="#b39ddb"/><text x="448" y="154" text-anchor="middle" font-size="11" font-weight="700">Ordinal (Có thứ bậc)</text><text x="448" y="170" text-anchor="middle" font-size="9.5" fill="#534d44">Low, Medium, High</text>
+      <rect x="556" y="136" width="172" height="44" rx="8" fill="#faf7ff" stroke="#b39ddb"/><text x="642" y="154" text-anchor="middle" font-size="11" font-weight="700">Nominal (Định danh)</text><text x="642" y="170" text-anchor="middle" font-size="9.5" fill="#534d44">Thành phố, nhà cung cấp</text>
+    </svg>
+    <div class="diagram-caption">Hình 4.3: Cây phân loại các kiểu biến thống kê</div>
+  </div>
+
+  <h3>3.2. Central Tendency, Skewness &amp; Variability</h3>
+  <ul>
+    <li><b>Mean:</b> <span class="math-inline">x̄ = ∑x<sub>i</sub>/n</span> (mẫu) hoặc <span class="math-inline">μ = ∑x<sub>i</sub>/N</span> (quần thể). Ví dụ <code>[7, 3, 9, -2, 4, 6]</code> → <b>4.5</b>.</li>
+    <li><b>Median:</b> Bền vững trước ngoại lệ! Ví dụ lương <code>[26, 26, 28, 29, 30, 32, 109]</code> (lẻ, n=7) → <b>29</b>; thêm <code>31</code> (chẵn, n=8) → <b>29.5</b>.</li>
+    <li><b>Mode:</b> Giá trị xuất hiện nhiều nhất (hoặc <i>modal class</i> với dữ liệu liên tục/nhóm).</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Distribution Shape</th><th>Visual Tail Direction</th><th>Ordering of Central Measures</th><th>Why It Happens</th></tr></thead>
+      <tbody>
+        <tr><td><b>Symmetrical</b></td><td>Cân đối hai bên</td><td>Mean = Median = Mode</td><td>Dữ liệu tụ đều quanh một đỉnh trung tâm.</td></tr>
+        <tr><td><b>Positively Skewed</b></td><td>Đuôi dài sang <b>phải</b></td><td>Mode &lt; Median &lt; Mean</td><td>Giá trị cực lớn kéo trung bình cộng lên cao.</td></tr>
+        <tr><td><b>Negatively Skewed</b></td><td>Đuôi dài sang <b>trái</b></td><td>Mean &lt; Median &lt; Mode</td><td>Giá trị cực nhỏ kéo trung bình cộng xuống thấp.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="math-box">
+    Range = max − min &nbsp;|&nbsp;
+    s² = <span class="frac"><span>∑(x<sub>i</sub> − x̄)²</span><span>n − 1</span></span> &nbsp;|&nbsp;
+    σ² = <span class="frac"><span>∑(x<sub>i</sub> − μ)²</span><span>N</span></span> &nbsp;|&nbsp;
+    CV = <span class="frac"><span>s</span><span>x̄</span></span> &nbsp;|&nbsp;
+    L<sub>P</sub> = (n + 1)<span class="frac"><span>P</span><span>100</span></span> &nbsp;|&nbsp;
+    IQR = Q<sub>3</sub> − Q<sub>1</sub>
+  </div>
+
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">📦 Interactive Lab 1: Descriptive Stats, IQR Fences &amp; Live Box Plot</h4><span class="lab-badge">Real-Time SVG</span></div>
+    <div class="control-group" style="margin-bottom:10px;">
+      <label>Dữ liệu (phân cách bằng dấu phẩy)</label>
+      <input type="text" id="bp-in" value="30, 33, 30, 35, 30, 31, 34, 33, 27, 29, 28, 35, 37">
+    </div>
+    <div class="btn-row">
+      <button class="btn sm secondary" onclick="setBP('30, 33, 30, 35, 30, 31, 34, 33, 27, 29, 28, 35, 37')">Preset 1: Bài giảng (13 số)</button>
+      <button class="btn sm secondary" onclick="setBP('410, 530, 560, 590, 700')">Preset 2: Trạm xăng (5-number)</button>
+      <button class="btn sm secondary" onclick="setBP('420, 490, 510, 530, 550, 580, 4800')">Preset 3: FreshMart Spend (Outlier)</button>
+    </div>
+    <div class="diagram-polaroid" style="margin:12px 0;">
+      <svg id="bp-svg" viewBox="0 0 680 155" width="660" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="diagram-caption">Box Plot trực quan với Lower/Upper Fences (đỏ đứt nét) và các Outliers</div>
+    </div>
+    <div class="kpi-row" id="bp-kpis"></div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">quartiles_boxplot.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+<span class="tok-kw">from</span> statistics <span class="tok-kw">import</span> quantiles
+
+data_list = [<span class="tok-num">30</span>, <span class="tok-num">33</span>, <span class="tok-num">30</span>, <span class="tok-num">35</span>, <span class="tok-num">30</span>, <span class="tok-num">31</span>, <span class="tok-num">34</span>, <span class="tok-num">33</span>, <span class="tok-num">27</span>, <span class="tok-num">29</span>, <span class="tok-num">28</span>, <span class="tok-num">35</span>, <span class="tok-num">37</span>]
+
+<span class="tok-com"># Python statistics.quantiles (with n=100 cuts into 99 percentile points)</span>
+q1 = quantiles(data_list, n=<span class="tok-num">100</span>)[<span class="tok-num">24</span>]  <span class="tok-com"># 29.5</span>
+q2 = quantiles(data_list, n=<span class="tok-num">100</span>)[<span class="tok-num">49</span>]  <span class="tok-com"># 31.0</span>
+q3 = quantiles(data_list, n=<span class="tok-num">100</span>)[<span class="tok-num">74</span>]  <span class="tok-com"># 34.5</span>
+
+<span class="tok-com"># Pandas DataFrame quantile and Matplotlib boxplot</span>
+df = pd.DataFrame({<span class="tok-str">&#x27;scores&#x27;</span>: data_list})
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Median via Pandas:&quot;</span>, df[<span class="tok-str">&#x27;scores&#x27;</span>].quantile(<span class="tok-num">0.5</span>))  <span class="tok-com"># 31.0</span>
+
+plt.figure(figsize=(<span class="tok-num">6</span>, <span class="tok-num">4</span>))
+plt.boxplot(df[<span class="tok-str">&#x27;scores&#x27;</span>])
+plt.title(<span class="tok-str">&quot;Box Plot of Scores&quot;</span>)
+plt.show()</code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-4">
+  <div class="washi top-left mint"></div>
+  <div class="section-header"><span class="sec-num">04</span><h2>Data Cleaning — Làm sạch 3 khuyết tật chính</h2></div>
+  <h3>4.1. Handling Missing Data (Imputation)</h3>
+  <p>Thay vì xóa bỏ toàn bộ hàng (mất dữ liệu quý), thay giá trị thiếu bằng đại lượng đại diện: biến số đối xứng dùng <b>mean</b>, biến số lệch/có outlier dùng <b>median</b>, biến phân loại dùng <b>mode</b>.</p>
+
+  <h3>4.2. Outlier Detection: IQR Fences &amp; Empirical Rule (68–95–99.7)</h3>
+  <div class="math-box">
+    <b>Lower Fence</b> = Q<sub>1</sub> − 1.5 × IQR &nbsp;&nbsp;|&nbsp;&nbsp; <b>Upper Fence</b> = Q<sub>3</sub> + 1.5 × IQR
+  </div>
+  <p>Với ví dụ trạm xăng (<span class="math-inline">S=410, Q<sub>1</sub>=530, Q<sub>2</sub>=560, Q<sub>3</sub>=590, L=700</span>): <code>IQR = 60</code>, Fences = <code>(440, 680)</code> → cả <code>410</code> và <code>700</code> đều là <b>outliers</b>.</p>
+
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🔔 Interactive Lab 2: Empirical Rule (68–95–99.7) Normal Curve</h4><span class="lab-badge">Bell Curve</span></div>
+    <div class="btn-row">
+      <button class="btn sm" onclick="drawEmp(1)">μ ± 1σ (~68%)</button>
+      <button class="btn sm secondary" onclick="drawEmp(2)">μ ± 2σ (~95%)</button>
+      <button class="btn sm secondary" onclick="drawEmp(3)">μ ± 3σ (~99.7%)</button>
+    </div>
+    <div class="diagram-polaroid" style="margin:12px 0 0;">
+      <svg id="emp-svg" viewBox="0 0 660 210" width="640" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="diagram-caption" id="emp-cap">Vùng tô màu nằm trong khoảng (μ − 1σ, μ + 1σ): 68.26% (34.13% mỗi bên)</div>
+    </div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">zscore_filter.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+
+data = np.arange(<span class="tok-num">2</span>, <span class="tok-num">9</span>, <span class="tok-num">0.1</span>)
+
+<span class="tok-com"># Filter observations within 1 standard deviation of the mean</span>
+upper = data.mean() + data.std()
+lower = data.mean() - data.std()
+filtered_data = data[np.where((data &gt; lower) &amp; (data &lt; upper))]
+
+<span class="tok-com"># Convert raw values to standard Z-scores (mean = 0, std = 1)</span>
+data_zscore = stats.zscore(data)
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Z-score mean:&quot;</span>, round(data_zscore.mean(), <span class="tok-num">4</span>), <span class="tok-str">&quot;std:&quot;</span>, round(data_zscore.std(), <span class="tok-num">4</span>))</code></pre>
+</div>
+
+  <h3>4.3. Resolving Inconsistent Data</h3>
+  <ul>
+    <li><b>Naming/Format Discrepancies:</b> Chuẩn hóa <code>"CBM Inc."</code> và <code>"CBM Incorporated"</code> (hoặc <code>'hanoi' → 'HN'</code>).</li>
+    <li><b>Foreign Key Violations:</b> Nếu bảng con <code>PART</code> chứa <code>Supplier_Number</code> không tồn tại ở bảng cha <code>SUPPLIER</code>, cần đối chiếu và sửa trước khi join bảng.</li>
+  </ul>
+</section>
+
+<section class="section-card" id="sec-5">
+  <div class="washi top-right sky"></div>
+  <div class="section-header"><span class="sec-num">05</span><h2>Data Transformation &amp; Discretization</h2></div>
+  <div class="grid-2">
+    <div class="mini-card">
+      <h4>Min-Max Normalization</h4>
+      <div class="math-box" style="font-size:0.95rem;">x′ = <span class="frac"><span>x − min(x)</span><span>max(x) − min(x)</span></span> ∈ [0, 1]</div>
+      <p><b>Cẩn thận:</b> Nhạy cảm cực mạnh với outlier chưa làm sạch — một điểm cực trị duy nhất sẽ ép mọi giá trị bình thường vào góc nhỏ của [0, 1].</p>
+    </div>
+    <div class="mini-card">
+      <h4>Z-Score Standardization</h4>
+      <div class="math-box" style="font-size:0.95rem;">z = <span class="frac"><span>x − μ</span><span>σ</span></span> &nbsp;(mean=0, std=1)</div>
+      <p><b>Ưu điểm:</b> Bền vững trước ngoại lệ hơn Min-Max và giữ nguyên hình dạng phân phối gốc.</p>
+    </div>
+  </div>
+
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">⚖️ Interactive Lab 3: Outlier Impact on Min-Max vs Z-Score</h4><span class="lab-badge">Toggle Demo</span></div>
+    <p style="font-size:0.88rem;margin:0 0 8px;">Bật/tắt <b>Customer 107 ($4,800 outlier)</b> để thấy trực tiếp vì sao phải làm sạch outlier TRƯỚC khi chạy Min-Max!</p>
+    <div class="btn-row">
+      <button class="btn sm" id="btn-out-keep" onclick="renderNorm(true)">Giữ Outlier $4,800</button>
+      <button class="btn sm secondary" id="btn-out-drop" onclick="renderNorm(false)">Loại Outlier $4,800 (Sạch)</button>
+    </div>
+    <div class="table-wrap" style="margin-bottom:0;"><table class="compact" id="norm-tbl"><thead><tr><th>Customer</th><th>Annual_Spend</th><th>Min-Max [0, 1]</th><th>Visual Bar</th><th>Z-Score</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <p><b>Feature Construction</b> tạo cột tín hiệu cao hơn (vd: <code>Profit_Margin</code>, <code>RFM</code>, <code>Spend_Per_Visit</code>). <b>Data Discretization</b> chia biến liên tục thành khoảng rời rạc gắn nhãn (vd: <i>Youth / Adult / Senior</i>) bằng <b>Binning</b> (equal-width hoặc equal-frequency) hoặc <b>Cluster Analysis</b> (K-Means).</p>
+</section>
+
+<section class="section-card" id="sec-6">
+  <div class="washi top-center lavender"></div>
+  <div class="section-header"><span class="sec-num">06</span><h2>Putting It All Together — Complete Pipeline</h2></div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">freshmart_preprocessing.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">from</span> scipy <span class="tok-kw">import</span> stats
+
+<span class="tok-com"># 1. Raw FreshMart customer table with missing values, an outlier, and inconsistent strings</span>
+raw_df = pd.DataFrame({
+    <span class="tok-str">&#x27;Customer_ID&#x27;</span>: [<span class="tok-num">101</span>, <span class="tok-num">102</span>, <span class="tok-num">103</span>, <span class="tok-num">104</span>, <span class="tok-num">105</span>, <span class="tok-num">106</span>, <span class="tok-num">107</span>],
+    <span class="tok-str">&#x27;Branch&#x27;</span>: [<span class="tok-str">&#x27;HN&#x27;</span>, <span class="tok-str">&#x27;hanoi&#x27;</span>, <span class="tok-str">&#x27;HN&#x27;</span>, <span class="tok-str">&#x27;DN&#x27;</span>, <span class="tok-str">&#x27;DN&#x27;</span>, <span class="tok-str">&#x27;HN&#x27;</span>, <span class="tok-str">&#x27;DN&#x27;</span>],
+    <span class="tok-str">&#x27;Visits&#x27;</span>: [<span class="tok-num">5</span>, <span class="tok-num">12</span>, np.nan, <span class="tok-num">8</span>, <span class="tok-num">10</span>, <span class="tok-num">6</span>, <span class="tok-num">9</span>],
+    <span class="tok-str">&#x27;Annual_Spend&#x27;</span>: [<span class="tok-num">420.0</span>, <span class="tok-num">580.0</span>, <span class="tok-num">510.0</span>, <span class="tok-num">490.0</span>, <span class="tok-num">550.0</span>, <span class="tok-num">530.0</span>, <span class="tok-num">4800.0</span>]  <span class="tok-com"># 4800 is an outlier</span>
+})
+
+<span class="tok-com"># 2. Data Cleaning: Standardize branch labels &amp; impute missing Visits with median</span>
+raw_df[<span class="tok-str">&#x27;Branch&#x27;</span>] = raw_df[<span class="tok-str">&#x27;Branch&#x27;</span>].str.upper().replace({<span class="tok-str">&#x27;HANOI&#x27;</span>: <span class="tok-str">&#x27;HN&#x27;</span>})
+raw_df[<span class="tok-str">&#x27;Visits&#x27;</span>] = raw_df[<span class="tok-str">&#x27;Visits&#x27;</span>].fillna(raw_df[<span class="tok-str">&#x27;Visits&#x27;</span>].median())
+
+<span class="tok-com"># 3. Outlier Detection via IQR Fences on Annual_Spend</span>
+Q1 = raw_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>].quantile(<span class="tok-num">0.25</span>)
+Q3 = raw_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>].quantile(<span class="tok-num">0.75</span>)
+IQR = Q3 - Q1
+lower_fence = Q1 - <span class="tok-num">1.5</span> * IQR
+upper_fence = Q3 + <span class="tok-num">1.5</span> * IQR
+
+clean_df = raw_df[(raw_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>] &gt;= lower_fence) &amp;
+                  (raw_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>] &lt;= upper_fence)].copy()
+
+<span class="tok-com"># 4. Feature Construction: Average Spend per Visit</span>
+clean_df[<span class="tok-str">&#x27;Spend_Per_Visit&#x27;</span>] = (clean_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>] / clean_df[<span class="tok-str">&#x27;Visits&#x27;</span>]).round(<span class="tok-num">2</span>)
+
+<span class="tok-com"># 5. Normalization: Min-Max and Z-Score on Annual_Spend</span>
+s_min, s_max = clean_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>].min(), clean_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>].max()
+clean_df[<span class="tok-str">&#x27;Spend_MinMax&#x27;</span>] = ((clean_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>] - s_min) / (s_max - s_min)).round(<span class="tok-num">3</span>)
+clean_df[<span class="tok-str">&#x27;Spend_Zscore&#x27;</span>] = stats.zscore(clean_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>]).round(<span class="tok-num">3</span>)
+
+<span class="tok-com"># 6. Discretization: Binning Annual_Spend into 3 equal-width tiers</span>
+clean_df[<span class="tok-str">&#x27;Spend_Tier&#x27;</span>] = pd.cut(clean_df[<span class="tok-str">&#x27;Annual_Spend&#x27;</span>],
+                                bins=<span class="tok-num">3</span>,
+                                labels=[<span class="tok-str">&#x27;Low&#x27;</span>, <span class="tok-str">&#x27;Medium&#x27;</span>, <span class="tok-str">&#x27;High&#x27;</span>])
+<span class="tok-kw">print</span>(clean_df)</code></pre>
+</div>
+  <div class="table-wrap">
+    <table class="compact">
+      <thead><tr><th>idx</th><th>Customer_ID</th><th>Branch</th><th>Visits</th><th>Annual_Spend</th><th>Spend_Per_Visit</th><th>Spend_MinMax</th><th>Spend_Zscore</th><th>Spend_Tier</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>101</td><td>HN</td><td>5.0</td><td>420.0</td><td>84.00</td><td>0.000</td><td>-1.872</td><td>Low</td></tr>
+        <tr><td>1</td><td>102</td><td>HN</td><td>12.0</td><td>580.0</td><td>48.33</td><td>1.000</td><td>1.317</td><td>High</td></tr>
+        <tr><td>2</td><td>103</td><td>HN</td><td>8.5</td><td>510.0</td><td>60.00</td><td>0.562</td><td>-0.078</td><td>Medium</td></tr>
+        <tr><td>3</td><td>104</td><td>DN</td><td>8.0</td><td>490.0</td><td>61.25</td><td>0.438</td><td>-0.476</td><td>Medium</td></tr>
+        <tr><td>4</td><td>105</td><td>DN</td><td>10.0</td><td>550.0</td><td>55.00</td><td>0.812</td><td>0.719</td><td>High</td></tr>
+        <tr><td>5</td><td>106</td><td>HN</td><td>6.0</td><td>530.0</td><td>88.33</td><td>0.688</td><td>0.320</td><td>High</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="sticky note">
+    <div class="sticky-title">📚 Sources and Scope</div>
+    <ul>
+      <li><b>Primary source:</b> <i>Lecture 4: Data Preprocessing</i> (<code>Lecture 4-Data preprocessing-SV-new-2026.pdf</code>).</li>
+      <li><b>Additional sources:</b> Han, Kamber, &amp; Pei (2011), <i>Data Mining: Concepts and Techniques</i> (3rd ed.), Ch. 2 &amp; Ch. 3.</li>
+      <li><b>Limitations:</b> Slide giới thiệu khái niệm binning và clustering ở Mục 4.5 không kèm code; <code>pd.cut()</code> được minh họa ở Mục 6 làm cách triển khai equal-width binning chuẩn trong Pandas.</li>
+    </ul>
+  </div>
+</section>
+
+
+  <footer class="chapter-footer">
+    <div><a class="nav-link" href="chapter-3-pandas.html">← Ch 3: Pandas</a></div>
+    <div><a class="nav-link" href="chapter-5-tests-of-hypothesis.html">Ch 5: Tests of Hypothesis →</a></div>
+  </footer>
+  <p class="footer-note">Scrapbook Study Guide • Khóa học <b>Phân tích dữ liệu bằng Python</b> (2026) • Thiết kế offline-ready, tương tác trực tiếp trên trình duyệt.</p>
+</main>
+
+<script>
+
+// Progress bar & active nav scrollspy
+(function() {
+  const bar = document.getElementById('progress-bar');
+  const links = Array.from(document.querySelectorAll('.ribbon-links a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    let current = null;
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top <= 140) current = s.id;
+    }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  }, { passive: true });
+})();
+
+// Copy code helper
+function copyCode(btn) {
+  const pre = btn.closest('.code-card').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = old, 1400);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = 'Copy code', 1400);
+  });
+}
+
+// Quiz checker
+function answerQuiz(btn, isCorrect, explain) {
+  const box = btn.closest('.quiz-box');
+  if (box.dataset.done === '1') return;
+  box.dataset.done = '1';
+  box.querySelectorAll('.quiz-opt').forEach(o => o.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = box.querySelector('.quiz-feedback');
+  fb.innerHTML = (isCorrect ? '✅ <b>Chính xác!</b> ' : '❌ <b>Chưa đúng lắm.</b> ') + explain;
+}
+
+
+function percentile(sorted, p) {
+  const pos = (sorted.length + 1) * p / 100;
+  if (pos <= 1) return sorted[0];
+  if (pos >= sorted.length) return sorted[sorted.length - 1];
+  const lo = Math.floor(pos) - 1, hi = Math.ceil(pos) - 1, frac = pos - Math.floor(pos);
+  return sorted[lo] + frac * (sorted[hi] - sorted[lo]);
+}
+function setBP(s) { document.getElementById('bp-in').value = s; updateBP(); }
+function updateBP() {
+  const vals = document.getElementById('bp-in').value.split(',').map(x => parseFloat(x.trim())).filter(x => !isNaN(x));
+  if (vals.length < 4) return;
+  const s = [...vals].sort((a,b) => a-b), n = s.length;
+  const mean = s.reduce((a,b)=>a+b,0)/n;
+  const q1 = percentile(s, 25), q2 = percentile(s, 50), q3 = percentile(s, 75), iqr = q3 - q1;
+  const lf = q1 - 1.5*iqr, uf = q3 + 1.5*iqr;
+  const outs = s.filter(v => v < lf || v > uf);
+  const nonOut = s.filter(v => v >= lf && v <= uf);
+  const wLo = nonOut.length ? nonOut[0] : s[0], wHi = nonOut.length ? nonOut[nonOut.length-1] : s[n-1];
+  const sd = Math.sqrt(s.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
+  const skew = Math.abs(mean-q2) < 0.05*sd ? 'Symmetrical' : (mean > q2 ? 'Positively Skewed (Phải)' : 'Negatively Skewed (Trái)');
+
+  document.getElementById('bp-kpis').innerHTML = `
+    <div class="kpi"><div class="k-label">Mean</div><div class="k-val">${mean.toFixed(2)}</div></div>
+    <div class="kpi hi"><div class="k-label">Q1 / Q2 / Q3</div><div class="k-val" style="font-size:0.98rem;">${q1.toFixed(1)} / ${q2.toFixed(1)} / ${q3.toFixed(1)}</div></div>
+    <div class="kpi"><div class="k-label">IQR</div><div class="k-val">${iqr.toFixed(1)}</div></div>
+    <div class="kpi"><div class="k-label">Std (s) / CV</div><div class="k-val" style="font-size:0.98rem;">${sd.toFixed(1)} / ${(sd/(mean||1)).toFixed(2)}</div></div>
+    <div class="kpi ${outs.length?'warn':'good'}"><div class="k-label">Outliers</div><div class="k-val" style="font-size:0.95rem;">${outs.length ? outs.join(', ') : 'None ✓'}</div></div>
+    <div class="kpi"><div class="k-label">Shape</div><div class="k-val" style="font-size:0.86rem;">${skew}</div></div>`;
+
+  const svg = document.getElementById('bp-svg');
+  const W = 680, H = 155, padL = 42, padR = 42, midY = 74;
+  const lo = Math.min(s[0], lf) - (Math.max(s[n-1], uf) - Math.min(s[0], lf)) * 0.06;
+  const hi = Math.max(s[n-1], uf) + (Math.max(s[n-1], uf) - Math.min(s[0], lf)) * 0.06;
+  const xp = v => padL + ((v - lo) / (hi - lo || 1)) * (W - padL - padR);
+  let h = `<line x1="${padL}" y1="126" x2="${W-padR}" y2="126" stroke="#534d44" stroke-width="1.3"/>`;
+  for (let i = 0; i <= 5; i++) {
+    const v = lo + (hi - lo) * i / 5;
+    h += `<text x="${xp(v)}" y="143" text-anchor="middle" font-size="9.5" fill="#6b6358">${Math.round(v)}</text>`;
+  }
+  // Fences
+  h += `<line x1="${xp(lf)}" y1="30" x2="${xp(lf)}" y2="118" stroke="#c62828" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  h += `<line x1="${xp(uf)}" y1="30" x2="${xp(uf)}" y2="118" stroke="#c62828" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  h += `<text x="${xp(lf)}" y="24" text-anchor="middle" font-size="9" fill="#c62828">LF=${lf.toFixed(0)}</text>`;
+  h += `<text x="${xp(uf)}" y="24" text-anchor="middle" font-size="9" fill="#c62828">UF=${uf.toFixed(0)}</text>`;
+  // Whiskers & Box
+  h += `<line x1="${xp(wLo)}" y1="${midY}" x2="${xp(q1)}" y2="${midY}" stroke="#2b2b2b" stroke-width="2"/>`;
+  h += `<line x1="${xp(q3)}" y1="${midY}" x2="${xp(wHi)}" y2="${midY}" stroke="#2b2b2b" stroke-width="2"/>`;
+  h += `<line x1="${xp(wLo)}" y1="${midY-14}" x2="${xp(wLo)}" y2="${midY+14}" stroke="#2b2b2b" stroke-width="2"/>`;
+  h += `<line x1="${xp(wHi)}" y1="${midY-14}" x2="${xp(wHi)}" y2="${midY+14}" stroke="#2b2b2b" stroke-width="2"/>`;
+  h += `<rect x="${xp(q1)}" y="${midY-24}" width="${Math.max(4, xp(q3)-xp(q1))}" height="48" rx="4" fill="#ffede3" stroke="#c06c43" stroke-width="2.2"/>`;
+  h += `<line x1="${xp(q2)}" y1="${midY-24}" x2="${xp(q2)}" y2="${midY+24}" stroke="#874221" stroke-width="3"/>`;
+  outs.forEach(o => { h += `<circle cx="${xp(o)}" cy="${midY}" r="5.5" fill="#e57373" stroke="#8e1b1b" stroke-width="1.5"/>`; });
+  svg.innerHTML = h;
+}
+document.getElementById('bp-in').addEventListener('input', updateBP);
+updateBP();
+
+// Lab 2: Empirical Rule Bell Curve
+function drawEmp(k) {
+  const svg = document.getElementById('emp-svg');
+  const W = 660, H = 210, padL = 30, padR = 30, baseY = 172;
+  const xPos = z => padL + ((z + 4) / 8) * (W - padL - padR);
+  const yPos = z => baseY - Math.exp(-0.5 * z * z) * 140;
+  let curve = [], shade = [`M ${xPos(-k)} ${baseY}`];
+  for (let z = -4; z <= 4; z += 0.08) {
+    curve.push(`${xPos(z).toFixed(1)},${yPos(z).toFixed(1)}`);
+    if (z >= -k - 0.001 && z <= k + 0.001) shade.push(`L ${xPos(z).toFixed(1)} ${yPos(z).toFixed(1)}`);
+  }
+  shade.push(`L ${xPos(k)} ${baseY} Z`);
+  const pct = k === 1 ? '68% (34.13% mỗi bên)' : k === 2 ? '95% (47.72% mỗi bên)' : '99.7% (đuôi ngoài chỉ 0.13% mỗi bên)';
+  const col = k === 1 ? '#82cca7' : k === 2 ? '#7cc4fa' : '#f0b175';
+  let h = `<path d="${shade.join(' ')}" fill="${col}" opacity="0.58"/>`;
+  h += `<polyline fill="none" stroke="#2b2b2b" stroke-width="2.4" points="${curve.join(' ')}"/>`;
+  h += `<line x1="${padL}" y1="${baseY}" x2="${W-padR}" y2="${baseY}" stroke="#534d44" stroke-width="1.6"/>`;
+  [-3,-2,-1,0,1,2,3].forEach(z => {
+    const lbl = z === 0 ? 'μ' : (z > 0 ? `μ+${z}σ` : `μ${z}σ`);
+    h += `<line x1="${xPos(z)}" y1="${baseY}" x2="${xPos(z)}" y2="${yPos(z)}" stroke="#6b6358" stroke-dasharray="3 3" opacity="0.6"/>`;
+    h += `<text x="${xPos(z)}" y="${baseY+18}" text-anchor="middle" font-size="10.5" font-weight="${Math.abs(z)===k||z===0?'700':'500'}" fill="#2b2b2b">${lbl}</text>`;
+  });
+  h += `<text x="${W/2}" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#874221">Khoảng μ ± ${k}σ chứa xấp xỉ ${pct}</text>`;
+  svg.innerHTML = h;
+  document.getElementById('emp-cap').textContent = `Vùng tô màu nằm trong khoảng (μ − ${k}σ, μ + ${k}σ): ${pct}`;
+}
+drawEmp(1);
+
+// Lab 3: Outlier Impact on Normalization
+const custBase = [
+  { id: 101, val: 420 }, { id: 102, val: 580 }, { id: 103, val: 510 },
+  { id: 104, val: 490 }, { id: 105, val: 550 }, { id: 106, val: 530 },
+];
+function renderNorm(keepOut) {
+  document.getElementById('btn-out-keep').className = keepOut ? 'btn sm' : 'btn sm secondary';
+  document.getElementById('btn-out-drop').className = !keepOut ? 'btn sm' : 'btn sm secondary';
+  const rows = keepOut ? [...custBase, { id: 107, val: 4800, out: true }] : [...custBase];
+  const mn = Math.min(...rows.map(r => r.val)), mx = Math.max(...rows.map(r => r.val));
+  const mu = rows.reduce((a,r)=>a+r.val,0)/rows.length;
+  const sd = Math.sqrt(rows.reduce((a,r)=>a+(r.val-mu)**2,0)/rows.length);
+  document.querySelector('#norm-tbl tbody').innerHTML = rows.map(r => {
+    const mm = (r.val - mn) / (mx - mn);
+    const z = (r.val - mu) / sd;
+    return `<tr style="${r.out?'background:#ffe4e1;font-weight:700;':''}">
+      <td>#${r.id}${r.out?' (Outlier)':''}</td>
+      <td style="font-family:var(--font-mono);">$${r.val.toLocaleString()}</td>
+      <td style="font-family:var(--font-mono);font-weight:700;">${mm.toFixed(3)}</td>
+      <td style="width:160px;"><div style="background:#eee6d6;border-radius:4px;height:12px;overflow:hidden;"><div style="width:${Math.max(2,mm*100)}%;height:100%;background:${r.out?'#c62828':'#c06c43'};"></div></div></td>
+      <td style="font-family:var(--font-mono);">${z.toFixed(3)}</td>
+    </tr>`;
+  }).join('');
+}
+renderNorm(true);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 1: Business Analytics — Scrapbook Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Mali:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --paper: #fbf8f1;
+  --paper-alt: #f4efe4;
+  --card: #fffdf8;
+  --ink: #2b2b2b;
+  --ink-soft: #534d44;
+  --ink-muted: #787064;
+  --rule: #e2d9c8;
+  --grid-dot: rgba(120, 108, 88, 0.16);
+  --shadow-sm: 0 2px 6px rgba(62, 48, 28, 0.08);
+  --shadow-md: 0 8px 22px rgba(62, 48, 28, 0.11);
+  --shadow-lg: 0 14px 32px rgba(62, 48, 28, 0.14);
+
+  /* Soft Pastel Scrapbook Palette */
+  --butter: #fff4b8;
+  --butter-border: #e6d16a;
+  --mint: #dff6ea;
+  --mint-border: #82cca7;
+  --coral: #ffe4e1;
+  --coral-border: #e7968d;
+  --sky: #e0f2fe;
+  --sky-border: #7cc4fa;
+  --lavender: #efe9ff;
+  --lavender-border: #b39ddb;
+  --peach: #ffedd5;
+  --peach-border: #f0b175;
+
+  /* Chapter Accent (overridden per chapter) */
+  --accent: #3b82a6;
+  --accent-bg: #e0f2fe;
+  --accent-soft: #c7e6fa;
+  --accent-dark: #215774;
+
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.68;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    linear-gradient(to right, rgba(160, 145, 120, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px, 110px 110px;
+  overflow-x: hidden;
+}
+
+/* Reading Progress Bar */
+#progress-wrap {
+  position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+  background: rgba(200, 188, 165, 0.35); z-index: 1000;
+}
+#progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), #e6a23c, #59b389);
+  transition: width 0.08s linear;
+}
+
+/* Sticky Navigation Ribbon */
+.ribbon-nav {
+  position: sticky; top: 4px; z-index: 900;
+  max-width: 1120px; margin: 0 auto;
+  padding: 0 14px;
+}
+.ribbon-inner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: thin;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed var(--rule);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.ribbon-brand {
+  font-family: var(--font-hand);
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-dark);
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1.5px dashed var(--rule);
+  text-decoration: none;
+}
+.ribbon-links {
+  display: flex; align-items: center; gap: 6px; flex: 1;
+}
+.ribbon-links a {
+  font-size: 0.84rem; font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+}
+.ribbon-links a:hover, .ribbon-links a.active {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.ch-switcher {
+  display: flex; gap: 4px; margin-left: auto; padding-left: 8px;
+  border-left: 1.5px dashed var(--rule);
+}
+.ch-pill {
+  font-size: 0.74rem; font-weight: 600;
+  padding: 3px 7px; border-radius: 6px;
+  text-decoration: none; color: var(--ink-muted);
+  background: var(--paper-alt); border: 1px solid var(--rule);
+  transition: all 0.15s;
+}
+.ch-pill:hover { background: var(--butter); color: var(--ink); }
+.ch-pill.current {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+}
+
+/* Main Container */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 26px 18px 80px;
+}
+
+/* Hero / Chapter Cover (Polaroid Scrapbook Header) */
+.hero-sheet {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 44px 36px 34px;
+  margin: 18px 0 36px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-0.35deg);
+  transition: transform 0.25s ease;
+}
+.hero-sheet:hover { transform: rotate(0deg); }
+.hero-sheet::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom, transparent, transparent 31px, rgba(168, 194, 214, 0.22) 32px
+  );
+  opacity: 0.55;
+}
+.hero-content { position: relative; z-index: 1; }
+.badge-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.ch-stamp {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.05rem; letter-spacing: 0.04em;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 2px 12px;
+  transform: rotate(-1.5deg);
+}
+.lang-badge {
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--butter); color: #614f08;
+  border: 1px dashed var(--butter-border);
+  border-radius: 999px; padding: 3px 10px;
+}
+.hero-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+  line-height: 1.15;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+.hero-subtitle {
+  font-size: 1.04rem;
+  color: var(--ink-soft);
+  max-width: 780px;
+  margin: 0 0 22px;
+}
+.hero-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* Washi Tape Decorations */
+.washi {
+  position: absolute; height: 26px; width: 118px;
+  border-radius: 3px;
+  opacity: 0.78;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border-left: 2px dotted rgba(255,255,255,0.65);
+  border-right: 2px dotted rgba(255,255,255,0.65);
+}
+.washi.top-left { top: -12px; left: 26px; transform: rotate(-6deg); }
+.washi.top-right { top: -12px; right: 28px; transform: rotate(5deg); }
+.washi.top-center { top: -13px; left: 50%; margin-left: -60px; transform: rotate(-2deg); }
+.washi.mint {
+  background: repeating-linear-gradient(45deg, rgba(130,204,167,0.75), rgba(130,204,167,0.75) 8px, rgba(200,240,219,0.8) 8px, rgba(200,240,219,0.8) 16px);
+}
+.washi.coral {
+  background: repeating-linear-gradient(-45deg, rgba(239,154,144,0.72), rgba(239,154,144,0.72) 8px, rgba(255,214,209,0.78) 8px, rgba(255,214,209,0.78) 16px);
+}
+.washi.sky {
+  background: repeating-linear-gradient(45deg, rgba(124,196,250,0.72), rgba(124,196,250,0.72) 10px, rgba(210,237,255,0.8) 10px, rgba(210,237,255,0.8) 20px);
+}
+.washi.butter {
+  background: repeating-linear-gradient(-45deg, rgba(238,214,102,0.76), rgba(238,214,102,0.76) 7px, rgba(255,246,196,0.82) 7px, rgba(255,246,196,0.82) 14px);
+}
+.washi.lavender {
+  background: repeating-linear-gradient(45deg, rgba(179,157,219,0.72), rgba(179,157,219,0.72) 8px, rgba(232,223,252,0.8) 8px, rgba(232,223,252,0.8) 16px);
+}
+.washi.peach {
+  background: repeating-linear-gradient(-45deg, rgba(240,177,117,0.72), rgba(240,177,117,0.72) 9px, rgba(255,233,210,0.8) 9px, rgba(255,233,210,0.8) 18px);
+}
+
+/* Sticky Notes / Callouts */
+.sticky {
+  position: relative;
+  border-radius: 6px 14px 10px 10px;
+  padding: 18px 22px 16px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticky:hover { transform: translateY(-2px) rotate(0deg) !important; box-shadow: var(--shadow-md); }
+.sticky::after {
+  content: "●";
+  position: absolute; top: 8px; right: 12px;
+  font-size: 13px; opacity: 0.45;
+}
+.sticky.abstract { background: var(--sky); border-left: 5px solid var(--sky-border); }
+.sticky.tip { background: var(--mint); border-left: 5px solid var(--mint-border); transform: rotate(0.4deg); }
+.sticky.warning { background: var(--coral); border-left: 5px solid var(--coral-border); transform: rotate(-0.4deg); }
+.sticky.example { background: var(--butter); border-left: 5px solid var(--butter-border); transform: rotate(0.3deg); }
+.sticky.note { background: var(--lavender); border-left: 5px solid var(--lavender-border); }
+.sticky.peach { background: var(--peach); border-left: 5px solid var(--peach-border); }
+
+.sticky-title {
+  font-family: var(--font-hand);
+  font-size: 1.24rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.sticky p:last-child, .sticky ul:last-child, .sticky ol:last-child { margin-bottom: 0; }
+
+/* Section Cards (Polaroid / Notebook Page) */
+.section-card {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 32px 32px 26px;
+  margin: 34px 0;
+  box-shadow: var(--shadow-md);
+}
+.section-header {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 2px dashed var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+.sec-num {
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  color: var(--accent-dark);
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft);
+  padding: 0px 12px;
+  border-radius: 10px;
+  transform: rotate(-2deg);
+  flex-shrink: 0;
+}
+h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+  margin: 0;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h3 {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  margin: 26px 0 10px;
+  color: var(--accent-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+h3::before {
+  content: "";
+  display: inline-block; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 3px;
+  transform: rotate(45deg); flex-shrink: 0;
+}
+h4 {
+  font-size: 1.04rem; font-weight: 700;
+  margin: 18px 0 8px; color: var(--ink);
+}
+
+/* Marker Highlight */
+mark.hl {
+  background: linear-gradient(104deg, rgba(255,244,184,0) 0.9%, rgba(255,235,120,0.85) 2.4%, rgba(255,235,120,0.65) 94%, rgba(255,244,184,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-mint {
+  background: linear-gradient(104deg, rgba(190,242,216,0) 0.9%, rgba(169,235,202,0.85) 2.4%, rgba(169,235,202,0.6) 94%, rgba(190,242,216,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-sky {
+  background: linear-gradient(104deg, rgba(186,230,253,0) 0.9%, rgba(186,230,253,0.85) 2.4%, rgba(186,230,253,0.6) 94%, rgba(186,230,253,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+
+/* Polaroid Diagram Frame */
+.diagram-polaroid {
+  background: #fff;
+  border: 1.5px solid #dfd7c6;
+  border-radius: 10px;
+  padding: 16px 16px 12px;
+  margin: 22px 0;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  text-align: center;
+}
+.diagram-polaroid svg {
+  max-width: 100%; height: auto; display: block; margin: 0 auto;
+}
+.diagram-caption {
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #ebe3d3;
+}
+
+/* Ruled Notebook Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.92rem; text-align: left;
+}
+thead th {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 700;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--accent-soft);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px dashed #e6dfd0;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #fdfaf3; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fff9e6; }
+table.compact td, table.compact th { padding: 7px 10px; font-size: 0.86rem; }
+
+/* Code Blocks (Index Card Style) */
+.code-card {
+  margin: 18px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #2e3440;
+  box-shadow: var(--shadow-sm);
+  background: #1f2430;
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 14px;
+  background: #2b3242;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-bottom: 1px solid #3b4459;
+}
+.code-dots { display: flex; gap: 6px; align-items: center; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.code-dots .d1 { background: #f28b82; }
+.code-dots .d2 { background: #fdd663; }
+.code-dots .d3 { background: #81c995; }
+.copy-btn {
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.74rem; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+pre.code-body {
+  margin: 0; padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem; line-height: 1.58;
+  color: #e6edf3;
+}
+/* Lightweight Syntax Highlight */
+.tok-kw { color: #ffab70; font-weight: 600; }
+.tok-fn { color: #b392f0; }
+.tok-str { color: #9ecbff; }
+.tok-com { color: #7f8c9f; font-style: italic; }
+.tok-num { color: #79b8ff; }
+
+/* Inline Code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f0eadc;
+  color: #8c3420;
+  padding: 1.5px 5.5px;
+  border-radius: 5px;
+  border: 1px solid #e3dac6;
+}
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+
+/* Math Typography (100% offline crisp equations) */
+.math-box {
+  background: #faf6eb;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 13px 18px;
+  margin: 14px 0;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.07rem;
+  color: #1f1f1f;
+  overflow-x: auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
+.math-inline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  padding: 0 2px;
+}
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15;
+}
+.frac > span:first-child {
+  border-bottom: 1.3px solid #2b2b2b; padding: 0 5px 2px;
+}
+.frac > span:last-child { padding: 2px 5px 0; }
+.sqrt {
+  display: inline-flex; align-items: center; vertical-align: middle;
+}
+.sqrt-rad { font-size: 1.25em; margin-right: 1px; line-height: 1; }
+.sqrt-body {
+  border-top: 1.3px solid #2b2b2b; padding: 2px 4px 0 3px;
+}
+.matrix {
+  display: inline-grid; gap: 2px 12px;
+  border-left: 2px solid #2b2b2b; border-right: 2px solid #2b2b2b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  vertical-align: middle;
+  font-style: normal;
+}
+.cases-box {
+  display: inline-flex; align-items: center;
+  border-left: 2.5px solid #2b2b2b; border-radius: 8px 0 0 8px;
+  padding: 4px 12px; text-align: left; flex-direction: column; gap: 4px;
+}
+
+/* Interactive Lab Panel */
+.lab-card {
+  position: relative;
+  background: linear-gradient(135deg, #fffef9 0%, #f5f9fc 100%);
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  padding: 24px 24px 22px;
+  margin: 26px 0;
+  box-shadow: var(--shadow-md);
+}
+.lab-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--accent-soft);
+}
+.lab-title {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--accent-dark);
+  margin: 0;
+}
+.lab-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--accent); color: #fff;
+  padding: 3px 9px; border-radius: 999px;
+}
+.lab-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; align-items: start;
+}
+.control-group {
+  background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 13px;
+}
+.control-group label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px;
+}
+.control-group label .val {
+  font-family: var(--font-mono); color: var(--accent-dark);
+  background: var(--accent-bg); padding: 1px 7px; border-radius: 6px; font-size: 0.83rem;
+}
+.control-group input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.control-group input[type=number], .control-group input[type=text], .control-group select {
+  width: 100%; padding: 6px 9px; border: 1.5px solid #d7cfc0; border-radius: 7px;
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink); background: #fffdf9;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 9px; border: 1.5px solid var(--accent-dark);
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 0.86rem;
+  font-family: var(--font-body); cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+.btn.secondary {
+  background: #fff; color: var(--accent-dark); border-color: var(--accent);
+}
+.btn.secondary:hover { background: var(--accent-bg); }
+.btn.sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.kpi {
+  background: #fff; border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 12px; text-align: center;
+}
+.kpi .k-label { font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .k-val { font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; color: var(--accent-dark); margin-top: 3px; }
+.kpi.good { background: var(--mint); border-color: var(--mint-border); }
+.kpi.good .k-val { color: #196b45; }
+.kpi.warn { background: var(--coral); border-color: var(--coral-border); }
+.kpi.warn .k-val { color: #9c2b23; }
+.kpi.hi { background: var(--butter); border-color: var(--butter-border); }
+.kpi.hi .k-val { color: #745b00; }
+
+/* Card Grids & Step Strips */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: #fffdf8; border: 1.5px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+}
+.mini-card h4 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--font-hand); font-size: 1.2rem; }
+.mini-card p { margin: 0; font-size: 0.92rem; }
+
+.step-list { counter-reset: st; list-style: none; padding: 0; margin: 14px 0; }
+.step-list li {
+  counter-increment: st;
+  position: relative; padding: 10px 14px 10px 46px;
+  margin-bottom: 10px;
+  background: #fffdf8; border: 1px solid var(--rule); border-radius: 10px;
+}
+.step-list li::before {
+  content: counter(st);
+  position: absolute; left: 12px; top: 10px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-hand); font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Collapsible Details */
+details.scrap-fold {
+  background: #faf6ec;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+details.scrap-fold summary {
+  cursor: pointer; font-weight: 700; color: var(--accent-dark);
+  font-family: var(--font-hand); font-size: 1.15rem;
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.scrap-fold summary::before { content: "▸"; transition: transform 0.2s; }
+details.scrap-fold[open] summary::before { transform: rotate(90deg); }
+details.scrap-fold .fold-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #dfd5c2; }
+
+/* Quiz Widget */
+.quiz-box {
+  background: var(--paper-alt); border: 1.5px dashed var(--rule);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.quiz-q { font-weight: 700; margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  text-align: left; background: #fff; border: 1.5px solid #ddd3bf;
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.9rem; color: var(--ink);
+  transition: all 0.15s;
+}
+.quiz-opt:hover { background: var(--accent-bg); border-color: var(--accent); }
+.quiz-opt.correct { background: var(--mint); border-color: var(--mint-border); font-weight: 600; }
+.quiz-opt.wrong { background: var(--coral); border-color: var(--coral-border); }
+.quiz-feedback { font-size: 0.87rem; margin-top: 8px; font-style: italic; color: var(--ink-soft); }
+
+/* Chapter Footer Nav */
+.chapter-footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 40px; padding: 18px 24px;
+  background: var(--card); border: 1.5px dashed var(--rule); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-link {
+  text-decoration: none; color: var(--accent-dark); font-weight: 600;
+  font-family: var(--font-hand); font-size: 1.2rem;
+  padding: 6px 14px; border-radius: 10px; background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft); transition: all 0.15s;
+}
+.nav-link:hover { background: var(--accent); color: #fff; }
+.footer-note { font-size: 0.84rem; color: var(--ink-muted); text-align: center; margin-top: 18px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .hero-sheet, .section-card { padding: 24px 18px 20px; }
+  .hero-sheet { transform: none; }
+  .ch-switcher { display: none; }
+  .lab-card { padding: 16px 14px; }
+}
+@media print {
+  .ribbon-nav, #progress-wrap, .btn, .copy-btn { display: none !important; }
+  body { background: #fff; }
+  .section-card, .hero-sheet { box-shadow: none; break-inside: avoid; }
+}
+
+:root {
+  --accent: #2d7d9a;
+  --accent-bg: #e0f2f8;
+  --accent-soft: #b8e1ee;
+  --accent-dark: #1b556a;
+}
+</style>
+</head>
+<body>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<nav class="ribbon-nav" aria-label="Chapter Navigation">
+  <div class="ribbon-inner">
+    <a class="ribbon-brand" href="#top">📓 Ch 1</a>
+    <div class="ribbon-links"><a href="#sec-1">1. Big Picture</a><a href="#sec-2">2. Core Concepts</a><a href="#sec-3">3. Three Pillars</a><a href="#sec-4">4. Retail Value Chain</a><a href="#sec-5">5. Execution & People</a><a href="#sec-6">6. Tổng kết</a></div>
+    <div class="ch-switcher"><a class="ch-pill current" href="chapter-1-business-analytics.html" title="Business Analytics">Ch 1</a><a class="ch-pill" href="chapter-2-numpy.html" title="NumPy">Ch 2</a><a class="ch-pill" href="chapter-3-pandas.html" title="Pandas">Ch 3</a><a class="ch-pill" href="chapter-4-data-preprocessing.html" title="Data Preprocessing">Ch 4</a><a class="ch-pill" href="chapter-5-tests-of-hypothesis.html" title="Tests of Hypothesis">Ch 5</a><a class="ch-pill" href="chapter-6-data-mining-regression.html" title="Data Mining & Regression">Ch 6</a><a class="ch-pill" href="chapter-7-time-series-forecasting.html" title="Time-Series & Forecasting">Ch 7</a></div>
+  </div>
+</nav>
+
+<main class="page" id="top">
+  <header class="hero-sheet">
+    <div class="washi top-left sky"></div>
+    <div class="washi top-right butter"></div>
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="ch-stamp">Chapter 1 / 7</span>
+        <span class="lang-badge">🇻🇳 Việt hóa • Giữ từ chuyên ngành</span>
+      </div>
+      <h1 class="hero-title">Business Analytics</h1>
+      <p class="hero-subtitle">Từ dữ liệu vận hành thô đến quyết định kinh doanh tối ưu cùng chuỗi siêu thị FreshMart.</p>
+      
+<div class="sticky abstract">
+  <div class="sticky-title">📌 Chapter Overview — Tổng quan chương</div>
+  <p><b>Central question (Câu hỏi trọng tâm):</b> Làm thế nào để các tổ chức biến đổi dữ liệu vận hành thô thành các quyết định kinh doanh tối ưu mà vẫn tránh được <i>cognitive biases</i> (thiên kiến nhận thức) của con người?</p>
+  <p><b>You should already know (Kiến thức nền):</b> Hoạt động kinh doanh cơ bản (doanh thu, chi phí, định giá) và đại số căn bản (phương trình tuyến tính).</p>
+  <p><b>By the end, you can (Mục tiêu đầu ra):</b></p>
+  <ul>
+    <li>Phân biệt rõ <b>Business Analytics</b> với <b>Business Analysis</b> và <b>Data Analytics</b>.</li>
+    <li>Ánh xạ các bài toán phân tích qua 4 giai đoạn của quy trình ra quyết định kinh doanh (<i>business decision-making process</i>).</li>
+    <li>Lựa chọn và áp dụng <b>Descriptive</b>, <b>Predictive</b> và <b>Prescriptive Analytics</b> cho các bài toán bán lẻ và vận hành thực tế.</li>
+    <li>Xác định các trụ cột tổ chức (<i>organizational pillars</i>), quy trình thực thi và bộ năng lực cá nhân cần có để triển khai phân tích dữ liệu thành công.</li>
+  </ul>
+</div>
+
+    </div>
+  </header>
+
+  
+<section class="section-card" id="sec-1">
+  <div class="washi top-center mint"></div>
+  <div class="section-header">
+    <span class="sec-num">01</span>
+    <h2>The Big Picture — Bức tranh toàn cảnh</h2>
+  </div>
+  <p>Hãy tưởng tượng một chuỗi siêu thị khu vực gặp tình trạng <b>biên lợi nhuận dậm chân tại chỗ</b> dù lượng khách ghé cửa hàng ngày càng tăng. Trước đây, các quản lý cửa hàng thường dựa vào trực giác và kinh nghiệm quá khứ — chẳng hạn mặc định rằng giảm giá mạnh vào cuối tuần luôn giúp tăng lợi nhuận ròng. Tuy nhiên, trực giác rất dễ rơi vào <mark class="hl">cognitive biases</mark> (<i>thiên kiến nhận thức</i> — những sai lệch tư duy mang tính hệ thống làm bóp méo phán đoán), thường dẫn đến việc giảm giá cả những mặt hàng mà khách hàng vốn sẵn sàng mua nguyên giá.</p>
+  <p>Để giải quyết vấn đề này, chuỗi siêu thị chuyển sang <mark class="hl-mint">data-driven decision making (DDDM)</mark> — thực hành thu thập dữ liệu, phân tích bằng các phương pháp thống kê và toán học, rồi dựa trên insights thu được thay vì đoán mò. Xuyên suốt chương này, chúng ta sẽ đồng hành cùng <b>FreshMart</b> trong hành trình từ nhật ký bán hàng (<i>point-of-sale logs</i>) thô đến các quyết định tối đa hóa lợi nhuận tự động.</p>
+
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 860 118" width="840" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+  <defs>
+    <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2d7d9a"/>
+    </marker>
+  </defs>
+  <rect x="8" y="24" width="138" height="66" rx="10" fill="#f7f4ec" stroke="#534d44" stroke-width="1.8"/>
+  <text x="77" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2b2b">Raw Business Data</text>
+  <text x="77" y="71" text-anchor="middle" font-size="10.5" fill="#6b6358">Dữ liệu vận hành thô</text>
+  <line x1="146" y1="57" x2="178" y2="57" stroke="#2d7d9a" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr1)"/>
+
+  <rect x="180" y="24" width="142" height="66" rx="10" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.8"/>
+  <text x="251" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#2b2b2b">Decision-Making</text>
+  <text x="251" y="71" text-anchor="middle" font-size="11" fill="#5e5210">Framework (4 stages)</text>
+  <line x1="322" y1="57" x2="354" y2="57" stroke="#2d7d9a" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr1)"/>
+
+  <rect x="356" y="24" width="142" height="66" rx="10" fill="#dff6ea" stroke="#5ca981" stroke-width="1.8"/>
+  <text x="427" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#2b2b2b">Analytical Taxonomy</text>
+  <text x="427" y="71" text-anchor="middle" font-size="10.5" fill="#245c3f">Desc → Pred → Presc</text>
+  <line x1="498" y1="57" x2="530" y2="57" stroke="#2d7d9a" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr1)"/>
+
+  <rect x="532" y="24" width="138" height="66" rx="10" fill="#efe9ff" stroke="#8b73ba" stroke-width="1.8"/>
+  <text x="601" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#2b2b2b">Retail Applications</text>
+  <text x="601" y="71" text-anchor="middle" font-size="10.5" fill="#4f3d73">RFM, Layout, Staff</text>
+  <line x1="670" y1="57" x2="702" y2="57" stroke="#2d7d9a" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr1)"/>
+
+  <rect x="704" y="24" width="148" height="66" rx="10" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="2.2"/>
+  <text x="778" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b556a">Organizational &amp;</text>
+  <text x="778" y="65" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b556a">Individual Execution</text>
+  <text x="778" y="81" text-anchor="middle" font-size="10" fill="#326980">Tối ưu quyết định</text>
+</svg>
+    <div class="diagram-caption">Hình 1.1: Lộ trình xây dựng năng lực Business Analytics tại FreshMart</div>
+  </div>
+
+  <ol class="step-list">
+    <li><b>Core Definitions &amp; Decision Frameworks:</b> Định nghĩa Business Analytics, phân biệt với các vai trò lân cận và nhúng dữ liệu vào vòng lặp ra quyết định 4 giai đoạn.</li>
+    <li><b>The Three Pillars of Business Analytics:</b> Leo dần lên đường cong trưởng thành phân tích: hiểu quá khứ (<b>Descriptive</b>), dự báo tương lai (<b>Predictive</b>) và tối ưu hành động (<b>Prescriptive</b>).</li>
+    <li><b>Applied Retail Value Chain:</b> Thấy rõ các kỹ thuật giải quyết bài toán bán lẻ cụ thể như <i>customer segmentation</i> và <i>store layout</i>.</li>
+    <li><b>Execution &amp; Organizational Readiness:</b> Khám phá quy trình 5 bước (<i>analytics journey</i>), các yếu tố thành công cấp tổ chức và bộ tam giác kỹ năng của người làm phân tích.</li>
+  </ol>
+</section>
+
+<section class="section-card" id="sec-2">
+  <div class="washi top-left coral"></div>
+  <div class="section-header">
+    <span class="sec-num">02</span>
+    <h2>Core Concepts &amp; Decision-Making Framework</h2>
+  </div>
+
+  <h3>2.1. Business Analytics vs. Adjacent Disciplines</h3>
+  <p>Khi doanh nghiệp bắt đầu triển khai data-driven practices, sự nhầm lẫn rất hay xảy ra xoay quanh chức danh và phạm vi trách nhiệm. Phân định ranh giới chính xác giúp áp dụng đúng phương pháp cho đúng bài toán:</p>
+  <div class="grid-3">
+    <div class="mini-card" style="border-top:4px solid #2d7d9a;">
+      <h4>Business Analytics (BA)</h4>
+      <p>Khoa học phân tích dữ liệu, rút ra kết luận có ý nghĩa và đưa ra quyết định kinh doanh hiệu quả. Bản chất nằm ở <i>ứng dụng</i>: dùng phân tích thống kê, mô hình toán học (như <i>Bayesian networks</i>) và logic để dẫn dắt hoạch định chiến lược.</p>
+    </div>
+    <div class="mini-card" style="border-top:4px solid #5ca981;">
+      <h4>Data Analytics</h4>
+      <p>Tập trung đào sâu các tập dữ liệu lớn để thu thập, làm sạch và xử lý dữ liệu thô; sử dụng thống kê phức tạp, thuật toán và cơ sở dữ liệu để khám phá mẫu (<i>patterns</i>) và chuyển thành insights dễ tiêu hóa.</p>
+    </div>
+    <div class="mini-card" style="border-top:4px solid #c8b03e;">
+      <h4>Business Analysis</h4>
+      <p>Tập trung xác định yêu cầu nghiệp vụ (<i>business requirements</i>), đặc tả chức năng, thiết kế quy trình, phân tích các bên liên quan và <i>wireframes</i> (dùng Visio, SharePoint, Jira) để nối nhu cầu kinh doanh với giải pháp IT.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Business Analytics</th>
+          <th>Data Analytics</th>
+          <th>Business Analysis</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Key Focus</b></td>
+          <td>Hàm ý kinh doanh của dữ liệu và các hành động chiến lược rút ra.</td>
+          <td>Đào sâu dữ liệu lớn để tìm patterns, trends và kiểm định giả thuyết.</td>
+          <td>Xác định nhu cầu kinh doanh, functional specs và quy trình vận hành.</td>
+        </tr>
+        <tr>
+          <td><b>Statement of Work (SOW)</b></td>
+          <td>Dùng mô hình dữ liệu để ra quyết định chiến lược và truyền đạt tới stakeholders.</td>
+          <td>Thu thập, thao tác và biến đổi dữ liệu thô thành analytical insights dễ hiểu.</td>
+          <td>Phân tích stakeholders, tạo use cases, wireframes và thiết kế quy trình.</td>
+        </tr>
+        <tr>
+          <td><b>Core Requirements</b></td>
+          <td>Hiểu biết sâu domain/ngành kết hợp kỹ năng analytical modeling.</td>
+          <td>Nền tảng vững về thống kê phức tạp, thuật toán và hệ quản trị CSDL.</td>
+          <td>Kỹ năng khai thác yêu cầu (requirement-elicitation), tài liệu hóa và mô hình quy trình.</td>
+        </tr>
+        <tr>
+          <td><b>Shared Overlap</b></td>
+          <td><b>SQL</b> và tư duy dữ liệu nền tảng kết nối nghiệp vụ với trích xuất kỹ thuật.</td>
+          <td><b>SQL</b>, Python/R, Data Warehousing, Toán, Xác suất và BI.</td>
+          <td><b>SQL</b> (truy vấn dữ liệu vận hành) cùng các công cụ tài liệu và workflow.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.2. The Business Decision-Making Process</h3>
+  <p>Công cụ phân tích dù mạnh đến đâu cũng trở nên vô dụng nếu thiếu quy trình có cấu trúc. Trong khoa học quản trị (do <b>Herbert Simon</b> khởi xướng), việc ra quyết định hợp lý tuân theo vòng lặp 4 giai đoạn có cơ chế phản hồi — hễ phát hiện lỗ hổng hoặc thiếu thông tin, người ra quyết định sẽ quay ngược lại giai đoạn trước:</p>
+
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 820 220" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+  <defs>
+    <marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2d7d9a"/>
+    </marker>
+    <marker id="arrBack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97757"/>
+    </marker>
+  </defs>
+  <!-- Stage 1 -->
+  <rect x="20" y="55" width="166" height="86" rx="14" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="2"/>
+  <text x="103" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1b556a">1. Intelligence</text>
+  <text x="103" y="104" text-anchor="middle" font-size="11" fill="#2b2b2b">What is the problem?</text>
+  <text x="103" y="122" text-anchor="middle" font-size="10" fill="#534d44">Khám phá vấn đề</text>
+  <line x1="186" y1="98" x2="220" y2="98" stroke="#2d7d9a" stroke-width="2.2" marker-end="url(#arrS)"/>
+
+  <!-- Stage 2 -->
+  <rect x="224" y="55" width="166" height="86" rx="14" fill="#fff4b8" stroke="#c8b03e" stroke-width="2"/>
+  <text x="307" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6b5608">2. Design</text>
+  <text x="307" y="104" text-anchor="middle" font-size="11" fill="#2b2b2b">Possible solutions?</text>
+  <text x="307" y="122" text-anchor="middle" font-size="10" fill="#534d44">Thiết kế phương án</text>
+  <line x1="390" y1="98" x2="424" y2="98" stroke="#2d7d9a" stroke-width="2.2" marker-end="url(#arrS)"/>
+
+  <!-- Stage 3 -->
+  <rect x="428" y="55" width="166" height="86" rx="14" fill="#dff6ea" stroke="#5ca981" stroke-width="2"/>
+  <text x="511" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1c5c3b">3. Choice</text>
+  <text x="511" y="104" text-anchor="middle" font-size="11" fill="#2b2b2b">What is the best?</text>
+  <text x="511" y="122" text-anchor="middle" font-size="10" fill="#534d44">Lựa chọn tối ưu</text>
+  <line x1="594" y1="98" x2="628" y2="98" stroke="#2d7d9a" stroke-width="2.2" marker-end="url(#arrS)"/>
+
+  <!-- Stage 4 -->
+  <rect x="632" y="55" width="168" height="86" rx="14" fill="#efe9ff" stroke="#8b73ba" stroke-width="2"/>
+  <text x="716" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4f3d73">4. Implementation</text>
+  <text x="716" y="104" text-anchor="middle" font-size="11" fill="#2b2b2b">Is it working?</text>
+  <text x="716" y="122" text-anchor="middle" font-size="10" fill="#534d44">Triển khai &amp; kiểm thử</text>
+
+  <!-- Feedback loops -->
+  <path d="M 307 141 Q 205 186 103 145" fill="none" stroke="#d97757" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrBack)"/>
+  <text x="205" y="182" text-anchor="middle" font-size="10.5" fill="#b44d2b" font-weight="600">Redefine problem</text>
+
+  <path d="M 511 141 Q 409 186 307 145" fill="none" stroke="#d97757" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrBack)"/>
+  <text x="409" y="182" text-anchor="middle" font-size="10.5" fill="#b44d2b" font-weight="600">Generate new options</text>
+
+  <path d="M 716 141 Q 613 186 511 145" fill="none" stroke="#d97757" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrBack)"/>
+  <text x="613" y="182" text-anchor="middle" font-size="10.5" fill="#b44d2b" font-weight="600">Adjust selection</text>
+
+  <text x="410" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#534d44">Herbert Simon's Four-Stage Iterative Decision Loop</text>
+</svg>
+    <div class="diagram-caption">Hình 1.2: Vòng lặp ra quyết định 4 giai đoạn của Herbert Simon</div>
+  </div>
+
+  <ol class="step-list">
+    <li><b>Intelligence (Problem Discovery):</b> Nhận diện và hiểu rõ vấn đề hoặc cơ hội. <i>Ví dụ FreshMart: nhật ký giao dịch phát hiện tỷ lệ mua lặp lại Quý 3 sụt giảm 12%.</i></li>
+    <li><b>Design (Solution Discovery):</b> Phát minh và khám phá các phương án khả thi. <i>Quản lý đề xuất 3 hướng: app tích điểm (loyalty points app), gửi mã giảm giá nhắm mục tiêu (targeted coupons), hoặc tăng quảng cáo TV địa phương.</i></li>
+    <li><b>Choice (Choosing Solutions):</b> Đánh giá các lựa chọn theo mục tiêu kinh doanh và chọn phương án tốt nhất. <i>Dùng mô hình dự báo doanh số, FreshMart tính ra targeted coupons mang lại lợi nhuận ròng cao nhất.</i></li>
+    <li><b>Implementation (Solution Testing):</b> Đưa giải pháp vào thực thi và theo dõi liên tục. <i>Triển khai chiến dịch coupon thử nghiệm trên 5,000 khách hàng và đo lường tỷ lệ sử dụng (redemption rate).</i></li>
+  </ol>
+
+  <div class="sticky tip">
+    <div class="sticky-title">💡 Data as the New Oil — Dữ liệu là "dầu mỏ mới"</div>
+    <p>Giống như dầu thô cần được tinh chế trước khi vận hành động cơ, dữ liệu thô gần như vô giá trị cho đến khi được xử lý qua analytics. Business Analytics hiệu quả tạo ra 5 kết quả hữu hình: <b>smart decision making</b>, <b>deepened customer knowledge</b>, <b>accelerated ROI</b>, <b>aligned sales &amp; marketing goals</b>, và <b>powered-up operational productivity</b>.</p>
+  </div>
+
+  <div class="quiz-box">
+  <div class="quiz-q">🎯 Self-check: Nếu một chuyên viên đang vẽ wireframe bằng Jira/Visio và thu thập functional specifications từ phòng kế toán cho đội dev, vai trò đó thuộc lĩnh vực nào?</div>
+  <div class="quiz-opts"><button class="quiz-opt" onclick="answerQuiz(this, false, 'Business Analysis làm cầu nối giữa nhu cầu nghiệp vụ và giải pháp IT (use cases, wireframes, process design).')">Business Analytics</button><button class="quiz-opt" onclick="answerQuiz(this, false, 'Business Analysis làm cầu nối giữa nhu cầu nghiệp vụ và giải pháp IT (use cases, wireframes, process design).')">Data Analytics</button><button class="quiz-opt" onclick="answerQuiz(this, true, 'Business Analysis làm cầu nối giữa nhu cầu nghiệp vụ và giải pháp IT (use cases, wireframes, process design).')">Business Analysis</button></div>
+  <div class="quiz-feedback"></div>
+</div>
+</section>
+
+<section class="section-card" id="sec-3">
+  <div class="washi top-right butter"></div>
+  <div class="section-header">
+    <span class="sec-num">03</span>
+    <h2>The Three Pillars of Business Analytics</h2>
+  </div>
+  <p>Business Analytics chia làm 3 cấp độ tiến hóa — mỗi cấp độ trả lời một câu hỏi kinh doanh sâu hơn và đòi hỏi công cụ phức tạp hơn:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Analytical Pillar</th>
+          <th>Core Questions Answered</th>
+          <th>Key Enablers &amp; Techniques</th>
+          <th>Primary Outcome</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Descriptive Analytics</b><br><small>(Phân tích mô tả)</small></td>
+          <td><i>What happened?</i><br><i>What is happening?</i></td>
+          <td>Data queries, reports, descriptive statistics, dashboards, scorecards, data warehousing, data mining.</td>
+          <td>Xác định rõ bài toán và cơ hội kinh doanh.</td>
+        </tr>
+        <tr>
+          <td><b>Predictive Analytics</b><br><small>(Phân tích dự báo)</small></td>
+          <td><i>What will happen?</i><br><i>Why will it happen?</i></td>
+          <td>Linear regression, time series forecasting, data mining, text/web mining, Monte Carlo simulation.</td>
+          <td>Dự phóng chính xác sự kiện tương lai và tác động giữa các biến.</td>
+        </tr>
+        <tr>
+          <td><b>Prescriptive Analytics</b><br><small>(Phân tích đề xuất/tối ưu)</small></td>
+          <td><i>What should I do?</i><br><i>Why should I do it?</i></td>
+          <td>Optimization models, simulation optimization, rule-based decision modeling, expert systems.</td>
+          <td>Quyết định tốt nhất có thể và hành động tối ưu dưới các ràng buộc.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.1. Descriptive Analytics: Hiểu quá khứ và hiện tại</h3>
+  <p>Descriptive analytics dựa trên 5 công cụ nền tảng để thiết lập đường cơ sở (<i>baseline</i>) chính xác cho hoạt động:</p>
+  <div class="grid-2">
+    <div class="mini-card"><h4>Data Queries</h4><p>Truy vấn có mục tiêu lấy bản ghi theo điều kiện cụ thể (ví dụ: tất cả hóa đơn cuối tuần trên $100).</p></div>
+    <div class="mini-card"><h4>Reports &amp; Descriptive Statistics</h4><p>Tổng hợp có cấu trúc bằng mean, median, variance và bảng phân phối tần suất.</p></div>
+    <div class="mini-card"><h4>Data Dashboards</h4><p>Bảng biểu tương tác tự cập nhật theo cấp độ: <i>corporate-level</i> theo dõi doanh thu vùng/tồn kho toàn công ty; <i>front-line managers</i> theo dõi ca trực, kệ hàng và doanh số ngắn hạn.</p></div>
+    <div class="mini-card"><h4>Balanced Scorecards</h4><p>Khung quản trị hiệu suất cân bằng 4 khía cạnh thay vì chỉ nhìn tài chính: <b>Finance</b>, <b>Customer</b>, <b>Internal Processes</b> và <b>Learning &amp; Growth</b>.</p></div>
+  </div>
+  <p>Và trụ cột thứ 5 là <b>Data Mining</b> — dùng các kỹ thuật phân tích khám phá mẫu ẩn trong tập dữ liệu lớn:</p>
+
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 860 285" width="840" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+  <defs>
+    <marker id="arrDM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#534d44"/>
+    </marker>
+  </defs>
+  <rect x="330" y="12" width="200" height="44" rx="10" fill="#2d7d9a" stroke="#1b556a" stroke-width="2"/>
+  <text x="430" y="39" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Data Mining Tasks</text>
+
+  <!-- Branches -->
+  <path d="M 430 56 L 430 78 L 145 78 L 145 96" fill="none" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrDM)"/>
+  <path d="M 430 56 L 430 96" fill="none" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrDM)"/>
+  <path d="M 430 56 L 430 78 L 715 78 L 715 96" fill="none" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrDM)"/>
+
+  <!-- Column 1: Prediction -->
+  <rect x="20" y="98" width="250" height="48" rx="10" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.8"/>
+  <text x="145" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1b556a">Prediction</text>
+  <text x="145" y="137" text-anchor="middle" font-size="10.5" fill="#2c5d70">Supervised Learning (Có nhãn)</text>
+
+  <rect x="20" y="158" width="250" height="36" rx="7" fill="#f7fcff" stroke="#99cbe0"/>
+  <text x="145" y="173" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b2b2b">Classification</text>
+  <text x="145" y="187" text-anchor="middle" font-size="9.5" fill="#534d44">Decision Trees, Neural Nets, SVM, kNN, Naive Bayes</text>
+
+  <rect x="20" y="200" width="250" height="36" rx="7" fill="#f7fcff" stroke="#99cbe0"/>
+  <text x="145" y="215" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b2b2b">Regression</text>
+  <text x="145" y="229" text-anchor="middle" font-size="9.5" fill="#534d44">Linear/Nonlinear Regression, ANN, Regression Trees</text>
+
+  <rect x="20" y="242" width="250" height="36" rx="7" fill="#f7fcff" stroke="#99cbe0"/>
+  <text x="145" y="257" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b2b2b">Time Series</text>
+  <text x="145" y="271" text-anchor="middle" font-size="9.5" fill="#534d44">Autoregressive, Exponential Smoothing, ARIMA</text>
+
+  <!-- Column 2: Association -->
+  <rect x="305" y="98" width="250" height="48" rx="10" fill="#dff6ea" stroke="#5ca981" stroke-width="1.8"/>
+  <text x="430" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1c5c3b">Association</text>
+  <text x="430" y="137" text-anchor="middle" font-size="10.5" fill="#245c3f">Unsupervised Learning (Không nhãn)</text>
+
+  <rect x="305" y="158" width="250" height="36" rx="7" fill="#f6fdf9" stroke="#9bd1b5"/>
+  <text x="430" y="173" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b2b2b">Market-Basket</text>
+  <text x="430" y="187" text-anchor="middle" font-size="9.5" fill="#534d44">Apriori, Eclat, OneR, ZeroR</text>
+
+  <rect x="305" y="200" width="250" height="36" rx="7" fill="#f6fdf9" stroke="#9bd1b5"/>
+  <text x="430" y="215" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b2b2b">Link Analysis</text>
+  <text x="430" y="229" text-anchor="middle" font-size="9.5" fill="#534d44">Expectation Maximization, Graph-Based Matching</text>
+
+  <rect x="305" y="242" width="250" height="36" rx="7" fill="#f6fdf9" stroke="#9bd1b5"/>
+  <text x="430" y="257" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b2b2b">Sequence Analysis</text>
+  <text x="430" y="271" text-anchor="middle" font-size="9.5" fill="#534d44">Apriori, FP-Growth</text>
+
+  <!-- Column 3: Segmentation -->
+  <rect x="590" y="98" width="250" height="48" rx="10" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.8"/>
+  <text x="715" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#6b5608">Segmentation</text>
+  <text x="715" y="137" text-anchor="middle" font-size="10.5" fill="#6e5a12">Unsupervised Learning (Không nhãn)</text>
+
+  <rect x="590" y="158" width="250" height="44" rx="7" fill="#fffdf0" stroke="#e4d279"/>
+  <text x="715" y="177" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b2b2b">Clustering</text>
+  <text x="715" y="193" text-anchor="middle" font-size="9.5" fill="#534d44">K-means, Expectation Maximization</text>
+
+  <rect x="590" y="210" width="250" height="44" rx="7" fill="#fffdf0" stroke="#e4d279"/>
+  <text x="715" y="229" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b2b2b">Outlier Analysis</text>
+  <text x="715" y="245" text-anchor="middle" font-size="9.5" fill="#534d44">K-means, Expectation Maximization</text>
+</svg>
+    <div class="diagram-caption">Hình 1.3: Phân loại các tác vụ Data Mining (Supervised vs. Unsupervised)</div>
+  </div>
+
+  <div class="sticky warning">
+    <div class="sticky-title">⚠️ Supervised vs. Unsupervised Data Mining</div>
+    <p>Các bài toán <b>Prediction</b> dùng <b>supervised learning</b> (huấn luyện trên dữ liệu lịch sử đã biết trước biến mục tiêu — như doanh số quá khứ). Ngược lại, <b>Association</b> và <b>Segmentation</b> dùng <b>unsupervised learning</b> (tự khám phá nhóm tự nhiên hoặc quy luật mua kèm trên dữ liệu không có nhãn mục tiêu).</p>
+  </div>
+
+  <h3>3.2. Predictive Analytics: Dự báo kết quả tương lai</h3>
+  <p><b>Predictive analytics</b> dùng mô hình xây từ dữ liệu lịch sử để dự đoán sự kiện tương lai hoặc định lượng mức ảnh hưởng của biến này lên biến kia — tiêu biểu gồm <i>linear regression</i>, <i>time series analysis</i>, <i>predictive data mining</i> và <i>simulation</i>.</p>
+
+  <h4>Case Application 1: Dự báo doanh số bán lẻ bằng Multiple Linear Regression</h4>
+  <p>FreshMart thu thập dữ liệu thực nghiệm trong <b>16 tuần</b> trên <b>3 cửa hàng</b> gồm Giá bán (<code>Price</code>, USD), trạng thái phát mã giảm giá (<code>Coupon</code>: 0 hoặc 1), chi phí quảng cáo (<code>Advertising</code>, USD) và doanh số (Units):</p>
+
+  <div class="table-wrap">
+    <table class="compact">
+      <thead>
+        <tr><th>Week</th><th>Price ($)</th><th>Coupon (0,1)</th><th>Advertising ($)</th><th>Store 1</th><th>Store 2</th><th>Store 3</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>$6.99</td><td>0</td><td>$0</td><td>501</td><td>510</td><td>481</td></tr>
+        <tr><td>2</td><td>$6.99</td><td>0</td><td>$150</td><td>772</td><td>748</td><td>775</td></tr>
+        <tr><td>3</td><td>$6.99</td><td>1</td><td>$0</td><td>554</td><td>528</td><td>506</td></tr>
+        <tr><td>4</td><td>$6.99</td><td>1</td><td>$150</td><td>838</td><td>785</td><td>834</td></tr>
+        <tr><td>9</td><td>$7.59</td><td>0</td><td>$0</td><td>479</td><td>491</td><td>486</td></tr>
+        <tr><td>16</td><td>$5.49</td><td>1</td><td>$150</td><td>767</td><td>743</td><td>779</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:0.88rem;color:var(--ink-muted);"><i>(Lưu ý: Các tuần 5–8 và 10–15 tuân theo cùng thiết kế thực nghiệm thay đổi mức giá $6.49 và $5.49 qua các tổ hợp coupon và quảng cáo.)</i></p>
+
+  <p>Kết quả chạy hồi quy <b>Ordinary Least Squares (OLS)</b> trên tổng doanh số 3 cửa hàng (<span class="math-inline">F = 198.15</span>, <span class="math-inline">Significance F = 1.75 × 10<sup>−10</sup></span> — mô hình có ý nghĩa thống kê rất cao):</p>
+
+  <div class="table-wrap">
+    <table class="compact">
+      <thead>
+        <tr><th>Variable</th><th>Coefficient</th><th>Standard Error</th><th>t-Stat</th><th>p-Value</th><th>Lower 95%</th><th>Upper 95%</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Intercept</b></td><td>1105.55</td><td>144.40</td><td>7.66</td><td>5.88 × 10<sup>−6</sup></td><td>790.94</td><td>1420.17</td></tr>
+        <tr><td><b>Price ($)</b></td><td>56.18</td><td>21.32</td><td>2.63</td><td>0.0218</td><td>9.72</td><td>102.63</td></tr>
+        <tr><td><b>Coupon (0,1)</b></td><td>123.88</td><td>32.82</td><td>3.77</td><td>0.0027</td><td>52.36</td><td>195.39</td></tr>
+        <tr><td><b>Advertising ($)</b></td><td>5.24</td><td>0.22</td><td>23.94</td><td>1.69 × 10<sup>−11</sup></td><td>4.76</td><td>5.72</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="math-box">
+    <b>Total Sales</b> = 1105.55 + 56.18 × Price + 123.88 × Coupon + 5.24 × Advertising
+  </div>
+
+  <div class="lab-card" id="lab-ch1-reg">
+    <div class="lab-header">
+      <h4 class="lab-title">🧪 Interactive Lab 1: FreshMart Sales Forecast Simulator</h4>
+      <span class="lab-badge">Live OLS Model</span>
+    </div>
+    <p style="font-size:0.9rem;margin-top:0;">Kéo thanh trượt để kiểm thử tác động của <code>Price</code>, <code>Coupon</code> và <code>Advertising</code> lên tổng doanh số dự báo của 3 cửa hàng theo phương trình hồi quy chính xác từ bài giảng.</p>
+    <div class="lab-grid">
+      <div class="control-group">
+        <label>Price ($) <span class="val" id="c1-price-v">$6.99</span></label>
+        <input type="range" id="c1-price" min="5.00" max="8.50" step="0.01" value="6.99">
+      </div>
+      <div class="control-group">
+        <label>Coupon (0 hoặc 1) <span class="val" id="c1-coup-v">0 (Không)</span></label>
+        <select id="c1-coup">
+          <option value="0" selected>0 — Không phát coupon</option>
+          <option value="1">1 — Có phát coupon (+123.88 units)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Advertising ($) <span class="val" id="c1-adv-v">$0</span></label>
+        <input type="range" id="c1-adv" min="0" max="250" step="10" value="0">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn sm secondary" onclick="setC1Preset(6.99,0,0,1492)">Preset Tuần 1 (Actual: 1492)</button>
+      <button class="btn sm secondary" onclick="setC1Preset(6.99,0,150,2295)">Preset Tuần 2 (Actual: 2295)</button>
+      <button class="btn sm secondary" onclick="setC1Preset(6.99,1,150,2457)">Preset Tuần 4 (Actual: 2457)</button>
+      <button class="btn sm secondary" onclick="setC1Preset(5.49,1,150,2289)">Preset Tuần 16 (Actual: 2289)</button>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-label">Intercept</div><div class="k-val">1105.55</div></div>
+      <div class="kpi hi"><div class="k-label">Predicted Total Sales</div><div class="k-val" id="c1-pred">1498.25</div></div>
+      <div class="kpi" id="c1-act-box"><div class="k-label">Actual (tuần chọn)</div><div class="k-val" id="c1-act">1492</div></div>
+      <div class="kpi good"><div class="k-label">Residual (Pred − Act)</div><div class="k-val" id="c1-res">+6.25</div></div>
+    </div>
+  </div>
+
+  <h4>Case Application 2: Mô phỏng bất định cạnh tranh bằng Simulation</h4>
+  <p>Trong thị trường thực, kết quả không chỉ phụ thuộc biến nội bộ. Nếu FreshMart tung khuyến mãi <code>-1%</code>, đối thủ có thể giữ giá (<code>0%</code>), giảm bằng (<code>-1%</code>) hoặc phá giá mạnh hơn (<code>-1.5%</code>). <b>Simulation</b> mô hình hóa các kịch bản xác suất này để sinh dự báo doanh thu tương ứng (<span class="math-inline">FR<sub>1</sub>, FR<sub>2</sub>, FR<sub>3</sub></span>):</p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 760 190" width="740" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+  <defs>
+    <marker id="arrSim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#534d44"/>
+    </marker>
+  </defs>
+  <rect x="16" y="65" width="190" height="62" rx="10" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="2"/>
+  <text x="111" y="91" text-anchor="middle" font-size="12" font-weight="700" fill="#1b556a">FreshMart Discount</text>
+  <text x="111" y="110" text-anchor="middle" font-size="12" fill="#2b2b2b">Campaign: -1%</text>
+
+  <line x1="206" y1="84" x2="278" y2="38" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrSim)"/>
+  <line x1="206" y1="96" x2="278" y2="96" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrSim)"/>
+  <line x1="206" y1="108" x2="278" y2="152" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrSim)"/>
+
+  <rect x="282" y="16" width="210" height="44" rx="9" fill="#dff6ea" stroke="#5ca981" stroke-width="1.6"/>
+  <text x="387" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#1c5c3b">Competitor Response: 0%</text>
+  <line x1="492" y1="38" x2="538" y2="38" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrSim)"/>
+  <rect x="542" y="16" width="196" height="44" rx="9" fill="#fff" stroke="#5ca981" stroke-width="1.8"/>
+  <text x="640" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1c5c3b">Forecast Revenue: FR₁</text>
+
+  <rect x="282" y="74" width="210" height="44" rx="9" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.6"/>
+  <text x="387" y="100" text-anchor="middle" font-size="12" font-weight="600" fill="#6b5608">Competitor Response: -1%</text>
+  <line x1="492" y1="96" x2="538" y2="96" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrSim)"/>
+  <rect x="542" y="74" width="196" height="44" rx="9" fill="#fff" stroke="#c8b03e" stroke-width="1.8"/>
+  <text x="640" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#6b5608">Forecast Revenue: FR₂</text>
+
+  <rect x="282" y="132" width="210" height="44" rx="9" fill="#ffe4e1" stroke="#d97d73" stroke-width="1.6"/>
+  <text x="387" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="#8f2d24">Competitor Response: -1.5%</text>
+  <line x1="492" y1="154" x2="538" y2="154" stroke="#534d44" stroke-width="1.8" marker-end="url(#arrSim)"/>
+  <rect x="542" y="132" width="196" height="44" rx="9" fill="#fff" stroke="#d97d73" stroke-width="1.8"/>
+  <text x="640" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#8f2d24">Forecast Revenue: FR₃</text>
+</svg>
+    <div class="diagram-caption">Hình 1.4: Cây kịch bản Simulation trước phản ứng của đối thủ cạnh tranh</div>
+  </div>
+
+  <h3>3.3. Prescriptive Analytics: Đề xuất hành động tối ưu</h3>
+  <p><b>Prescriptive analytics</b> đi xa hơn dự báo để khuyến nghị hành động tốt nhất thông qua 3 cơ chế:</p>
+  <ul>
+    <li><b>Rule-Based Models:</b> Kết hợp dự báo với luật kinh doanh tường minh (ví dụ: <i>"Nếu tồn kho dự báo &lt; 200 đơn vị, tự động đặt thêm 500 đơn vị"</i>).</li>
+    <li><b>Optimization Models:</b> Thiết lập hàm mục tiêu (tối đa hóa lợi nhuận / tối thiểu hóa chi phí) chịu các ràng buộc thực tế (ngân sách, công suất, nhu cầu).</li>
+    <li><b>Simulation Optimization:</b> Kết hợp mô phỏng bất định với tối ưu hóa toán học cho môi trường phức tạp.</li>
+  </ul>
+
+  <h4>Case Application 3: Make-vs.-Buy Cost Optimization (Tự sản xuất vs. Thuê ngoài)</h4>
+  <p>Bộ phận bánh mì nhãn hàng riêng của FreshMart cân nhắc hai phương án cho sản lượng <span class="math-inline">Q</span> lô bánh (batches):</p>
+  <div class="math-box">
+    TC<sub>in-house</sub>(Q) = 50,000 + 125Q &nbsp;&nbsp;|&nbsp;&nbsp; TC<sub>outsource</sub>(Q) = 175Q
+    &nbsp;⟹&nbsp; 50,000 + 125Q = 175Q ⟹ <b>Q* = 1,000 batches</b>
+  </div>
+
+  <div class="lab-card" id="lab-ch1-mb">
+    <div class="lab-header">
+      <h4 class="lab-title">⚖️ Interactive Lab 2: Make-vs.-Buy Break-Even Explorer</h4>
+      <span class="lab-badge">Optimization</span>
+    </div>
+    <div class="lab-grid">
+      <div class="control-group">
+        <label>Expected Demand Q (batches) <span class="val" id="mb-q-v">1000</span></label>
+        <input type="range" id="mb-q" min="0" max="2400" step="25" value="1000">
+      </div>
+      <div class="control-group">
+        <label>Fixed Cost (In-House $) <span class="val" id="mb-fc-v">$50,000</span></label>
+        <input type="range" id="mb-fc" min="10000" max="100000" step="2500" value="50000">
+      </div>
+      <div class="control-group">
+        <label>Variable Cost ($/batch) <span class="val" id="mb-vc-v">$125</span></label>
+        <input type="range" id="mb-vc" min="60" max="165" step="5" value="125">
+      </div>
+      <div class="control-group">
+        <label>Outsource Price ($/batch) <span class="val" id="mb-op-v">$175</span></label>
+        <input type="range" id="mb-op" min="130" max="260" step="5" value="175">
+      </div>
+    </div>
+    <div class="diagram-polaroid" style="margin:14px 0;">
+      <svg id="mb-svg" viewBox="0 0 640 230" width="620" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="diagram-caption">Đồ thị đường tổng chi phí In-House vs. Outsource và điểm hòa vốn (Break-Even Q*)</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-label">Break-Even Q*</div><div class="k-val" id="mb-be">1,000</div></div>
+      <div class="kpi"><div class="k-label">TC In-House</div><div class="k-val" id="mb-tci">$175,000</div></div>
+      <div class="kpi"><div class="k-label">TC Outsource</div><div class="k-val" id="mb-tco">$175,000</div></div>
+      <div class="kpi good" id="mb-dec-box"><div class="k-label">Prescribed Decision</div><div class="k-val" id="mb-dec" style="font-size:1.0rem;">Hòa vốn (Bằng nhau)</div></div>
+    </div>
+  </div>
+
+  <h4>Case Application 4: Multi-Criteria Broker Matching với Fuzzy Logic</h4>
+  <p>Trong mua sắm bán buôn phức tạp, người mua thường diễn đạt mong muốn mờ nhạt thay vì con số cứng (như <i>"giao hàng khoảng 2 ngày"</i> hoặc <i>"giá tương đối thấp"</i>). Hệ thống <b>Broker Matching Model</b> xử lý qua 3 bước:</p>
+  <ol class="step-list">
+    <li><b>Model Buyer Requirements:</b> Phân loại tiêu chí thành <b>hard constraints</b> (giới hạn cứng bắt buộc), <b>soft constraints</b> (ưu tiên linh hoạt), và <b>fuzzy attributes</b> mô hình hóa bằng hàm thuộc mờ <span class="math-inline">μ(x) ∈ [0, 1]</span> (dạng left-shoulder, right-shoulder, trapezoidal, hoặc triangular).</li>
+    <li><b>Receive Seller Offers:</b> Nhận báo giá cố định từ nhà cung cấp (giá chính xác, số ngày giao cam kết).</li>
+    <li><b>Optimize Matching Pairs:</b> Chạy thuật toán tối ưu đa tiêu chí để ghép cặp buyer–seller sao cho tổng mức độ hài lòng là lớn nhất.</li>
+  </ol>
+</section>
+
+<section class="section-card" id="sec-4">
+  <div class="washi top-left lavender"></div>
+  <div class="section-header">
+    <span class="sec-num">04</span>
+    <h2>Applied Business Analytics in the Retail Value Chain</h2>
+  </div>
+
+  <h3>4.1. Customer Segmentation via RFM &amp; K-Means Clustering</h3>
+  <p>Đối xử như nhau với mọi khách hàng gây lãng phí ngân sách marketing. FreshMart xây dựng pipeline phân cụm không giám sát (<i>unsupervised clustering pipeline</i>) để trả lời: <i>Khách hàng gồm những phân khúc nào? Thiết kế chiến lược phù hợp ra sao?</i></p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 880 118" width="860" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+  <defs>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2d7d9a"/>
+    </marker>
+  </defs>
+  <g font-size="10.8" font-weight="700" fill="#2b2b2b" text-anchor="middle">
+    <rect x="6" y="30" width="90" height="54" rx="8" fill="#f7f4ec" stroke="#6b6358" stroke-width="1.5"/>
+    <text x="51" y="54">Sales</text><text x="51" y="70" font-size="9.5" font-weight="500">Data</text>
+    <line x1="96" y1="57" x2="112" y2="57" stroke="#2d7d9a" stroke-width="1.8" marker-end="url(#arrR)"/>
+
+    <rect x="114" y="30" width="92" height="54" rx="8" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.5"/>
+    <text x="160" y="54">RFM</text><text x="160" y="70" font-size="9.5" font-weight="500">Features</text>
+    <line x1="206" y1="57" x2="222" y2="57" stroke="#2d7d9a" stroke-width="1.8" marker-end="url(#arrR)"/>
+
+    <rect x="224" y="30" width="96" height="54" rx="8" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.5"/>
+    <text x="272" y="54">Normal-</text><text x="272" y="70" font-size="10">ization</text>
+    <line x1="320" y1="57" x2="336" y2="57" stroke="#2d7d9a" stroke-width="1.8" marker-end="url(#arrR)"/>
+
+    <rect x="338" y="30" width="92" height="54" rx="8" fill="#ffe4e1" stroke="#d97d73" stroke-width="1.5"/>
+    <text x="384" y="54">Outlier</text><text x="384" y="70" font-size="9.5" font-weight="500">Removal</text>
+    <line x1="430" y1="57" x2="446" y2="57" stroke="#2d7d9a" stroke-width="1.8" marker-end="url(#arrR)"/>
+
+    <rect x="448" y="30" width="92" height="54" rx="8" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.5"/>
+    <text x="494" y="54">Elbow</text><text x="494" y="70" font-size="9.5" font-weight="500">Best k</text>
+    <line x1="540" y1="57" x2="558" y2="57" stroke="#2d7d9a" stroke-width="1.8" marker-start="url(#arrR)" marker-end="url(#arrR)"/>
+
+    <rect x="560" y="30" width="90" height="54" rx="8" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.5"/>
+    <text x="605" y="54">K-Means</text><text x="605" y="70" font-size="9.5" font-weight="500">Clustering</text>
+    <line x1="650" y1="57" x2="666" y2="57" stroke="#2d7d9a" stroke-width="1.8" marker-end="url(#arrR)"/>
+
+    <rect x="668" y="30" width="92" height="54" rx="8" fill="#efe9ff" stroke="#8b73ba" stroke-width="1.5"/>
+    <text x="714" y="54">Customer</text><text x="714" y="70" font-size="9.5" font-weight="500">Segments</text>
+    <line x1="760" y1="57" x2="776" y2="57" stroke="#2d7d9a" stroke-width="1.8" marker-end="url(#arrR)"/>
+
+    <rect x="778" y="30" width="94" height="54" rx="8" fill="#dff6ea" stroke="#5ca981" stroke-width="2"/>
+    <text x="825" y="52" fill="#1c5c3b">Data-Driven</text><text x="825" y="68" fill="#1c5c3b" font-size="9.5">Marketing</text>
+  </g>
+</svg>
+    <div class="diagram-caption">Hình 1.5: Pipeline phân khúc khách hàng với RFM + Normalization + Elbow + K-Means</div>
+  </div>
+  <ul>
+    <li><b>Data Preprocessing:</b> Tổng hợp giao dịch theo từng khách thành bộ chỉ số <b>RFM</b> — <b>Recency</b> (số ngày từ lần mua gần nhất), <b>Frequency</b> (tổng số lần mua), và <b>Monetary</b> (tổng chi tiêu). Vì <i>Monetary</i> (hàng trăm USD) lớn hơn nhiều <i>Frequency</i> (một chữ số), ta cần <b>normalization</b> để không biến nào lấn át khoảng cách, sau đó <b>outlier removal</b> để loại các khách mua sỉ cực đoan làm lệch tâm cụm.</li>
+    <li><b>Clustering &amp; Visualization:</b> Dùng <b>Elbow Method</b> (vẽ tổng bình phương sai số nội cụm theo từng giá trị <span class="math-inline">k</span>) để chọn số cụm tối ưu rồi chạy <b>K-Means clustering</b>.</li>
+    <li><b>Business Value:</b> Giao đúng sản phẩm (<i>right product</i>), cho đúng khách hàng (<i>right customer</i>), đúng thời điểm (<i>right time</i>) với chi phí hợp lý (<i>right cost</i>).</li>
+  </ul>
+
+  <h3>4.2. Store Layout &amp; Workforce Optimization</h3>
+  <div class="grid-2">
+    <div class="mini-card" style="background:var(--mint);">
+      <h4>🛒 Market-Basket Association Analysis</h4>
+      <p>Áp dụng thuật toán <b>Apriori</b> hoặc <b>FP-Growth</b> trên hóa đơn POS để tìm sản phẩm thường mua kèm. Xếp hàng biên lợi nhuận cao cạnh nhu yếu phẩm — hoặc tách khéo các mặt hàng hot để khách đi qua quầy khuyến mãi — giúp tăng giá trị giỏ hàng (<i>basket size</i>).</p>
+    </div>
+    <div class="mini-card" style="background:var(--sky);">
+      <h4>👥 Workforce Deployment</h4>
+      <p>Kết hợp dữ liệu lưu lượng khách lịch sử với dự báo nhu cầu ngắn hạn giúp xếp lịch thu ngân và nhân viên sàn đúng giờ cao điểm, giảm thời gian chờ thanh toán và nâng cao sự hài lòng.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-5">
+  <div class="washi top-right peach"></div>
+  <div class="section-header">
+    <span class="sec-num">05</span>
+    <h2>Executing Analytics: Process, Organization &amp; People</h2>
+  </div>
+
+  <h3>5.1. The Five-Step Analytics Journey</h3>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 860 120" width="840" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+  <defs>
+    <marker id="arrJ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2d7d9a"/>
+    </marker>
+  </defs>
+  <g text-anchor="middle">
+    <rect x="8" y="20" width="148" height="78" rx="12" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.8"/>
+    <text x="82" y="44" font-size="11.5" font-weight="700" fill="#1b556a">1. Identify Questions</text>
+    <text x="82" y="63" font-size="9.8" fill="#333">Xác định bài toán</text>
+    <text x="82" y="79" font-size="9.5" fill="#5b6670">&amp; kế hoạch tiếp cận</text>
+    <line x1="156" y1="59" x2="178" y2="59" stroke="#2d7d9a" stroke-width="2" marker-end="url(#arrJ)"/>
+
+    <rect x="180" y="20" width="148" height="78" rx="12" fill="#fff4b8" stroke="#c8b03e" stroke-width="1.8"/>
+    <text x="254" y="44" font-size="11.5" font-weight="700" fill="#6b5608">2. Data Source</text>
+    <text x="254" y="63" font-size="9.8" fill="#333">Thu thập &amp; xác thực</text>
+    <text x="254" y="79" font-size="9.5" fill="#5b6670">chất lượng dữ liệu</text>
+    <line x1="328" y1="59" x2="350" y2="59" stroke="#2d7d9a" stroke-width="2" marker-end="url(#arrJ)"/>
+
+    <rect x="352" y="20" width="148" height="78" rx="12" fill="#efe9ff" stroke="#8b73ba" stroke-width="1.8"/>
+    <text x="426" y="44" font-size="11.5" font-weight="700" fill="#4f3d73">3. Analyze Data</text>
+    <text x="426" y="63" font-size="9.8" fill="#333">EDA, làm sạch</text>
+    <text x="426" y="79" font-size="9.5" fill="#5b6670">&amp; chạy mô hình</text>
+    <line x1="500" y1="59" x2="522" y2="59" stroke="#2d7d9a" stroke-width="2" marker-end="url(#arrJ)"/>
+
+    <rect x="524" y="20" width="148" height="78" rx="12" fill="#ffedd5" stroke="#d99450" stroke-width="1.8"/>
+    <text x="598" y="44" font-size="11.5" font-weight="700" fill="#82460c">4. Interpret &amp; Visual</text>
+    <text x="598" y="63" font-size="9.8" fill="#333">Rút ra insights</text>
+    <text x="598" y="79" font-size="9.5" fill="#5b6670">&amp; trực quan hóa</text>
+    <line x1="672" y1="59" x2="694" y2="59" stroke="#2d7d9a" stroke-width="2" marker-end="url(#arrJ)"/>
+
+    <rect x="696" y="20" width="154" height="78" rx="12" fill="#dff6ea" stroke="#5ca981" stroke-width="2"/>
+    <text x="773" y="44" font-size="11.5" font-weight="700" fill="#1c5c3b">5. Influence Decision</text>
+    <text x="773" y="63" font-size="9.8" fill="#333">Đề xuất hành động</text>
+    <text x="773" y="79" font-size="9.5" fill="#5b6670">&amp; quản trị thay đổi</text>
+  </g>
+</svg>
+    <div class="diagram-caption">Hình 1.6: Vòng đời 5 bước chuẩn hóa cho mọi sáng kiến phân tích dữ liệu</div>
+  </div>
+
+  <h3>5.2. Five Pillars of Organizational Success</h3>
+  <ol class="step-list">
+    <li><b>Build a Data-Driven Mindset &amp; Culture:</b> Mọi cấp bậc đều đồng thuận về vai trò của dữ liệu và bằng chứng trong quyết định hằng ngày.</li>
+    <li><b>Expand the Analytical Power of Leadership:</b> Lãnh đạo nâng cao năng lực <i>analytical literacy</i> để đặt đúng câu hỏi và ủng hộ các đề xuất dựa trên dữ liệu.</li>
+    <li><b>Establish a Clear Strategy &amp; Roadmap:</b> Định rõ mục tiêu kinh doanh và lộ trình triển khai theo từng giai đoạn.</li>
+    <li><b>Ensure Data Transparency Across the Organization:</b> Dữ liệu bị phân mảnh (siloed) dẫn đến kết luận sai lệch — như câu ngạn ngữ <i>"Two half truths do not make a truth."</i></li>
+    <li><b>Invest in the Right People, Infrastructure, and Tools:</b> Tuyển đúng người và trang bị data warehouse, nền tảng BI cùng phần mềm phân tích hiện đại.</li>
+  </ol>
+
+  <h3>5.3. Individual Competencies: The Analyst Skill Triad</h3>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 720 310" width="700" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+  <polygon points="360,55 150,245 570,245" fill="none" stroke="#2d7d9a" stroke-width="3" stroke-dasharray="6 4"/>
+  <!-- Center -->
+  <circle cx="360" cy="182" r="46" fill="#2d7d9a" opacity="0.92"/>
+  <text x="360" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Effective</text>
+  <text x="360" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">BA Analyst</text>
+
+  <!-- Top: Business Domain -->
+  <rect x="220" y="12" width="280" height="76" rx="14" fill="#fff4b8" stroke="#c8b03e" stroke-width="2"/>
+  <text x="360" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#6b5608">Business Domain Expertise</text>
+  <text x="360" y="53" text-anchor="middle" font-size="10.2" fill="#333">Industry &amp; department knowledge,</text>
+  <text x="360" y="69" text-anchor="middle" font-size="10.2" fill="#333">critical thinking, storytelling &amp; presentation</text>
+
+  <!-- Bottom Left: Technical -->
+  <rect x="18" y="218" width="265" height="80" rx="14" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="2"/>
+  <text x="150" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1b556a">Technical Data Management</text>
+  <text x="150" y="259" text-anchor="middle" font-size="10" fill="#333">EDA, wrangling/mining, SQL, Excel,</text>
+  <text x="150" y="275" text-anchor="middle" font-size="10" fill="#333">Spark, Hadoop, Power BI, Tableau, Python, R</text>
+
+  <!-- Bottom Right: Math & Stats -->
+  <rect x="437" y="218" width="265" height="80" rx="14" fill="#dff6ea" stroke="#5ca981" stroke-width="2"/>
+  <text x="570" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1c5c3b">Applied Statistics &amp; Math</text>
+  <text x="570" y="259" text-anchor="middle" font-size="10" fill="#333">Descriptive/inferential stats, Regression,</text>
+  <text x="570" y="275" text-anchor="middle" font-size="10" fill="#333">ETS/ARIMA, Trees, K-Means, kNN, Naive Bayes</text>
+</svg>
+    <div class="diagram-caption">Hình 1.7: Tam giác năng lực (Skill &amp; Knowledge Triad) của Business Analytics Practitioner</div>
+  </div>
+  <div class="sticky peach">
+    <div class="sticky-title">🌱 4 Thái độ cá nhân cốt lõi để phát triển bền vững</div>
+    <p>(1) Niềm đam mê thực sự với dữ liệu &amp; phân tích • (2) Tinh thần tự học cao (<i>self-learning spirit</i>) bắt kịp phương pháp mới • (3) Thái độ chủ động "can-do" trước dữ liệu thực tế lộn xộn • (4) Kiên nhẫn &amp; bền bỉ trong quá trình tinh chỉnh mô hình lặp đi lặp lại.</p>
+  </div>
+</section>
+
+<section class="section-card" id="sec-6">
+  <div class="washi top-center sky"></div>
+  <div class="section-header">
+    <span class="sec-num">06</span>
+    <h2>Putting It All Together — FreshMart End-to-End</h2>
+  </div>
+  <ol class="step-list">
+    <li><b>Intelligence &amp; Descriptive Baseline:</b> Thay vì phỏng đoán, FreshMart trích xuất hóa đơn POS bằng <b>SQL</b>, xem <b>Balanced Scorecard</b> và <b>Data Dashboards</b> — xác nhận biên lợi nhuận suy giảm tập trung ở khuyến mãi cuối tuần nhắm vào nhóm khách ít nhạy cảm về giá.</li>
+    <li><b>Design &amp; Segmentation:</b> Kỹ sư dữ liệu tạo đặc trưng <b>RFM</b>, chuẩn hóa, loại bỏ outliers và chạy <b>K-Means clustering</b> (chọn k bằng <b>Elbow Method</b>) để tách khách trung thành mua nguyên giá khỏi nhóm săn giảm giá.</li>
+    <li><b>Choice via Predictive &amp; Prescriptive Modeling:</b> Dùng <b>multiple linear regression</b> dự báo phản ứng doanh số theo từng phân khúc, sau đó dùng <b>optimization models</b> chỉ cấp targeted coupons cho nhóm săn giảm giá nơi sản lượng tăng thêm bù đắp được chi phí chiết khấu.</li>
+    <li><b>Implementation &amp; Organizational Alignment:</b> Nhờ <b>dữ liệu minh bạch liên phòng ban</b>, lãnh đạo có <b>analytical literacy</b> và đội analyst kết hợp <b>Python/SQL</b> với <b>business storytelling</b>, chiến dịch triển khai mượt mà và theo dõi ROI theo thời gian thực.</li>
+  </ol>
+
+  <div class="sticky note">
+    <div class="sticky-title">📚 Sources and Scope</div>
+    <ul>
+      <li><b>Primary source:</b> <i>Lecture 1: Business Analytics</i> (Phân tích dữ liệu bằng Python, 2026), tích hợp khung từ Camm, Cochran, Fry, Ohlmann, Anderson, Sweeney &amp; Williams (<i>Business Analytics: Descriptive, Predictive, Prescriptive</i>) và Le Dien Tuan et al. (CITA 2022) về phân khúc khách hàng RFM.</li>
+      <li><b>Additional sources:</b> Herbert A. Simon, <i>The New Science of Management Decision</i> (mô hình 4 giai đoạn Intelligence–Design–Choice–Implementation); Kaplan &amp; Norton (khung Balanced Scorecard).</li>
+      <li><b>Limitations:</b> Các mã lệnh Python cụ thể cho regression, K-Means và optimization được giới thiệu khái niệm ở chương này và sẽ triển khai chi tiết từ Chương 2 đến Chương 7.</li>
+    </ul>
+  </div>
+</section>
+
+
+  <footer class="chapter-footer">
+    <div><span style="color:var(--ink-muted);font-family:var(--font-hand);font-size:1.1rem;">📒 Mở đầu khóa học Python for Data Analysis</span></div>
+    <div><a class="nav-link" href="chapter-2-numpy.html">Ch 2: NumPy →</a></div>
+  </footer>
+  <p class="footer-note">Scrapbook Study Guide • Khóa học <b>Phân tích dữ liệu bằng Python</b> (2026) • Thiết kế offline-ready, tương tác trực tiếp trên trình duyệt.</p>
+</main>
+
+<script>
+
+// Progress bar & active nav scrollspy
+(function() {
+  const bar = document.getElementById('progress-bar');
+  const links = Array.from(document.querySelectorAll('.ribbon-links a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    let current = null;
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top <= 140) current = s.id;
+    }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  }, { passive: true });
+})();
+
+// Copy code helper
+function copyCode(btn) {
+  const pre = btn.closest('.code-card').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = old, 1400);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = 'Copy code', 1400);
+  });
+}
+
+// Quiz checker
+function answerQuiz(btn, isCorrect, explain) {
+  const box = btn.closest('.quiz-box');
+  if (box.dataset.done === '1') return;
+  box.dataset.done = '1';
+  box.querySelectorAll('.quiz-opt').forEach(o => o.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = box.querySelector('.quiz-feedback');
+  fb.innerHTML = (isCorrect ? '✅ <b>Chính xác!</b> ' : '❌ <b>Chưa đúng lắm.</b> ') + explain;
+}
+
+
+// Lab 1: FreshMart OLS Regression
+let c1Actual = 1492;
+function updateC1Reg() {
+  const p = parseFloat(document.getElementById('c1-price').value);
+  const c = parseInt(document.getElementById('c1-coup').value, 10);
+  const a = parseFloat(document.getElementById('c1-adv').value);
+  document.getElementById('c1-price-v').textContent = '$' + p.toFixed(2);
+  document.getElementById('c1-coup-v').textContent = c === 1 ? '1 (Có coupon)' : '0 (Không)';
+  document.getElementById('c1-adv-v').textContent = '$' + a.toFixed(0);
+  const pred = 1105.55 + 56.18 * p + 123.88 * c + 5.24 * a;
+  document.getElementById('c1-pred').textContent = pred.toFixed(2);
+  const actBox = document.getElementById('c1-act');
+  const resBox = document.getElementById('c1-res');
+  if (c1Actual !== null) {
+    actBox.textContent = c1Actual.toLocaleString();
+    const diff = pred - c1Actual;
+    resBox.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2);
+  } else {
+    actBox.textContent = '—';
+    resBox.textContent = 'Custom';
+  }
+}
+function setC1Preset(p, c, a, act) {
+  document.getElementById('c1-price').value = p;
+  document.getElementById('c1-coup').value = c;
+  document.getElementById('c1-adv').value = a;
+  c1Actual = act;
+  updateC1Reg();
+}
+['c1-price', 'c1-coup', 'c1-adv'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    c1Actual = null;
+    updateC1Reg();
+  });
+});
+updateC1Reg();
+
+// Lab 2: Make vs Buy Chart
+function updateMB() {
+  const Q = +document.getElementById('mb-q').value;
+  const FC = +document.getElementById('mb-fc').value;
+  const VC = +document.getElementById('mb-vc').value;
+  const OP = +document.getElementById('mb-op').value;
+
+  document.getElementById('mb-q-v').textContent = Q.toLocaleString();
+  document.getElementById('mb-fc-v').textContent = '$' + FC.toLocaleString();
+  document.getElementById('mb-vc-v').textContent = '$' + VC;
+  document.getElementById('mb-op-v').textContent = '$' + OP;
+
+  const tci = FC + VC * Q;
+  const tco = OP * Q;
+  document.getElementById('mb-tci').textContent = '$' + Math.round(tci).toLocaleString();
+  document.getElementById('mb-tco').textContent = '$' + Math.round(tco).toLocaleString();
+
+  const decEl = document.getElementById('mb-dec');
+  const decBox = document.getElementById('mb-dec-box');
+  let beText = 'Không tồn tại';
+  let beQ = null;
+  if (OP > VC) {
+    beQ = FC / (OP - VC);
+    beText = Math.round(beQ).toLocaleString() + ' batches';
+  }
+  document.getElementById('mb-be').textContent = beText;
+
+  if (Math.abs(tci - tco) < 1) {
+    decEl.textContent = 'Hòa vốn (=)';
+    decBox.className = 'kpi hi';
+  } else if (tci < tco) {
+    decEl.textContent = 'Tự sản xuất (In-House)';
+    decBox.className = 'kpi good';
+  } else {
+    decEl.textContent = 'Thuê ngoài (Outsource)';
+    decBox.className = 'kpi warn';
+  }
+
+  // Draw SVG
+  const svg = document.getElementById('mb-svg');
+  const W = 640, H = 230, padL = 62, padR = 24, padT = 18, padB = 34;
+  const maxQ = 2400;
+  const maxY = Math.max(FC + VC * maxQ, OP * maxQ, 400000);
+  const xPos = q => padL + (q / maxQ) * (W - padL - padR);
+  const yPos = y => H - padB - (y / maxY) * (H - padT - padB);
+
+  let html = '';
+  // Gridlines
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxY / 4) * i;
+    const y = yPos(val);
+    html += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e6dfd0" stroke-dasharray="3 3"/>`;
+    html += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#6b6358">$${Math.round(val/1000)}k</text>`;
+  }
+  for (let q = 0; q <= maxQ; q += 600) {
+    const x = xPos(q);
+    html += `<text x="${x}" y="${H-padB+16}" text-anchor="middle" font-size="10" fill="#6b6358">${q}</text>`;
+  }
+  // Axes
+  html += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#534d44" stroke-width="1.6"/>`;
+  html += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#534d44" stroke-width="1.6"/>`;
+  html += `<text x="${(padL+W-padR)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#534d44" font-weight="600">Sản lượng Q (batches)</text>`;
+
+  // Lines
+  html += `<line x1="${xPos(0)}" y1="${yPos(FC)}" x2="${xPos(maxQ)}" y2="${yPos(FC+VC*maxQ)}" stroke="#2d7d9a" stroke-width="2.6"/>`;
+  html += `<line x1="${xPos(0)}" y1="${yPos(0)}" x2="${xPos(maxQ)}" y2="${yPos(OP*maxQ)}" stroke="#d97757" stroke-width="2.6" stroke-dasharray="7 4"/>`;
+
+  // Current Q vertical line
+  html += `<line x1="${xPos(Q)}" y1="${padT}" x2="${xPos(Q)}" y2="${H-padB}" stroke="#8b73ba" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  html += `<circle cx="${xPos(Q)}" cy="${yPos(tci)}" r="5" fill="#2d7d9a"/>`;
+  html += `<circle cx="${xPos(Q)}" cy="${yPos(tco)}" r="5" fill="#d97757"/>`;
+
+  // Break-even marker
+  if (beQ !== null && beQ >= 0 && beQ <= maxQ) {
+    const bx = xPos(beQ), by = yPos(OP * beQ);
+    html += `<circle cx="${bx}" cy="${by}" r="6.5" fill="#fff4b8" stroke="#856800" stroke-width="2"/>`;
+    html += `<text x="${bx}" y="${Math.max(padT+12, by-10)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6b5608">Q*=${Math.round(beQ)}</text>`;
+  }
+
+  // Legend
+  html += `<rect x="${padL+10}" y="${padT+4}" width="14" height="3" fill="#2d7d9a"/>`;
+  html += `<text x="${padL+30}" y="${padT+9}" font-size="10.5" fill="#1b556a" font-weight="600">TC In-House</text>`;
+  html += `<line x1="${padL+115}" y1="${padT+5.5}" x2="${padL+131}" y2="${padT+5.5}" stroke="#d97757" stroke-width="2.5" stroke-dasharray="4 2"/>`;
+  html += `<text x="${padL+137}" y="${padT+9}" font-size="10.5" fill="#9c3c20" font-weight="600">TC Outsource</text>`;
+
+  svg.innerHTML = html;
+}
+['mb-q','mb-fc','mb-vc','mb-op'].forEach(id => document.getElementById(id).addEventListener('input', updateMB));
+updateMB();
+
+</script>
+</body>
+</html>

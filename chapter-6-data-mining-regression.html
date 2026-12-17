@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 6: Data Mining &amp; Regression — Scrapbook Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Mali:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --paper: #fbf8f1;
+  --paper-alt: #f4efe4;
+  --card: #fffdf8;
+  --ink: #2b2b2b;
+  --ink-soft: #534d44;
+  --ink-muted: #787064;
+  --rule: #e2d9c8;
+  --grid-dot: rgba(120, 108, 88, 0.16);
+  --shadow-sm: 0 2px 6px rgba(62, 48, 28, 0.08);
+  --shadow-md: 0 8px 22px rgba(62, 48, 28, 0.11);
+  --shadow-lg: 0 14px 32px rgba(62, 48, 28, 0.14);
+
+  /* Soft Pastel Scrapbook Palette */
+  --butter: #fff4b8;
+  --butter-border: #e6d16a;
+  --mint: #dff6ea;
+  --mint-border: #82cca7;
+  --coral: #ffe4e1;
+  --coral-border: #e7968d;
+  --sky: #e0f2fe;
+  --sky-border: #7cc4fa;
+  --lavender: #efe9ff;
+  --lavender-border: #b39ddb;
+  --peach: #ffedd5;
+  --peach-border: #f0b175;
+
+  /* Chapter Accent (overridden per chapter) */
+  --accent: #3b82a6;
+  --accent-bg: #e0f2fe;
+  --accent-soft: #c7e6fa;
+  --accent-dark: #215774;
+
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.68;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    linear-gradient(to right, rgba(160, 145, 120, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px, 110px 110px;
+  overflow-x: hidden;
+}
+
+/* Reading Progress Bar */
+#progress-wrap {
+  position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+  background: rgba(200, 188, 165, 0.35); z-index: 1000;
+}
+#progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), #e6a23c, #59b389);
+  transition: width 0.08s linear;
+}
+
+/* Sticky Navigation Ribbon */
+.ribbon-nav {
+  position: sticky; top: 4px; z-index: 900;
+  max-width: 1120px; margin: 0 auto;
+  padding: 0 14px;
+}
+.ribbon-inner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: thin;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed var(--rule);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.ribbon-brand {
+  font-family: var(--font-hand);
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-dark);
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1.5px dashed var(--rule);
+  text-decoration: none;
+}
+.ribbon-links {
+  display: flex; align-items: center; gap: 6px; flex: 1;
+}
+.ribbon-links a {
+  font-size: 0.84rem; font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+}
+.ribbon-links a:hover, .ribbon-links a.active {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.ch-switcher {
+  display: flex; gap: 4px; margin-left: auto; padding-left: 8px;
+  border-left: 1.5px dashed var(--rule);
+}
+.ch-pill {
+  font-size: 0.74rem; font-weight: 600;
+  padding: 3px 7px; border-radius: 6px;
+  text-decoration: none; color: var(--ink-muted);
+  background: var(--paper-alt); border: 1px solid var(--rule);
+  transition: all 0.15s;
+}
+.ch-pill:hover { background: var(--butter); color: var(--ink); }
+.ch-pill.current {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+}
+
+/* Main Container */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 26px 18px 80px;
+}
+
+/* Hero / Chapter Cover (Polaroid Scrapbook Header) */
+.hero-sheet {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 44px 36px 34px;
+  margin: 18px 0 36px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-0.35deg);
+  transition: transform 0.25s ease;
+}
+.hero-sheet:hover { transform: rotate(0deg); }
+.hero-sheet::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom, transparent, transparent 31px, rgba(168, 194, 214, 0.22) 32px
+  );
+  opacity: 0.55;
+}
+.hero-content { position: relative; z-index: 1; }
+.badge-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.ch-stamp {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.05rem; letter-spacing: 0.04em;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 2px 12px;
+  transform: rotate(-1.5deg);
+}
+.lang-badge {
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--butter); color: #614f08;
+  border: 1px dashed var(--butter-border);
+  border-radius: 999px; padding: 3px 10px;
+}
+.hero-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+  line-height: 1.15;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+.hero-subtitle {
+  font-size: 1.04rem;
+  color: var(--ink-soft);
+  max-width: 780px;
+  margin: 0 0 22px;
+}
+.hero-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* Washi Tape Decorations */
+.washi {
+  position: absolute; height: 26px; width: 118px;
+  border-radius: 3px;
+  opacity: 0.78;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border-left: 2px dotted rgba(255,255,255,0.65);
+  border-right: 2px dotted rgba(255,255,255,0.65);
+}
+.washi.top-left { top: -12px; left: 26px; transform: rotate(-6deg); }
+.washi.top-right { top: -12px; right: 28px; transform: rotate(5deg); }
+.washi.top-center { top: -13px; left: 50%; margin-left: -60px; transform: rotate(-2deg); }
+.washi.mint {
+  background: repeating-linear-gradient(45deg, rgba(130,204,167,0.75), rgba(130,204,167,0.75) 8px, rgba(200,240,219,0.8) 8px, rgba(200,240,219,0.8) 16px);
+}
+.washi.coral {
+  background: repeating-linear-gradient(-45deg, rgba(239,154,144,0.72), rgba(239,154,144,0.72) 8px, rgba(255,214,209,0.78) 8px, rgba(255,214,209,0.78) 16px);
+}
+.washi.sky {
+  background: repeating-linear-gradient(45deg, rgba(124,196,250,0.72), rgba(124,196,250,0.72) 10px, rgba(210,237,255,0.8) 10px, rgba(210,237,255,0.8) 20px);
+}
+.washi.butter {
+  background: repeating-linear-gradient(-45deg, rgba(238,214,102,0.76), rgba(238,214,102,0.76) 7px, rgba(255,246,196,0.82) 7px, rgba(255,246,196,0.82) 14px);
+}
+.washi.lavender {
+  background: repeating-linear-gradient(45deg, rgba(179,157,219,0.72), rgba(179,157,219,0.72) 8px, rgba(232,223,252,0.8) 8px, rgba(232,223,252,0.8) 16px);
+}
+.washi.peach {
+  background: repeating-linear-gradient(-45deg, rgba(240,177,117,0.72), rgba(240,177,117,0.72) 9px, rgba(255,233,210,0.8) 9px, rgba(255,233,210,0.8) 18px);
+}
+
+/* Sticky Notes / Callouts */
+.sticky {
+  position: relative;
+  border-radius: 6px 14px 10px 10px;
+  padding: 18px 22px 16px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticky:hover { transform: translateY(-2px) rotate(0deg) !important; box-shadow: var(--shadow-md); }
+.sticky::after {
+  content: "●";
+  position: absolute; top: 8px; right: 12px;
+  font-size: 13px; opacity: 0.45;
+}
+.sticky.abstract { background: var(--sky); border-left: 5px solid var(--sky-border); }
+.sticky.tip { background: var(--mint); border-left: 5px solid var(--mint-border); transform: rotate(0.4deg); }
+.sticky.warning { background: var(--coral); border-left: 5px solid var(--coral-border); transform: rotate(-0.4deg); }
+.sticky.example { background: var(--butter); border-left: 5px solid var(--butter-border); transform: rotate(0.3deg); }
+.sticky.note { background: var(--lavender); border-left: 5px solid var(--lavender-border); }
+.sticky.peach { background: var(--peach); border-left: 5px solid var(--peach-border); }
+
+.sticky-title {
+  font-family: var(--font-hand);
+  font-size: 1.24rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.sticky p:last-child, .sticky ul:last-child, .sticky ol:last-child { margin-bottom: 0; }
+
+/* Section Cards (Polaroid / Notebook Page) */
+.section-card {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 32px 32px 26px;
+  margin: 34px 0;
+  box-shadow: var(--shadow-md);
+}
+.section-header {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 2px dashed var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+.sec-num {
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  color: var(--accent-dark);
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft);
+  padding: 0px 12px;
+  border-radius: 10px;
+  transform: rotate(-2deg);
+  flex-shrink: 0;
+}
+h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+  margin: 0;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h3 {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  margin: 26px 0 10px;
+  color: var(--accent-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+h3::before {
+  content: "";
+  display: inline-block; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 3px;
+  transform: rotate(45deg); flex-shrink: 0;
+}
+h4 {
+  font-size: 1.04rem; font-weight: 700;
+  margin: 18px 0 8px; color: var(--ink);
+}
+
+/* Marker Highlight */
+mark.hl {
+  background: linear-gradient(104deg, rgba(255,244,184,0) 0.9%, rgba(255,235,120,0.85) 2.4%, rgba(255,235,120,0.65) 94%, rgba(255,244,184,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-mint {
+  background: linear-gradient(104deg, rgba(190,242,216,0) 0.9%, rgba(169,235,202,0.85) 2.4%, rgba(169,235,202,0.6) 94%, rgba(190,242,216,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-sky {
+  background: linear-gradient(104deg, rgba(186,230,253,0) 0.9%, rgba(186,230,253,0.85) 2.4%, rgba(186,230,253,0.6) 94%, rgba(186,230,253,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+
+/* Polaroid Diagram Frame */
+.diagram-polaroid {
+  background: #fff;
+  border: 1.5px solid #dfd7c6;
+  border-radius: 10px;
+  padding: 16px 16px 12px;
+  margin: 22px 0;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  text-align: center;
+}
+.diagram-polaroid svg {
+  max-width: 100%; height: auto; display: block; margin: 0 auto;
+}
+.diagram-caption {
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #ebe3d3;
+}
+
+/* Ruled Notebook Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.92rem; text-align: left;
+}
+thead th {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 700;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--accent-soft);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px dashed #e6dfd0;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #fdfaf3; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fff9e6; }
+table.compact td, table.compact th { padding: 7px 10px; font-size: 0.86rem; }
+
+/* Code Blocks (Index Card Style) */
+.code-card {
+  margin: 18px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #2e3440;
+  box-shadow: var(--shadow-sm);
+  background: #1f2430;
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 14px;
+  background: #2b3242;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-bottom: 1px solid #3b4459;
+}
+.code-dots { display: flex; gap: 6px; align-items: center; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.code-dots .d1 { background: #f28b82; }
+.code-dots .d2 { background: #fdd663; }
+.code-dots .d3 { background: #81c995; }
+.copy-btn {
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.74rem; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+pre.code-body {
+  margin: 0; padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem; line-height: 1.58;
+  color: #e6edf3;
+}
+/* Lightweight Syntax Highlight */
+.tok-kw { color: #ffab70; font-weight: 600; }
+.tok-fn { color: #b392f0; }
+.tok-str { color: #9ecbff; }
+.tok-com { color: #7f8c9f; font-style: italic; }
+.tok-num { color: #79b8ff; }
+
+/* Inline Code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f0eadc;
+  color: #8c3420;
+  padding: 1.5px 5.5px;
+  border-radius: 5px;
+  border: 1px solid #e3dac6;
+}
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+
+/* Math Typography (100% offline crisp equations) */
+.math-box {
+  background: #faf6eb;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 13px 18px;
+  margin: 14px 0;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.07rem;
+  color: #1f1f1f;
+  overflow-x: auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
+.math-inline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  padding: 0 2px;
+}
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15;
+}
+.frac > span:first-child {
+  border-bottom: 1.3px solid #2b2b2b; padding: 0 5px 2px;
+}
+.frac > span:last-child { padding: 2px 5px 0; }
+.sqrt {
+  display: inline-flex; align-items: center; vertical-align: middle;
+}
+.sqrt-rad { font-size: 1.25em; margin-right: 1px; line-height: 1; }
+.sqrt-body {
+  border-top: 1.3px solid #2b2b2b; padding: 2px 4px 0 3px;
+}
+.matrix {
+  display: inline-grid; gap: 2px 12px;
+  border-left: 2px solid #2b2b2b; border-right: 2px solid #2b2b2b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  vertical-align: middle;
+  font-style: normal;
+}
+.cases-box {
+  display: inline-flex; align-items: center;
+  border-left: 2.5px solid #2b2b2b; border-radius: 8px 0 0 8px;
+  padding: 4px 12px; text-align: left; flex-direction: column; gap: 4px;
+}
+
+/* Interactive Lab Panel */
+.lab-card {
+  position: relative;
+  background: linear-gradient(135deg, #fffef9 0%, #f5f9fc 100%);
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  padding: 24px 24px 22px;
+  margin: 26px 0;
+  box-shadow: var(--shadow-md);
+}
+.lab-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--accent-soft);
+}
+.lab-title {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--accent-dark);
+  margin: 0;
+}
+.lab-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--accent); color: #fff;
+  padding: 3px 9px; border-radius: 999px;
+}
+.lab-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; align-items: start;
+}
+.control-group {
+  background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 13px;
+}
+.control-group label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px;
+}
+.control-group label .val {
+  font-family: var(--font-mono); color: var(--accent-dark);
+  background: var(--accent-bg); padding: 1px 7px; border-radius: 6px; font-size: 0.83rem;
+}
+.control-group input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.control-group input[type=number], .control-group input[type=text], .control-group select {
+  width: 100%; padding: 6px 9px; border: 1.5px solid #d7cfc0; border-radius: 7px;
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink); background: #fffdf9;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 9px; border: 1.5px solid var(--accent-dark);
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 0.86rem;
+  font-family: var(--font-body); cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+.btn.secondary {
+  background: #fff; color: var(--accent-dark); border-color: var(--accent);
+}
+.btn.secondary:hover { background: var(--accent-bg); }
+.btn.sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.kpi {
+  background: #fff; border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 12px; text-align: center;
+}
+.kpi .k-label { font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .k-val { font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; color: var(--accent-dark); margin-top: 3px; }
+.kpi.good { background: var(--mint); border-color: var(--mint-border); }
+.kpi.good .k-val { color: #196b45; }
+.kpi.warn { background: var(--coral); border-color: var(--coral-border); }
+.kpi.warn .k-val { color: #9c2b23; }
+.kpi.hi { background: var(--butter); border-color: var(--butter-border); }
+.kpi.hi .k-val { color: #745b00; }
+
+/* Card Grids & Step Strips */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: #fffdf8; border: 1.5px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+}
+.mini-card h4 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--font-hand); font-size: 1.2rem; }
+.mini-card p { margin: 0; font-size: 0.92rem; }
+
+.step-list { counter-reset: st; list-style: none; padding: 0; margin: 14px 0; }
+.step-list li {
+  counter-increment: st;
+  position: relative; padding: 10px 14px 10px 46px;
+  margin-bottom: 10px;
+  background: #fffdf8; border: 1px solid var(--rule); border-radius: 10px;
+}
+.step-list li::before {
+  content: counter(st);
+  position: absolute; left: 12px; top: 10px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-hand); font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Collapsible Details */
+details.scrap-fold {
+  background: #faf6ec;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+details.scrap-fold summary {
+  cursor: pointer; font-weight: 700; color: var(--accent-dark);
+  font-family: var(--font-hand); font-size: 1.15rem;
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.scrap-fold summary::before { content: "▸"; transition: transform 0.2s; }
+details.scrap-fold[open] summary::before { transform: rotate(90deg); }
+details.scrap-fold .fold-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #dfd5c2; }
+
+/* Quiz Widget */
+.quiz-box {
+  background: var(--paper-alt); border: 1.5px dashed var(--rule);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.quiz-q { font-weight: 700; margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  text-align: left; background: #fff; border: 1.5px solid #ddd3bf;
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.9rem; color: var(--ink);
+  transition: all 0.15s;
+}
+.quiz-opt:hover { background: var(--accent-bg); border-color: var(--accent); }
+.quiz-opt.correct { background: var(--mint); border-color: var(--mint-border); font-weight: 600; }
+.quiz-opt.wrong { background: var(--coral); border-color: var(--coral-border); }
+.quiz-feedback { font-size: 0.87rem; margin-top: 8px; font-style: italic; color: var(--ink-soft); }
+
+/* Chapter Footer Nav */
+.chapter-footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 40px; padding: 18px 24px;
+  background: var(--card); border: 1.5px dashed var(--rule); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-link {
+  text-decoration: none; color: var(--accent-dark); font-weight: 600;
+  font-family: var(--font-hand); font-size: 1.2rem;
+  padding: 6px 14px; border-radius: 10px; background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft); transition: all 0.15s;
+}
+.nav-link:hover { background: var(--accent); color: #fff; }
+.footer-note { font-size: 0.84rem; color: var(--ink-muted); text-align: center; margin-top: 18px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .hero-sheet, .section-card { padding: 24px 18px 20px; }
+  .hero-sheet { transform: none; }
+  .ch-switcher { display: none; }
+  .lab-card { padding: 16px 14px; }
+}
+@media print {
+  .ribbon-nav, #progress-wrap, .btn, .copy-btn { display: none !important; }
+  body { background: #fff; }
+  .section-card, .hero-sheet { box-shadow: none; break-inside: avoid; }
+}
+
+:root {
+  --accent: #2b5b84;
+  --accent-bg: #e3eef7;
+  --accent-soft: #b6d2e8;
+  --accent-dark: #183956;
+}
+</style>
+</head>
+<body>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<nav class="ribbon-nav" aria-label="Chapter Navigation">
+  <div class="ribbon-inner">
+    <a class="ribbon-brand" href="#top">📓 Ch 6</a>
+    <div class="ribbon-links"><a href="#sec-1">1. Taxonomy</a><a href="#sec-2">2. Apriori</a><a href="#sec-3">3. K-Means</a><a href="#sec-4">4. Decision Trees</a><a href="#sec-5">5. Linear Reg.</a><a href="#sec-6">6. Multiple Reg.</a><a href="#sec-7">7. Logistic Reg.</a></div>
+    <div class="ch-switcher"><a class="ch-pill" href="chapter-1-business-analytics.html" title="Business Analytics">Ch 1</a><a class="ch-pill" href="chapter-2-numpy.html" title="NumPy">Ch 2</a><a class="ch-pill" href="chapter-3-pandas.html" title="Pandas">Ch 3</a><a class="ch-pill" href="chapter-4-data-preprocessing.html" title="Data Preprocessing">Ch 4</a><a class="ch-pill" href="chapter-5-tests-of-hypothesis.html" title="Tests of Hypothesis">Ch 5</a><a class="ch-pill current" href="chapter-6-data-mining-regression.html" title="Data Mining & Regression">Ch 6</a><a class="ch-pill" href="chapter-7-time-series-forecasting.html" title="Time-Series & Forecasting">Ch 7</a></div>
+  </div>
+</nav>
+
+<main class="page" id="top">
+  <header class="hero-sheet">
+    <div class="washi top-left sky"></div>
+    <div class="washi top-right mint"></div>
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="ch-stamp">Chapter 6 / 7</span>
+        <span class="lang-badge">🇻🇳 Việt hóa • Giữ từ chuyên ngành</span>
+      </div>
+      <h1 class="hero-title">Data Mining & Regression</h1>
+      <p class="hero-subtitle">Apriori, K-Means Clustering, Decision Trees (ID3/C4.5/CART), OLS Regression và Logistic Regression.</p>
+      
+<div class="sticky abstract">
+  <div class="sticky-title">📌 Chapter Overview — Tổng quan chương</div>
+  <p><b>Central question (Câu hỏi trọng tâm):</b> Làm thế nào để các doanh nghiệp chọn đúng mô hình thuật toán để khám phá mẫu ẩn trong dữ liệu chưa có nhãn (<i>unlabeled</i>), dự đoán biến phân loại rời rạc và dự báo đại lượng số liên tục?</p>
+  <p><b>You should already know (Kiến thức nền):</b> Tiền xử lý dữ liệu (scaling, outlier detection), kiểm định giả thuyết (<i>t</i>-stat, <i>F</i>-stat, <i>p</i>-value) và thao tác NumPy/Pandas.</p>
+  <p><b>By the end, you can (Mục tiêu đầu ra):</b></p>
+  <ul>
+    <li>Khám phá luật kết hợp bằng <b>Apriori</b> và diễn giải <code>Support</code>, <code>Confidence</code>, <code>Lift</code>.</li>
+    <li>Phân cụm dữ liệu bằng <b>K-Means clustering</b> với khoảng cách Euclidean và hiểu vì sao bắt buộc chuẩn hóa đặc trưng.</li>
+    <li>Xây dựng <b>Decision Trees</b> chọn nút chia bằng <b>Entropy / Information Gain</b> (ID3), <b>Gain Ratio</b> (C4.5), và <b>Gini Index</b> (CART).</li>
+    <li>Ước lượng &amp; đánh giá <b>Simple / Multiple Linear Regression</b>, xử lý đa cộng tuyến (<i>multicollinearity</i>) và phân loại nhị phân bằng <b>Logistic Regression</b>.</li>
+  </ul>
+</div>
+
+    </div>
+  </header>
+
+  
+<section class="section-card" id="sec-1">
+  <div class="washi top-center sky"></div>
+  <div class="section-header"><span class="sec-num">01</span><h2>The Big Picture — Phân loại mô hình Data Mining</h2></div>
+  <p>Sau khi dữ liệu FreshMart đã sạch và kiểm định thống kê xong, ta chuyển sang <b>mô hình hóa (<i>predictive &amp; descriptive modeling</i>)</b>:</p>
+  <div class="diagram-polaroid">
+    <svg viewBox="0 0 820 220" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+      <rect x="290" y="10" width="240" height="40" rx="10" fill="#2b5b84"/><text x="410" y="35" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Data Mining &amp; Modeling</text>
+      <path d="M 410 50 L 410 68 L 210 68 L 210 86" fill="none" stroke="#534d44" stroke-width="1.8"/>
+      <path d="M 410 50 L 410 68 L 610 68 L 610 86" fill="none" stroke="#534d44" stroke-width="1.8"/>
+      <rect x="85" y="86" width="250" height="42" rx="9" fill="#efe9ff" stroke="#6c53a8" stroke-width="1.8"/><text x="210" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#47327a">Unsupervised (Knowledge Discovery)</text>
+      <rect x="485" y="86" width="250" height="42" rx="9" fill="#dff6ea" stroke="#2e7d5b" stroke-width="1.8"/><text x="610" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#1b543c">Supervised (Prediction)</text>
+      <path d="M 210 128 L 210 144 L 110 144 L 110 156" fill="none" stroke="#6c53a8" stroke-width="1.5"/>
+      <path d="M 210 128 L 210 144 L 305 144 L 305 156" fill="none" stroke="#6c53a8" stroke-width="1.5"/>
+      <rect x="20" y="156" width="180" height="50" rx="8" fill="#fff" stroke="#b39ddb" stroke-width="1.6"/><text x="110" y="177" text-anchor="middle" font-size="11.2" font-weight="700">Association Rules</text><text x="110" y="195" text-anchor="middle" font-size="10" fill="#534d44">Apriori (Market-Basket)</text>
+      <rect x="215" y="156" width="180" height="50" rx="8" fill="#fff" stroke="#b39ddb" stroke-width="1.6"/><text x="305" y="177" text-anchor="middle" font-size="11.2" font-weight="700">Clustering</text><text x="305" y="195" text-anchor="middle" font-size="10" fill="#534d44">K-Means (Segmentation)</text>
+      <path d="M 610 128 L 610 144 L 510 144 L 510 156" fill="none" stroke="#2e7d5b" stroke-width="1.5"/>
+      <path d="M 610 128 L 610 144 L 705 144 L 705 156" fill="none" stroke="#2e7d5b" stroke-width="1.5"/>
+      <rect x="420" y="156" width="180" height="50" rx="8" fill="#fff" stroke="#82cca7" stroke-width="1.6"/><text x="510" y="177" text-anchor="middle" font-size="11.2" font-weight="700">Classification</text><text x="510" y="195" text-anchor="middle" font-size="10" fill="#534d44">Decision Trees, Logistic</text>
+      <rect x="615" y="156" width="185" height="50" rx="8" fill="#fff" stroke="#82cca7" stroke-width="1.6"/><text x="707" y="177" text-anchor="middle" font-size="11.2" font-weight="700">Regression</text><text x="707" y="195" text-anchor="middle" font-size="10" fill="#534d44">Simple &amp; Multiple OLS</text>
+    </svg>
+    <div class="diagram-caption">Hình 6.1: Bản đồ các mô hình Data Mining &amp; Regression trong Chương 6</div>
+  </div>
+</section>
+
+<section class="section-card" id="sec-2">
+  <div class="washi top-left butter"></div>
+  <div class="section-header"><span class="sec-num">02</span><h2>Association Rules &amp; the Apriori Algorithm</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Formula</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td><b>Support</b></td><td><code>n(A ∪ B) / n</code></td><td>Tỷ lệ tổng hóa đơn chứa cả A và B.</td></tr>
+        <tr><td><b>Confidence</b></td><td><code>n(A ∪ B) / n(A)</code></td><td>Xác suất có điều kiện mua B khi giỏ đã có A.</td></tr>
+        <tr><td><b>Lift</b></td><td><code>Confidence(A→B) / Support(B)</code></td><td><code>&gt; 1</code>: hút nhau (dương); <code>= 1</code>: độc lập; <code>&lt; 1</code>: loại trừ nhau.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>Apriori Anti-monotonicity Property:</b> Mọi tập con khác rỗng của một tập mục phổ biến (<i>frequent itemset</i>) cũng phải phổ biến. Worked Example 1 (<code>T100..T900</code>, <code>min_sup = 2/9 ≈ 22.2%</code>, <code>min_conf = 70%</code>) tìm được <span class="math-inline">L<sub>3</sub> = &#123;&#123;I1,I2,I3&#125;, &#123;I1,I2,I5&#125;&#125;</span> và từ <code>&#123;I1,I2,I5&#125;</code> trích được các luật mạnh: <code>I1 ∧ I5 → I2 (100%)</code>, <code>I2 ∧ I5 → I1 (100%)</code>, <code>I5 → I1 ∧ I2 (100%)</code>.</p>
+
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🛒 Interactive Lab 1: Live Association Rules Explorer (T100–T900)</h4><span class="lab-badge">Real-Time Mining</span></div>
+    <p style="font-size:0.86rem;margin:0 0 8px;">Dataset gốc bài giảng: <code>T100:{I1,I2,I5}, T200:{I2,I4}, T300:{I2,I3}, T400:{I1,I2,I4}, T500:{I1,I3}, T600:{I2,I3}, T700:{I1,I3}, T800:{I1,I2,I3,I5}, T900:{I1,I2,I3}</code>.</p>
+    <div class="lab-grid">
+      <div class="control-group"><label>Antecedent A (vd: I1, I5)</label><input type="text" id="ar-a" value="I1, I5"></div>
+      <div class="control-group"><label>Consequent B (vd: I2)</label><input type="text" id="ar-b" value="I2"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn sm secondary" onclick="setAR('I1, I5','I2')">I1∧I5 → I2</button>
+      <button class="btn sm secondary" onclick="setAR('I5','I1, I2')">I5 → I1∧I2</button>
+      <button class="btn sm secondary" onclick="setAR('I1, I2','I5')">I1∧I2 → I5</button>
+      <button class="btn sm secondary" onclick="setAR('I1','I2, I5')">I1 → I2∧I5</button>
+    </div>
+    <div class="kpi-row" id="ar-kpis"></div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">apriori_mlxtend.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">from</span> mlxtend.preprocessing <span class="tok-kw">import</span> TransactionEncoder
+<span class="tok-kw">from</span> mlxtend.frequent_patterns <span class="tok-kw">import</span> apriori, association_rules
+
+dataset = [[<span class="tok-str">&#x27;I1&#x27;</span>,<span class="tok-str">&#x27;I2&#x27;</span>,<span class="tok-str">&#x27;I5&#x27;</span>], [<span class="tok-str">&#x27;I2&#x27;</span>,<span class="tok-str">&#x27;I4&#x27;</span>], [<span class="tok-str">&#x27;I2&#x27;</span>,<span class="tok-str">&#x27;I3&#x27;</span>],
+           [<span class="tok-str">&#x27;I1&#x27;</span>,<span class="tok-str">&#x27;I2&#x27;</span>,<span class="tok-str">&#x27;I4&#x27;</span>], [<span class="tok-str">&#x27;I1&#x27;</span>,<span class="tok-str">&#x27;I3&#x27;</span>], [<span class="tok-str">&#x27;I2&#x27;</span>,<span class="tok-str">&#x27;I3&#x27;</span>],
+           [<span class="tok-str">&#x27;I1&#x27;</span>,<span class="tok-str">&#x27;I3&#x27;</span>], [<span class="tok-str">&#x27;I1&#x27;</span>,<span class="tok-str">&#x27;I2&#x27;</span>,<span class="tok-str">&#x27;I3&#x27;</span>,<span class="tok-str">&#x27;I5&#x27;</span>], [<span class="tok-str">&#x27;I1&#x27;</span>,<span class="tok-str">&#x27;I2&#x27;</span>,<span class="tok-str">&#x27;I3&#x27;</span>]]
+
+<span class="tok-com"># One-hot encode transactions into a Boolean matrix</span>
+te = TransactionEncoder()
+df_bool = pd.DataFrame(te.fit(dataset).transform(dataset), columns=te.columns_)
+
+<span class="tok-com"># 1. Discover frequent itemsets (min_support = 2/9 ≈ 0.222)</span>
+freq_items = apriori(df_bool, min_support=<span class="tok-num">0.22</span>, use_colnames=<span class="tok-kw">True</span>)
+
+<span class="tok-com"># 2. Extract strong association rules (min_confidence = 0.70)</span>
+rules = association_rules(freq_items, metric=<span class="tok-str">&quot;confidence&quot;</span>, min_threshold=<span class="tok-num">0.70</span>)
+<span class="tok-kw">print</span>(rules[[<span class="tok-str">&#x27;antecedents&#x27;</span>, <span class="tok-str">&#x27;consequents&#x27;</span>, <span class="tok-str">&#x27;support&#x27;</span>, <span class="tok-str">&#x27;confidence&#x27;</span>, <span class="tok-str">&#x27;lift&#x27;</span>]])</code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-3">
+  <div class="washi top-right mint"></div>
+  <div class="section-header"><span class="sec-num">03</span><h2>K-Means Clustering</h2></div>
+  <p>Thuật toán phân cụm lặp dùng khoảng cách Euclidean <span class="math-inline">d(x, c) = √∑(x<sub>i</sub> − c<sub>i</sub>)²</span> qua 4 bước: khởi tạo <i>K</i> tâm cụm → gán mỗi điểm vào tâm gần nhất → cập nhật tâm bằng trung bình tọa độ cụm → lặp đến khi tâm ngừng dịch chuyển.</p>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">📍 Interactive Lab 2: Step-by-Step K-Means (K=2, Worked Example 2)</h4><span class="lab-badge">Animated SVG</span></div>
+    <p style="font-size:0.86rem;margin:0 0 8px;">4 điểm: <code>A(1,1), B(2,1), C(4,3), D(5,4)</code>. Khởi tạo tâm tại <code>A(1,1)</code> và <code>B(2,1)</code> đúng theo bài giảng:</p>
+    <div class="btn-row">
+      <button class="btn sm secondary" onclick="kmStep(0)">Init (C1=A, C2=B)</button>
+      <button class="btn sm" onclick="kmStep(1)">Iteration 1: C1(1,1), C2(3.67,2.67)</button>
+      <button class="btn sm" onclick="kmStep(2)">Iteration 2: C1(1.5,1.0), C2(4.5,3.5)</button>
+      <button class="btn sm" style="background:#2e7d5b;border-color:#1b543c;" onclick="kmStep(3)">Iteration 3: Converged ✓</button>
+    </div>
+    <div class="diagram-polaroid" style="margin:12px 0 0;">
+      <svg id="km-svg" viewBox="0 0 560 220" width="540" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="diagram-caption" id="km-cap">Khởi tạo: C1=(1, 1), C2=(2, 1)</div>
+    </div>
+  </div>
+  <div class="sticky warning">
+    <div class="sticky-title">⚠️ Always Scale Before K-Means!</div>
+    <p>K-Means dựa hoàn toàn vào khoảng cách Euclidean — nếu không chuẩn hóa (<i>Min-Max</i> hoặc <i>Z-Score</i>), cột doanh thu ($) sẽ lấn át hoàn toàn cột số lần mua (1–10) và làm méo các cụm.</p>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">kmeans_sklearn.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">from</span> sklearn.cluster <span class="tok-kw">import</span> KMeans
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+X = np.array([[<span class="tok-num">1</span>, <span class="tok-num">1</span>], [<span class="tok-num">2</span>, <span class="tok-num">1</span>], [<span class="tok-num">4</span>, <span class="tok-num">3</span>], [<span class="tok-num">5</span>, <span class="tok-num">4</span>]])
+kmeans = KMeans(n_clusters=<span class="tok-num">2</span>, random_state=<span class="tok-num">0</span>, n_init=<span class="tok-num">10</span>).fit(X)
+
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Cluster Labels:&quot;</span>, kmeans.labels_)           <span class="tok-com"># [0, 0, 1, 1] (hoặc [1, 1, 0, 0])</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Centroids:\n&quot;</span>, kmeans.cluster_centers_)    <span class="tok-com"># [[1.5, 1.0], [4.5, 3.5]]</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Predict [0,0] and [12,3]:&quot;</span>, kmeans.predict([[<span class="tok-num">0</span>, <span class="tok-num">0</span>], [<span class="tok-num">12</span>, <span class="tok-num">3</span>]]))</code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-4">
+  <div class="washi top-left lavender"></div>
+  <div class="section-header"><span class="sec-num">04</span><h2>Classification: Decision Trees</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Algorithm</th><th>Splitting Criterion</th><th>Formula</th><th>Core Intuition</th></tr></thead>
+      <tbody>
+        <tr><td><b>ID3</b></td><td>Information Gain</td><td><code>Info(D) − Info_A(D)</code></td><td>Chọn thuộc tính giảm entropy mạnh nhất.</td></tr>
+        <tr><td><b>C4.5</b></td><td>Gain Ratio</td><td><code>Gain(A) / SplitInfo_A(D)</code></td><td>Chuẩn hóa ID3 để tránh thiên vị cột nhiều giá trị riêng (ID).</td></tr>
+        <tr><td><b>CART</b></td><td>Gini Index</td><td><code>1 − ∑p_i²</code></td><td>Chọn phép chia nhị phân cho độ tạp chất thấp nhất.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>Worked Example 3 (<code>buys_computer</code>, 9 Yes / 5 No):</b> Entropy gốc <span class="math-inline">Info(D) = <b>0.940</b></span>. Kết quả Information Gain: <b><code>age = 0.246</code></b> (cao nhất → chọn làm nút gốc!), <code>student = 0.151</code>, <code>credit_rating = 0.048</code>, <code>income = 0.029</code>.</p>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">🌳 Interactive Lab 3: Entropy &amp; Gini Impurity Calculator</h4><span class="lab-badge">Live Impurity</span></div>
+    <div class="lab-grid">
+      <div class="control-group"><label>Count Yes (Class 1) <span class="val" id="dt-y-v">9</span></label><input type="range" id="dt-y" min="0" max="20" value="9"></div>
+      <div class="control-group"><label>Count No (Class 0) <span class="val" id="dt-n-v">5</span></label><input type="range" id="dt-n" min="0" max="20" value="5"></div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-label">p(Yes) / p(No)</div><div class="k-val" id="dt-p">0.643 / 0.357</div></div>
+      <div class="kpi hi"><div class="k-label">Entropy Info(D)</div><div class="k-val" id="dt-ent">0.940</div></div>
+      <div class="kpi good"><div class="k-label">Gini Index</div><div class="k-val" id="dt-gini">0.459</div></div>
+    </div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">decision_tree.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">from</span> sklearn.tree <span class="tok-kw">import</span> DecisionTreeClassifier, export_text
+<span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+
+<span class="tok-com"># Assume df is encoded numerically via LabelEncoder/OneHotEncoder</span>
+clf = DecisionTreeClassifier(criterion=<span class="tok-str">&quot;entropy&quot;</span>, max_depth=<span class="tok-num">3</span>, random_state=<span class="tok-num">42</span>)
+clf.fit(X_encoded, y_buys_computer)
+<span class="tok-kw">print</span>(export_text(clf, feature_names=list(X_encoded.columns)))</code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-5">
+  <div class="washi top-right coral"></div>
+  <div class="section-header"><span class="sec-num">05</span><h2>Simple Linear Regression (OLS)</h2></div>
+  <div class="math-box">
+    Ŷ<sub>i</sub> = b<sub>0</sub> + b<sub>1</sub>X<sub>i</sub> &nbsp;|&nbsp;
+    SST = SSR + SSE &nbsp;|&nbsp;
+    R² = <span class="frac"><span>SSR</span><span>SST</span></span> &nbsp;|&nbsp;
+    S<sub>YX</sub> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">SSE / (n − 2)</span></span>
+  </div>
+  <p><b>Worked Example 4 — Produce Store Sales vs. Space:</b> <span class="math-inline">Ŷ = <b>1636.415 + 1.487 X</b></span>. Với <b>R² = 0.942</b> (94.2% biến thiên doanh thu được giải thích bởi diện tích), <span class="math-inline">S<sub>YX</sub> = 611.75</span>, kiểm định độ dốc <span class="math-inline">t = 9.010, F = 81.18 = t², p = 0.000281</span>, khoảng tin cậy 95% cho <span class="math-inline">β₁</span> là <code>[1.062, 1.911]</code>.</p>
+</section>
+
+<section class="section-card" id="sec-6">
+  <div class="washi top-left peach"></div>
+  <div class="section-header"><span class="sec-num">06</span><h2>Multiple Linear Regression &amp; Multicollinearity</h2></div>
+  <p>Khi nhiều biến độc lập tương quan chặt với nhau (<b>multicollinearity</b>), phương sai của hệ số hồi quy phình to làm mất ý nghĩa thống kê từng biến. Trong <b>Worked Example 5 (Employee Salary)</b>: <code>r(SNKN, bangcap) = <b>0.7717</b></code> (rất cao!). Sau khi loại bỏ <code>bangcap</code>, ta được mô hình tinh gọn vượt trội: <code>F</code> tăng từ <b>29.48 → 42.76</b>, <code>RMSE = 2.23</code>:</p>
+  <div class="math-box"><b>Salary</b> = 3.1739 + 1.4039 × SNKN + 0.2509 × baithi</div>
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">💼 Interactive Lab 4: Regression Calculators (Salary &amp; Produce Store)</h4><span class="lab-badge">Exact Lecture OLS</span></div>
+    <div class="lab-grid">
+      <div class="control-group"><label>SNKN (Năm kinh nghiệm) <span class="val" id="sal-e-v">7</span></label><input type="range" id="sal-e" min="0" max="20" step="0.5" value="7"></div>
+      <div class="control-group"><label>baithi (Điểm thi tuyển) <span class="val" id="sal-t-v">85</span></label><input type="range" id="sal-t" min="40" max="100" step="1" value="85"></div>
+      <div class="control-group"><label>Produce Space X (sq ft) <span class="val" id="pr-x-v">1000</span></label><input type="range" id="pr-x" min="200" max="3000" step="50" value="1000"></div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi good"><div class="k-label">Predicted Salary</div><div class="k-val" id="sal-out">34.3277</div></div>
+      <div class="kpi hi"><div class="k-label">Produce Store Sales</div><div class="k-val" id="pr-out">$3,123.42</div></div>
+    </div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">multiple_regression.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> statsmodels.api <span class="tok-kw">as</span> sm
+<span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+
+<span class="tok-com"># Load salary dataset and inspect multicollinearity via correlation matrix</span>
+<span class="tok-com"># corr_matrix = df.corr()  # Reveals r(SNKN, bangcap) = 0.7717</span>
+
+<span class="tok-com"># Fit refined model dropping redundant &#x27;bangcap&#x27;</span>
+X = df[[<span class="tok-str">&#x27;SNKN&#x27;</span>, <span class="tok-str">&#x27;baithi&#x27;</span>]]
+X = sm.add_constant(X)  <span class="tok-com"># Adds intercept column b0</span>
+y = df[<span class="tok-str">&#x27;Salary&#x27;</span>]
+
+model = sm.OLS(y, X).fit()
+<span class="tok-kw">print</span>(model.summary())
+
+<span class="tok-com"># Forecast salary for new employee: SNKN = 7, baithi = 85</span>
+new_emp = np.array([[<span class="tok-num">1</span>, <span class="tok-num">7</span>, <span class="tok-num">85</span>]])
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Predicted Salary:&quot;</span>, model.predict(new_emp))  <span class="tok-com"># 34.3277</span></code></pre>
+</div>
+</section>
+
+<section class="section-card" id="sec-7">
+  <div class="washi top-center mint"></div>
+  <div class="section-header"><span class="sec-num">07</span><h2>Logistic Regression — Phân loại nhị phân</h2></div>
+  <div class="math-box">
+    P(y = 1 | x) = <span class="frac"><span>1</span><span>1 + e<sup>−(b₀ + b₁x)</sup></span></span> &nbsp;∈ (0, 1)
+  </div>
+  <p>Tối ưu bằng hàm mất mát <b>Log-Loss (Binary Cross-Entropy)</b> thay vì MSE. Tham số thực tế trong bài giảng: <code>coef = <b>1.18107562</b></code>, <code>intercept = <b>-5.30721006</b></code>. Thử trên <code>X_new = [[2], [13]]</code> thu được xác suất <code>0.04997</code> (Class 0) và <code>0.99996</code> (Class 1).</p>
+
+  <div class="lab-card">
+    <div class="lab-header"><h4 class="lab-title">📈 Interactive Lab 5: Live Logistic Sigmoid Explorer</h4><span class="lab-badge">Exact Parameters</span></div>
+    <div class="lab-grid">
+      <div class="control-group"><label>Input Feature X <span class="val" id="lg-x-v">2.0</span></label><input type="range" id="lg-x" min="-2" max="14" step="0.1" value="2"></div>
+      <div class="control-group"><label>Classification Threshold <span class="val" id="lg-th-v">0.50</span></label><input type="range" id="lg-th" min="0.1" max="0.9" step="0.05" value="0.5"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn sm secondary" onclick="document.getElementById('lg-x').value=2;updateLG()">Test X = 2</button>
+      <button class="btn sm secondary" onclick="document.getElementById('lg-x').value=4.5;updateLG()">Decision Boundary (~4.49)</button>
+      <button class="btn sm secondary" onclick="document.getElementById('lg-x').value=13;updateLG()">Test X = 13</button>
+    </div>
+    <div class="diagram-polaroid" style="margin:12px 0;">
+      <svg id="lg-svg" viewBox="0 0 640 190" width="620" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="diagram-caption">Đường cong Sigmoid P(y=1|x) với intercept = -5.3072 và coef = 1.1811</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="k-label">Logit z = b₀ + b₁x</div><div class="k-val" id="lg-z">-2.945</div></div>
+      <div class="kpi hi"><div class="k-label">P(y = 1 | x)</div><div class="k-val" id="lg-p">0.0500</div></div>
+      <div class="kpi good" id="lg-cls-box"><div class="k-label">Predicted Class</div><div class="k-val" id="lg-cls">Class 0</div></div>
+    </div>
+  </div>
+  <div class="code-card">
+  <div class="code-bar">
+    <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span><span style="margin-left:8px;">logistic_regression.py</span></div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+  </div>
+  <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">from</span> sklearn.linear_model <span class="tok-kw">import</span> LogisticRegression
+
+<span class="tok-com"># Binary classification example</span>
+clf = LogisticRegression().fit(X_train, y_train)
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Coef:&quot;</span>, clf.coef_)            <span class="tok-com"># [[1.18107562]]</span>
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Intercept:&quot;</span>, clf.intercept_)  <span class="tok-com"># [-5.30721006]</span>
+
+X_new = np.array([[<span class="tok-num">2</span>], [<span class="tok-num">13</span>]])
+probs = clf.predict_proba(X_new)
+<span class="tok-kw">print</span>(<span class="tok-str">&quot;Probabilities [P(0), P(1)]:\n&quot;</span>, probs)
+<span class="tok-com"># [[0.95003, 0.04997],  -&gt; Class 0</span>
+<span class="tok-com">#  [0.00004, 0.99996]]  -&gt; Class 1</span></code></pre>
+</div>
+
+  <div class="sticky note">
+    <div class="sticky-title">📚 Sources and Scope</div>
+    <ul>
+      <li><b>Primary source:</b> <i>Lecture 6: Data Mining Models &amp; Regression Analysis</i> (<code>Lecture 6 - SV.pdf</code>).</li>
+      <li><b>Additional sources:</b> Han, Kamber, &amp; Pei (2011) cho Apriori &amp; ID3/C4.5/CART; Levine et al. cho ví dụ Produce Store; tài liệu <code>mlxtend</code>, <code>scikit-learn</code>, <code>statsmodels</code>.</li>
+      <li><b>Limitations:</b> Đoạn code cây quyết định &amp; hồi quy gốc giả định bạn tự nạp file dataset đã mã hóa; bảng 9 giao dịch Apriori, 4 điểm K-Means, các hệ số OLS &amp; Logistic được dùng chính xác 100% từ slide gốc.</li>
+    </ul>
+  </div>
+</section>
+
+
+  <footer class="chapter-footer">
+    <div><a class="nav-link" href="chapter-5-tests-of-hypothesis.html">← Ch 5: Tests of Hypothesis</a></div>
+    <div><a class="nav-link" href="chapter-7-time-series-forecasting.html">Ch 7: Time-Series & Forecasting →</a></div>
+  </footer>
+  <p class="footer-note">Scrapbook Study Guide • Khóa học <b>Phân tích dữ liệu bằng Python</b> (2026) • Thiết kế offline-ready, tương tác trực tiếp trên trình duyệt.</p>
+</main>
+
+<script>
+
+// Progress bar & active nav scrollspy
+(function() {
+  const bar = document.getElementById('progress-bar');
+  const links = Array.from(document.querySelectorAll('.ribbon-links a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    let current = null;
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top <= 140) current = s.id;
+    }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  }, { passive: true });
+})();
+
+// Copy code helper
+function copyCode(btn) {
+  const pre = btn.closest('.code-card').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = old, 1400);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = 'Copy code', 1400);
+  });
+}
+
+// Quiz checker
+function answerQuiz(btn, isCorrect, explain) {
+  const box = btn.closest('.quiz-box');
+  if (box.dataset.done === '1') return;
+  box.dataset.done = '1';
+  box.querySelectorAll('.quiz-opt').forEach(o => o.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = box.querySelector('.quiz-feedback');
+  fb.innerHTML = (isCorrect ? '✅ <b>Chính xác!</b> ' : '❌ <b>Chưa đúng lắm.</b> ') + explain;
+}
+
+
+const tx = [
+  ['I1','I2','I5'], ['I2','I4'], ['I2','I3'], ['I1','I2','I4'], ['I1','I3'],
+  ['I2','I3'], ['I1','I3'], ['I1','I2','I3','I5'], ['I1','I2','I3']
+];
+function setAR(a, b) { document.getElementById('ar-a').value = a; document.getElementById('ar-b').value = b; updateAR(); }
+function updateAR() {
+  const parse = s => s.toUpperCase().split(',').map(x=>x.trim()).filter(Boolean);
+  const A = parse(document.getElementById('ar-a').value), B = parse(document.getElementById('ar-b').value);
+  if (!A.length || !B.length) return;
+  const has = (t, items) => items.every(i => t.includes(i));
+  const nA = tx.filter(t => has(t, A)).length;
+  const nB = tx.filter(t => has(t, B)).length;
+  const nAB = tx.filter(t => has(t, [...A, ...B])).length;
+  const sup = nAB / tx.length, conf = nA ? nAB / nA : 0, supB = nB / tx.length;
+  const lift = supB ? conf / supB : 0;
+  document.getElementById('ar-kpis').innerHTML = `
+    <div class="kpi"><div class="k-label">Support (n=${nAB}/9)</div><div class="k-val">${(sup*100).toFixed(1)}%</div></div>
+    <div class="kpi hi"><div class="k-label">Confidence (${nAB}/${nA})</div><div class="k-val">${(conf*100).toFixed(1)}%</div></div>
+    <div class="kpi ${lift>1?'good':(lift<1?'warn':'')}"><div class="k-label">Lift</div><div class="k-val">${lift.toFixed(2)}</div></div>`;
+}
+['ar-a','ar-b'].forEach(id => document.getElementById(id).addEventListener('input', updateAR));
+updateAR();
+
+const kmPts = [{n:'A',x:1,y:1},{n:'B',x:2,y:1},{n:'C',x:4,y:3},{n:'D',x:5,y:4}];
+const kmStates = [
+  { c1:[1,1], c2:[2,1], grp:[0,1,1,1], msg:'Khởi tạo: chọn ngẫu nhiên C1 = A(1, 1) và C2 = B(2, 1).' },
+  { c1:[1,1], c2:[3.67,2.67], grp:[0,0,1,1], msg:'Iteration 1: Gán A→C1; B,C,D→C2. Cập nhật tâm: C1=(1,1), C2=(3.67,2.67) → kéo B về C1!' },
+  { c1:[1.5,1.0], c2:[4.5,3.5], grp:[0,0,1,1], msg:'Iteration 2: Gán {A,B}→C1, {C,D}→C2. Cập nhật tâm: C1=(1.5, 1.0), C2=(4.5, 3.5).' },
+  { c1:[1.5,1.0], c2:[4.5,3.5], grp:[0,0,1,1], msg:'Iteration 3: Không điểm nào đổi cụm — THUẬT TOÁN HỘI TỤ ✓ ({A,B} và {C,D}).' },
+];
+function kmStep(i) {
+  const st = kmStates[i], svg = document.getElementById('km-svg');
+  const W = 560, H = 220, padL = 44, padB = 34, xp = x => padL + (x/6)*(W-padL-30), yp = y => H-padB - (y/5)*(H-padB-20);
+  let h = '';
+  for (let g = 0; g <= 6; g++) h += `<line x1="${xp(g)}" y1="20" x2="${xp(g)}" y2="${H-padB}" stroke="#eee7d8"/><text x="${xp(g)}" y="${H-16}" text-anchor="middle" font-size="10" fill="#6b6358">${g}</text>`;
+  for (let g = 0; g <= 5; g++) h += `<line x1="${padL}" y1="${yp(g)}" x2="${W-30}" y2="${yp(g)}" stroke="#eee7d8"/><text x="${padL-10}" y="${yp(g)+4}" text-anchor="end" font-size="10" fill="#6b6358">${g}</text>`;
+  kmPts.forEach((p, idx) => {
+    const c = st.grp[idx] === 0 ? st.c1 : st.c2;
+    const col = st.grp[idx] === 0 ? '#2b5b84' : '#c06c43';
+    h += `<line x1="${xp(p.x)}" y1="${yp(p.y)}" x2="${xp(c[0])}" y2="${yp(c[1])}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.6"/>`;
+    h += `<circle cx="${xp(p.x)}" cy="${yp(p.y)}" r="8" fill="${col}"/><text x="${xp(p.x)}" y="${yp(p.y)-12}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${p.n}(${p.x},${p.y})</text>`;
+  });
+  [[st.c1,'#183956','C1'],[st.c2,'#874221','C2']].forEach(([c,col,lbl]) => {
+    const cx = xp(c[0]), cy = yp(c[1]);
+    h += `<polygon points="${cx},${cy-10} ${cx+9},${cy+7} ${cx-9},${cy+7}" fill="#fff4b8" stroke="${col}" stroke-width="2.2"/>`;
+    h += `<text x="${cx}" y="${cy+21}" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${lbl}(${c[0]},${c[1]})</text>`;
+  });
+  svg.innerHTML = h;
+  document.getElementById('km-cap').textContent = st.msg;
+}
+kmStep(0);
+
+function updateDT() {
+  const y = +document.getElementById('dt-y').value, n = +document.getElementById('dt-n').value;
+  document.getElementById('dt-y-v').textContent = y; document.getElementById('dt-n-v').textContent = n;
+  const tot = y + n || 1, py = y / tot, pn = n / tot;
+  const hlog = p => p > 0 ? -p * Math.log2(p) : 0;
+  document.getElementById('dt-p').textContent = `${py.toFixed(3)} / ${pn.toFixed(3)}`;
+  document.getElementById('dt-ent').textContent = (hlog(py) + hlog(pn)).toFixed(3);
+  document.getElementById('dt-gini').textContent = (1 - py*py - pn*pn).toFixed(3);
+}
+['dt-y','dt-n'].forEach(id => document.getElementById(id).addEventListener('input', updateDT));
+updateDT();
+
+function updateOLS() {
+  const e = +document.getElementById('sal-e').value, t = +document.getElementById('sal-t').value, px = +document.getElementById('pr-x').value;
+  document.getElementById('sal-e-v').textContent = e; document.getElementById('sal-t-v').textContent = t; document.getElementById('pr-x-v').textContent = px;
+  document.getElementById('sal-out').textContent = (3.1739 + 1.4039*e + 0.2509*t).toFixed(4);
+  document.getElementById('pr-out').textContent = '$' + (1636.415 + 1.487*px).toLocaleString(undefined,{maximumFractionDigits:2});
+}
+['sal-e','sal-t','pr-x'].forEach(id => document.getElementById(id).addEventListener('input', updateOLS));
+updateOLS();
+
+const lgB0 = -5.30721006, lgB1 = 1.18107562;
+function sig(x) { return 1 / (1 + Math.exp(-(lgB0 + lgB1 * x))); }
+function updateLG() {
+  const x = +document.getElementById('lg-x').value, th = +document.getElementById('lg-th').value;
+  document.getElementById('lg-x-v').textContent = x.toFixed(1);
+  document.getElementById('lg-th-v').textContent = th.toFixed(2);
+  const z = lgB0 + lgB1 * x, p = sig(x), cls = p >= th ? 1 : 0;
+  document.getElementById('lg-z').textContent = z.toFixed(3);
+  document.getElementById('lg-p').textContent = p.toFixed(5);
+  document.getElementById('lg-cls').textContent = `Class ${cls}`;
+  document.getElementById('lg-cls-box').className = cls === 1 ? 'kpi good' : 'kpi warn';
+
+  const svg = document.getElementById('lg-svg'), W = 640, H = 190, padL = 46, padR = 24, padT = 18, padB = 30;
+  const xp = v => padL + ((v + 2) / 16) * (W - padL - padR), yp = v => H - padB - v * (H - padT - padB);
+  let pts = []; for (let v = -2; v <= 14; v += 0.15) pts.push(`${xp(v).toFixed(1)},${yp(sig(v)).toFixed(1)}`);
+  let h = `<line x1="${padL}" y1="${yp(th)}" x2="${W-padR}" y2="${yp(th)}" stroke="#c62828" stroke-dasharray="5 3" stroke-width="1.5"/>`;
+  h += `<text x="${padL+6}" y="${yp(th)-5}" font-size="9.5" fill="#c62828" font-weight="700">Threshold = ${th.toFixed(2)}</text>`;
+  h += `<polyline fill="none" stroke="#2b5b84" stroke-width="2.6" points="${pts.join(' ')}"/>`;
+  h += `<circle cx="${xp(x)}" cy="${yp(p)}" r="6" fill="${cls===1?'#2e7d5b':'#c62828'}" stroke="#fff" stroke-width="2"/>`;
+  h += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#534d44" stroke-width="1.4"/>`;
+  h += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#534d44" stroke-width="1.4"/>`;
+  for (let v = -2; v <= 14; v += 2) h += `<text x="${xp(v)}" y="${H-12}" text-anchor="middle" font-size="9.5" fill="#6b6358">${v}</text>`;
+  [0, 0.5, 1].forEach(v => h += `<text x="${padL-8}" y="${yp(v)+4}" text-anchor="end" font-size="9.5" fill="#6b6358">${v.toFixed(1)}</text>`);
+  svg.innerHTML = h;
+}
+['lg-x','lg-th'].forEach(id => document.getElementById(id).addEventListener('input', updateLG));
+updateLG();
+
+</script>
+</body>
+</html>
