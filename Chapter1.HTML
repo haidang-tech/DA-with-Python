@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 1: Business Analytics — Scrapbook Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --paper-bg: #fbf8f1;
+      --paper-dot: #dfd8c8;
+      --card-bg: #fffdf9;
+      --ink: #2b2b2b;
+      --ink-muted: #55524b;
+      --tape-mint: rgba(168, 224, 200, 0.72);
+      --tape-yellow: rgba(255, 232, 138, 0.78);
+      --tape-coral: rgba(255, 179, 171, 0.72);
+      --tape-blue: rgba(173, 216, 247, 0.74);
+      --tape-lavender: rgba(212, 189, 250, 0.72);
+      --sticky-yellow: #fff4b8;
+      --sticky-mint: #dff7eb;
+      --sticky-pink: #ffe1df;
+      --sticky-blue: #dff0ff;
+      --shadow: 0 6px 18px rgba(43, 43, 43, 0.08), 0 2px 4px rgba(43, 43, 43, 0.05);
+      --border-sketch: 2px solid #3a3731;
+      --radius-card: 6px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--ink);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.68;
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(var(--paper-dot) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    h1, h2, h3, h4, .hand-font {
+      font-family: 'Patrick Hand', 'Be Vietnam Pro', cursive;
+      letter-spacing: 0.2px;
+      margin-top: 0;
+    }
+
+    .script-accent {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Sticky Ribbon Navigation */
+    .toc-ribbon {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(251, 248, 241, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px dashed #c8bfa8;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toc-brand {
+      font-family: 'Caveat', cursive;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #2b2b2b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toc-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toc-links a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid #d5ccb7;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .toc-links a:hover {
+      background: var(--sticky-yellow);
+      transform: translateY(-2px);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    /* Hero / Scrapbook Cover */
+    .hero-card {
+      position: relative;
+      background: var(--card-bg);
+      border: var(--border-sketch);
+      border-radius: 8px;
+      padding: 36px 32px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 40px;
+      transform: rotate(-0.4deg);
+      transition: transform 0.25s ease;
+    }
+
+    .hero-card:hover { transform: rotate(0deg); }
+
+    .washi-tape {
+      position: absolute;
+      width: 130px;
+      height: 28px;
+      top: -14px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      opacity: 0.92;
+      z-index: 2;
+      border-left: 2px dashed rgba(255,255,255,0.65);
+      border-right: 2px dashed rgba(255,255,255,0.65);
+    }
+
+    .tape-left { left: 26px; background: var(--tape-yellow); transform: rotate(-4deg); }
+    .tape-right { right: 26px; background: var(--tape-mint); transform: rotate(3.5deg); }
+    .tape-center { left: 50%; transform: translateX(-50%) rotate(-1.5deg); background: var(--tape-blue); }
+    .tape-coral { left: 32px; background: var(--tape-coral); transform: rotate(-3deg); }
+    .tape-lavender { right: 32px; background: var(--tape-lavender); transform: rotate(2.5deg); }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--sticky-mint);
+      border: 1.5px solid #6ab091;
+      padding: 3px 12px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+
+    .hero-card h1 {
+      font-size: 2.55rem;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .mini-note {
+      background: var(--sticky-yellow);
+      padding: 14px 16px;
+      border-radius: 4px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      border-left: 4px solid #e0b93b;
+      font-size: 0.92rem;
+    }
+
+    .mini-note.blue {
+      background: var(--sticky-blue);
+      border-left-color: #4f94c9;
+    }
+
+    .mini-note.pink {
+      background: var(--sticky-pink);
+      border-left-color: #d9756d;
+    }
+
+    /* Section Paper Cards */
+    .section-card {
+      position: relative;
+      background: var(--card-bg);
+      border: var(--border-sketch);
+      border-radius: var(--radius-card);
+      padding: 30px 28px;
+      margin-bottom: 36px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.85rem;
+      border-bottom: 2px dashed #d5ccb7;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: var(--sticky-yellow);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.25rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Sticky Callouts */
+    .sticky-note {
+      position: relative;
+      padding: 16px 20px;
+      border-radius: 4px;
+      margin: 18px 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.07);
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .sticky-note::before {
+      content: "📌";
+      position: absolute;
+      top: -12px;
+      right: 16px;
+      font-size: 1.25rem;
+    }
+
+    .sticky-note.tip { background: var(--sticky-mint); border-left: 5px solid #48a07a; }
+    .sticky-note.warning { background: var(--sticky-pink); border-left: 5px solid #cf5c53; }
+    .sticky-note.note { background: var(--sticky-blue); border-left: 5px solid #3f84bd; }
+
+    .sticky-title {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* Tables styled as Ruled Notebook Cards */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0;
+      border: 1.5px solid #d5ccb7;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: #f3ede0;
+      font-family: 'Patrick Hand', 'Be Vietnam Pro', cursive;
+      font-size: 1.08rem;
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 2px solid #c5bba4;
+    }
+
+    td {
+      padding: 10px 13px;
+      border-bottom: 1px dashed #e2dac7;
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fcfaf4; }
+
+    /* Polaroid Grid */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin: 18px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 18px 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; margin: 18px 0; }
+
+    .polaroid {
+      background: #fff;
+      border: 1.5px solid #d8d0be;
+      border-radius: 5px;
+      padding: 16px 16px 18px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.06);
+      transition: transform 0.2s ease;
+    }
+
+    .polaroid.tilt-l { transform: rotate(-1deg); }
+    .polaroid.tilt-r { transform: rotate(1deg); }
+    .polaroid:hover { transform: rotate(0deg) translateY(-3px); }
+
+    .polaroid h4 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+      color: #1f1e1c;
+    }
+
+    /* Equation Box */
+    .equation-box {
+      background: #f8f4e8;
+      border: 2px dashed #9e937d;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: center;
+      color: #1e2a35;
+      overflow-x: auto;
+    }
+
+    /* Interactive Lab Cards */
+    .lab-card {
+      background: #fdfbf6;
+      border: 2px solid #2e6b8a;
+      border-radius: 8px;
+      padding: 20px 22px;
+      margin: 22px 0;
+      box-shadow: 0 6px 16px rgba(46, 107, 138, 0.08);
+    }
+
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .lab-badge {
+      background: #2e6b8a;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: #2e6b8a;
+      cursor: pointer;
+    }
+
+    .toggle-btn {
+      padding: 7px 14px;
+      border: 1.5px solid #2e6b8a;
+      border-radius: 6px;
+      background: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      color: #2e6b8a;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: #2e6b8a;
+      color: #fff;
+    }
+
+    .lab-output {
+      background: var(--sticky-blue);
+      border-radius: 6px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 1.5px solid #8ebfe6;
+    }
+
+    .lab-result-big {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #16415c;
+    }
+
+    .mermaid-box {
+      background: #fff;
+      border: 1.5px dashed #c8bfa8;
+      border-radius: 6px;
+      padding: 14px;
+      margin: 16px 0;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .tag-term {
+      background: #fff2b2;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    details {
+      background: #f9f6ee;
+      border: 1.5px solid #dcd3bf;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Patrick Hand', 'Be Vietnam Pro', cursive;
+      font-size: 1.12rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-top: 32px;
+    }
+
+    @media (max-width: 640px) {
+      .hero-card { padding: 28px 18px 22px; }
+      .hero-card h1 { font-size: 2rem; }
+      .section-card { padding: 22px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Table of Contents -->
+  <nav class="toc-ribbon">
+    <div class="toc-brand">📒 Chapter 1: Business Analytics</div>
+    <div class="toc-links">
+      <a href="#big-picture">1. Big Picture</a>
+      <a href="#core-concepts">2. Core & Decision Loop</a>
+      <a href="#three-pillars">3. Three Pillars</a>
+      <a href="#retail-apps">4. Retail Value Chain</a>
+      <a href="#execution">5. Execution & People</a>
+      <a href="#summary">6. Putting It Together</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Hero Cover -->
+    <header class="hero-card">
+      <div class="washi-tape tape-left"></div>
+      <div class="washi-tape tape-right"></div>
+      <span class="hero-badge">Scrapbook Study Guide • Vietnamese Mode</span>
+      <h1>Chapter 1: Business Analytics</h1>
+      <p style="font-size: 1.06rem; margin-bottom: 10px;">
+        <strong>Central question:</strong> Làm thế nào các tổ chức có thể chuyển hóa dữ liệu vận hành thô (<em>raw operational data</em>) thành các quyết định kinh doanh tối ưu mà vẫn tránh được thiên kiến nhận thức (<em>human cognitive biases</em>)?
+      </p>
+
+      <div class="hero-meta">
+        <div class="mini-note">
+          <strong>Kiến thức nền tảng (Prerequisites):</strong><br/>
+          Hoạt động kinh doanh cơ bản (doanh thu, chi phí, định giá) và đại số nền tảng (phương trình tuyến tính / <em>linear equations</em>).
+        </div>
+        <div class="mini-note blue">
+          <strong>Mục tiêu sau chương (Outcomes):</strong><br/>
+          • Phân biệt <em>Business Analytics</em>, <em>Business Analysis</em> và <em>Data Analytics</em>.<br/>
+          • Ánh xạ bài toán vào 4 giai đoạn ra quyết định.
+        </div>
+        <div class="mini-note pink">
+          <strong>Ứng dụng thực tế:</strong><br/>
+          • Chọn đúng <em>Descriptive</em>, <em>Predictive</em>, <em>Prescriptive</em>.<br/>
+          • Xác định trụ cột tổ chức, quy trình thực thi và bộ kỹ năng của nhà phân tích.
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1: The Big Picture -->
+    <section id="big-picture" class="section-card">
+      <div class="washi-tape tape-center"></div>
+      <h2 class="section-title"><span class="section-num">1</span> The Big Picture — Case Study: FreshMart</h2>
+      <p>
+        Hãy hình dung một chuỗi siêu thị khu vực tên là <strong>FreshMart</strong> có lượng khách ghé cửa hàng tăng đều nhưng biên lợi nhuận (<em>profit margins</em>) lại dậm chân tại chỗ. Trước đây, quản lý cửa hàng dựa vào trực giác và kinh nghiệm quá khứ — ví dụ như mặc định rằng giảm giá mạnh cuối tuần lúc nào cũng tăng lợi nhuận ròng. Tuy nhiên, trực giác rất dễ bị <span class="tag-term">cognitive biases</span> (thiên kiến nhận thức — các sai lệch hệ thống trong tư duy làm méo mó phán đoán), dẫn đến việc giảm giá tràn lan cả những món khách vẫn sẵn sàng mua nguyên giá.
+      </p>
+      <p>
+        Để giải quyết vấn đề, FreshMart chuyển sang <span class="tag-term">data-driven decision making (DDDM)</span>: thu thập dữ liệu, phân tích bằng các phương pháp thống kê và toán học, sau đó đưa ra hành động chiến lược dựa trên <em>insights</em> thay vì đoán mò.
+      </p>
+
+      <div class="mermaid-box">
+        <div class="mermaid">
+flowchart LR
+    A[Raw Business Data] --> B[Decision-Making Framework]
+    B --> C[Analytical Taxonomy]
+    C --> D[Retail Applications]
+    D --> E[Organizational & Individual Execution]
+    style A fill:#f9f9f9,stroke:#333,stroke-width:1px
+    style E fill:#e1f5fe,stroke:#0288d1,stroke-width:1px
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="polaroid tilt-l">
+          <h4>1. Core & Frameworks</h4>
+          Định nghĩa <em>Business Analytics</em>, so sánh các vai trò liền kề và nhúng dữ liệu vào vòng lặp 4 bước ra quyết định.
+        </div>
+        <div class="polaroid tilt-r">
+          <h4>2. Three Pillars</h4>
+          Đi từ hiểu quá khứ (<strong>Descriptive</strong>), đến dự báo tương lai (<strong>Predictive</strong>) và tối ưu hành động (<strong>Prescriptive</strong>).
+        </div>
+        <div class="polaroid tilt-l">
+          <h4>3. Retail Value Chain</h4>
+          Giải quyết bài toán thực tế như phân khúc khách hàng (<em>customer segmentation</em>) và bố trí quầy kệ (<em>store layout</em>).
+        </div>
+        <div class="polaroid tilt-r">
+          <h4>4. Execution & People</h4>
+          Hành trình 5 bước triển khai, 5 yếu tố thành công của tổ chức và bộ ba kỹ năng (<em>skill triad</em>) của analyst.
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Core Concepts & Decision-Making Framework -->
+    <section id="core-concepts" class="section-card">
+      <div class="washi-tape tape-coral"></div>
+      <h2 class="section-title"><span class="section-num">2</span> Core Concepts & Decision-Making Framework</h2>
+
+      <h3>2.1. Business Analytics vs. Adjacent Disciplines</h3>
+      <p>
+        <strong>Business Analytics (BA)</strong> là khoa học phân tích dữ liệu, rút ra kết luận có ý nghĩa và đưa ra quyết định kinh doanh hiệu quả. Bản chất của BA nằm ở <em>tính ứng dụng (application)</em>: dùng thống kê, mô hình toán (như <em>Bayesian networks</em>) và logic để dẫn dắt hoạch định tổ chức. Hai lĩnh vực liền kề hỗ trợ nó từ các góc độ khác nhau:
+      </p>
+      <ul>
+        <li><strong>Business Analysis:</strong> Tập trung xác định yêu cầu nghiệp vụ (<em>business requirements</em>), đặc tả chức năng, thiết kế quy trình, phân tích bên liên quan (<em>stakeholder analysis</em>) và <em>wireframes</em> (Visio, SharePoint, Jira) nhằm kết nối nhu cầu kinh doanh với giải pháp IT.</li>
+        <li><strong>Data Analytics:</strong> Tập trung đào sâu tập dữ liệu lớn để thu thập, làm sạch và xử lý dữ liệu thô, dùng thống kê phức tạp, thuật toán và cơ sở dữ liệu nhằm khám phá quy luật và chuyển hóa thành <em>insights</em> dễ hiểu.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Business Analytics</th>
+              <th>Data Analytics</th>
+              <th>Business Analysis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Key Focus</strong></td>
+              <td>Ý nghĩa kinh doanh của dữ liệu và các hành động chiến lược tương ứng.</td>
+              <td>Đào sâu các bộ dữ liệu lớn để phát hiện <em>patterns</em>, xu hướng và kiểm định giả thuyết.</td>
+              <td>Xác định nhu cầu nghiệp vụ, <em>functional specs</em> và quy trình vận hành (<em>process workflows</em>).</td>
+            </tr>
+            <tr>
+              <td><strong>Statement of Work (SOW)</strong></td>
+              <td>Dùng <em>data models</em> để ra quyết định chiến lược và truyền đạt tới các <em>stakeholders</em>.</td>
+              <td>Thu thập, xử lý và biến đổi dữ liệu thô thành <em>analytical insights</em> dễ tiếp thu.</td>
+              <td>Thực hiện <em>stakeholder analysis</em>, tạo <em>use cases</em>, <em>wireframes</em> và <em>process designs</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Core Requirements</strong></td>
+              <td>Kiến thức sâu rộng về ngành/domain kết hợp kỹ năng mô hình hóa phân tích.</td>
+              <td>Hiểu sâu về thống kê phức tạp, thuật toán và hệ quản trị cơ sở dữ liệu.</td>
+              <td>Kỹ năng khai thác yêu cầu (<em>requirement-elicitation</em>), viết tài liệu và mô hình hóa quy trình.</td>
+            </tr>
+            <tr>
+              <td><strong>Shared Overlap</strong></td>
+              <td><strong>SQL</strong> và tư duy dữ liệu nền tảng giúp nối liền yêu cầu kinh doanh với trích xuất kỹ thuật.</td>
+              <td><strong>SQL</strong>, Python/R, Data Warehousing, Toán học, Xác suất và <em>Business Intelligence</em>.</td>
+              <td><strong>SQL</strong> (truy vấn dữ liệu vận hành) cùng các công cụ tài liệu và quản lý <em>workflow</em>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.2. The Business Decision-Making Process (Herbert Simon)</h3>
+      <p>
+        Trong khoa học quản trị (do <strong>Herbert Simon</strong> đề xuất), quá trình ra quyết định lý trí tuân theo một vòng lặp gồm 4 giai đoạn có thể quay lui (<em>feedback loops</em>) bất cứ khi nào phát hiện thiếu thông tin hoặc sai lệch:
+      </p>
+
+      <div class="mermaid-box">
+        <div class="mermaid">
+flowchart TD
+    I{Intelligence<br/>What is the problem?} --> D{Design<br/>What are possible solutions?}
+    D --> C{Choice<br/>What is the best solution?}
+    C --> M{Implementation<br/>Is the solution working?}
+    D -.->|Redefine problem| I
+    C -.->|Generate new options| D
+    M -.->|Adjust selection| C
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="polaroid">
+          <h4>1. Intelligence (Problem Discovery)</h4>
+          Nhận diện, phát hiện và hiểu rõ vấn đề hoặc cơ hội. <em>Ví dụ FreshMart: log giao dịch cho thấy lượng mua lặp lại quý 3 giảm 12%.</em>
+        </div>
+        <div class="polaroid">
+          <h4>2. Design (Solution Discovery)</h4>
+          Đề xuất và phát triển các phương án khả thi. <em>FreshMart đưa ra 3 hướng: app tích điểm, coupon giảm giá có mục tiêu, hoặc tăng quảng cáo TV.</em>
+        </div>
+        <div class="polaroid">
+          <h4>3. Choice (Choosing Solutions)</h4>
+          Đánh giá các phương án theo mục tiêu và chọn cách tốt nhất. <em>Mô hình dự báo doanh số cho thấy targeted coupons mang lại lợi nhuận ròng cao nhất.</em>
+        </div>
+        <div class="polaroid">
+          <h4>4. Implementation (Solution Testing)</h4>
+          Triển khai thực tế và theo dõi hiệu suất liên tục. <em>FreshMart phát coupon cho 5,000 khách hàng thử nghiệm và đo tỷ lệ đổi mã (redemption rates).</em>
+        </div>
+      </div>
+
+      <div class="sticky-note tip">
+        <div class="sticky-title">Data as the New Oil 💡</div>
+        Cũng giống như dầu thô cần được tinh lọc trước khi chạy động cơ, dữ liệu thô chỉ có giá trị khi đi qua phân tích. <em>Business Analytics</em> hiệu quả tạo ra 5 kết quả cụ thể: <strong>smart decision making</strong>, <strong>deepened customer knowledge</strong>, <strong>accelerated ROI</strong>, <strong>aligned sales & marketing goals</strong>, và <strong>powered-up operational productivity</strong>.
+      </div>
+    </section>
+
+    <!-- Section 3: The Three Pillars -->
+    <section id="three-pillars" class="section-card">
+      <div class="washi-tape tape-lavender"></div>
+      <h2 class="section-title"><span class="section-num">3</span> The Three Pillars of Business Analytics</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Analytical Pillar</th>
+              <th>Core Questions Answered</th>
+              <th>Key Enablers & Techniques</th>
+              <th>Primary Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Descriptive Analytics</strong></td>
+              <td><em>What happened?</em><br/><em>What is happening?</em></td>
+              <td>Data queries, reports, descriptive statistics, dashboards, scorecards, data warehousing, data mining.</td>
+              <td>Xác định rõ ràng các vấn đề và cơ hội kinh doanh.</td>
+            </tr>
+            <tr>
+              <td><strong>Predictive Analytics</strong></td>
+              <td><em>What will happen?</em><br/><em>Why will it happen?</em></td>
+              <td>Linear regression, time series forecasting, data mining, text/web mining, Monte Carlo simulation.</td>
+              <td>Dự báo chính xác các sự kiện tương lai và tác động giữa các biến.</td>
+            </tr>
+            <tr>
+              <td><strong>Prescriptive Analytics</strong></td>
+              <td><em>What should I do?</em><br/><em>Why should I do it?</em></td>
+              <td>Optimization models, simulation optimization, rule-based decision modeling, expert systems.</td>
+              <td>Đề xuất quyết định và hành động tối ưu dưới các ràng buộc (<em>constraints</em>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.1. Descriptive Analytics: Understanding the Past and Present</h3>
+      <p>Gồm 5 công cụ nền tảng giúp FreshMart nắm chắc thực trạng vận hành trước khi dự báo tương lai:</p>
+      <ul>
+        <li><strong>Data Queries:</strong> Truy vấn có mục tiêu từ database (VD: lấy tất cả giao dịch cuối tuần trên <code>$100</code>).</li>
+        <li><strong>Reports & Descriptive Statistics:</strong> Tóm tắt có cấu trúc bằng <em>mean</em>, <em>median</em>, <em>variance</em>, và phân phối tần suất.</li>
+        <li><strong>Data Dashboards:</strong> Tập hợp bảng biểu, đồ thị tự cập nhật. Quản lý cấp công ty xem doanh số vùng và tồn kho toàn hệ thống; quản lý cửa hàng xem nhân sự ca trực và tồn kho quầy kệ.</li>
+        <li><strong>Balanced Scorecards:</strong> Khung quản trị chiến lược cân bằng 4 khía cạnh thay vì chỉ nhìn tài chính: <strong>Finance</strong>, <strong>Customer</strong>, <strong>Internal Processes</strong>, và <strong>Learning & Growth</strong>.</li>
+        <li><strong>Data Mining:</strong> Khai phá các quy luật ẩn trong tập dữ liệu lớn.</li>
+      </ul>
+
+      <div class="mermaid-box">
+        <div class="mermaid">
+flowchart TD
+    DM[Data Mining Tasks] --> P[Prediction<br/>Supervised Learning]
+    DM --> A[Association<br/>Unsupervised Learning]
+    DM --> S[Segmentation<br/>Unsupervised Learning]
+    P --> P1[Classification: Decision Trees, Neural Nets, SVM, kNN, Naive Bayes]
+    P --> P2[Regression: Linear/Nonlinear Regression, ANN, Regression Trees]
+    P --> P3[Time Series: Autoregressive, Exponential Smoothing, ARIMA]
+    A --> A1[Market-Basket: Apriori, Eclat, OneR, ZeroR]
+    A --> A2[Link Analysis: EM, Graph-Based Matching]
+    A --> A3[Sequence Analysis: Apriori, FP-Growth]
+    S --> S1[Clustering: K-means, EM]
+    S --> S2[Outlier Analysis: K-means, EM]
+        </div>
+      </div>
+
+      <div class="sticky-note warning">
+        <div class="sticky-title">Supervised vs. Unsupervised Data Mining</div>
+        <strong>Prediction</strong> sử dụng <strong>supervised learning</strong> (học có giám sát — huấn luyện trên dữ liệu đã biết sẵn biến mục tiêu như doanh số quá khứ). Ngược lại, <strong>Association</strong> và <strong>Segmentation</strong> sử dụng <strong>unsupervised learning</strong> (học không giám sát — tự tìm nhóm hoặc luật đồng xuất hiện trong dữ liệu chưa gán nhãn).
+      </div>
+
+      <h3>3.2. Predictive Analytics & Case Application 1 (Multiple Linear Regression)</h3>
+      <p>
+        FreshMart thu thập dữ liệu thử nghiệm trong 16 tuần trên 3 cửa hàng để đo tác động của giá bán (<em>Price</em>), mã giảm giá (<em>Coupon</em>: 0/1), và chi phí quảng cáo (<em>Advertising</em>) lên tổng sản lượng bán ra. Kết quả hồi quy OLS đạt độ phù hợp có ý nghĩa thống kê rất cao (<code>F = 198.15</code>, <code>Significance F = 1.75 × 10⁻¹⁰</code>).
+      </p>
+
+      <div class="equation-box">
+        Total Sales = 1105.55 + 56.18 × Price + 123.88 × Coupon + 5.24 × Advertising
+      </div>
+
+      <details>
+        <summary>Xem bảng hệ số hồi quy & mẫu dữ liệu gốc (ANOVA / OLS Summary)</summary>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Coefficient</th>
+                <th>Standard Error</th>
+                <th>t-Stat</th>
+                <th>p-Value</th>
+                <th>Lower 95%</th>
+                <th>Upper 95%</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Intercept</strong></td><td>1105.55</td><td>144.40</td><td>7.66</td><td>5.88 × 10⁻⁶</td><td>790.94</td><td>1420.17</td></tr>
+              <tr><td><strong>Price ($)</strong></td><td>56.18</td><td>21.32</td><td>2.63</td><td>0.0218</td><td>9.72</td><td>102.63</td></tr>
+              <tr><td><strong>Coupon (0,1)</strong></td><td>123.88</td><td>32.82</td><td>3.77</td><td>0.0027</td><td>52.36</td><td>195.39</td></tr>
+              <tr><td><strong>Advertising ($)</strong></td><td>5.24</td><td>0.22</td><td>23.94</td><td>1.69 × 10⁻¹¹</td><td>4.76</td><td>5.72</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.88rem; margin: 6px 0 0;">
+          <em>Kiểm chứng Tuần 1:</em> Price = $6.99, Coupon = 0, Advertising = $0 → Dự báo = <strong>1498.25 units</strong>. Thực tế (501 + 510 + 481) = <strong>1492 units</strong> (sai số / <em>residual error</em> chỉ <strong>6.25 units</strong>).
+        </p>
+      </details>
+
+      <!-- INTERACTIVE LAB 1: Multiple Linear Regression -->
+      <div class="lab-card" id="lab-regression">
+        <div class="lab-header">
+          <h4 style="margin:0; font-size:1.35rem;">🧪 Interactive Lab 1: Dự báo doanh số FreshMart</h4>
+          <span class="lab-badge">Multiple Linear Regression</span>
+        </div>
+        <div class="lab-controls">
+          <div class="control-group">
+            <label for="reg-price">Price ($) <span id="val-price">$6.99</span></label>
+            <input type="range" id="reg-price" min="5.49" max="7.59" step="0.05" value="6.99" />
+          </div>
+          <div class="control-group">
+            <label for="reg-ad">Advertising Spend ($) <span id="val-ad">$0</span></label>
+            <input type="range" id="reg-ad" min="0" max="200" step="10" value="0" />
+          </div>
+          <div class="control-group">
+            <label>Coupon Status</label>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="toggle-btn active" id="btn-coupon-0">0 (Không Coupon)</button>
+              <button type="button" class="toggle-btn" id="btn-coupon-1">1 (Có Coupon)</button>
+            </div>
+          </div>
+        </div>
+        <div class="lab-output">
+          <div>
+            <div style="font-size:0.85rem; font-weight:600; color:#2b5169;">Predicted Total Sales (3 cửa hàng)</div>
+            <div class="lab-result-big" id="reg-output">1,498.25 units</div>
+          </div>
+          <div style="font-size:0.88rem; color:#2b5169;" id="reg-note">
+            So với thực tế Tuần 1 (1,492 units): chênh lệch +6.25 units
+          </div>
+        </div>
+      </div>
+
+      <h4>Case Application 2: Modeling Competitive Uncertainty via Simulation</h4>
+      <p>Khi FreshMart tung chiến dịch giảm giá <code>-1%</code>, đối thủ có thể phản ứng bằng cách giữ nguyên giá (<code>0%</code>), giảm theo (<code>-1%</code>), hoặc cắt sâu hơn (<code>-1.5%</code>). <strong>Simulation</strong> mô hình hóa các kịch bản xác suất này để ước tính doanh thu tương ứng (<code>FR1</code>, <code>FR2</code>, <code>FR3</code>).</p>
+
+      <div class="mermaid-box">
+        <div class="mermaid">
+flowchart TD
+    A[Our Company Discount Campaign: -1%] --> B1[Competitor Response: 0%]
+    A --> B2[Competitor Response: -1%]
+    A --> B3[Competitor Response: -1.5%]
+    B1 --> C1[Forecast Revenue: FR1]
+    B2 --> C2[Forecast Revenue: FR2]
+    B3 --> C3[Forecast Revenue: FR3]
+        </div>
+      </div>
+
+      <h3>3.3. Prescriptive Analytics: Recommending the Best Action</h3>
+      <p>Đi xa hơn dự báo, <em>Prescriptive analytics</em> đề xuất hành động tối ưu qua 3 cơ chế: <strong>Rule-Based Models</strong> (quy tắc If-Then kết hợp dự báo), <strong>Optimization Models</strong> (tối đa lợi nhuận / tối thiểu chi phí dưới các ràng buộc), và <strong>Simulation Optimization</strong> (tối ưu trong môi trường bất định).</p>
+
+      <h4>Case Application 3: Make-vs.-Buy Cost Optimization</h4>
+      <p>Bộ phận bánh mì FreshMart cân nhắc tự sản xuất (<em>in-house</em>: chi phí cố định $50,000 + $125/mẻ) hay thuê ngoài (<em>outsource</em>: chi phí cố định $0 + $175/mẻ):</p>
+
+      <div class="equation-box">
+        TC_in-house(Q) = 50,000 + 125Q &nbsp;|&nbsp; TC_outsource(Q) = 175Q &nbsp;⇒&nbsp; Break-even Q = 1,000 batches
+      </div>
+
+      <!-- INTERACTIVE LAB 2: Make vs Buy -->
+      <div class="lab-card" id="lab-makebuy">
+        <div class="lab-header">
+          <h4 style="margin:0; font-size:1.35rem;">🧪 Interactive Lab 2: Quyết định Make vs. Buy</h4>
+          <span class="lab-badge">Cost Optimization</span>
+        </div>
+        <div class="control-group" style="margin-bottom:14px;">
+          <label for="mb-q">Sản lượng dự kiến Q (batches) <span id="val-q">1,000 batches</span></label>
+          <input type="range" id="mb-q" min="200" max="2000" step="50" value="1000" />
+        </div>
+        <div class="grid-3" style="margin: 10px 0 0;">
+          <div class="polaroid" style="padding:12px;">
+            <div style="font-size:0.82rem; color:#555;">In-House Cost</div>
+            <div style="font-size:1.35rem; font-weight:700;" id="mb-inhouse">$175,000</div>
+          </div>
+          <div class="polaroid" style="padding:12px;">
+            <div style="font-size:0.82rem; color:#555;">Outsource Cost</div>
+            <div style="font-size:1.35rem; font-weight:700;" id="mb-outsource">$175,000</div>
+          </div>
+          <div class="polaroid" style="padding:12px; background:var(--sticky-mint);" id="mb-decision-card">
+            <div style="font-size:0.82rem; color:#333;">Khuyến nghị tối ưu</div>
+            <div style="font-size:1.15rem; font-weight:700;" id="mb-decision">Hòa vốn (Break-even)</div>
+          </div>
+        </div>
+      </div>
+
+      <h4>Case Application 4: Multi-Criteria Broker Matching with Fuzzy Logic</h4>
+      <p>Khi chọn nhà cung cấp bán buôn với tiêu chí định tính/mờ (VD: <em>"giao hàng tầm 2 ngày"</em>), hệ thống <strong>Broker Matching Model</strong> xử lý qua 3 bước: (1) Phân loại yêu cầu thành <strong>hard constraints</strong>, <strong>soft constraints</strong> và <strong>fuzzy attributes</strong> (dùng hàm thành viên <code>μ(x) ∈ [0, 1]</code>); (2) Nhận báo giá cố định từ người bán; (3) Chạy thuật toán tối ưu đa tiêu chí để ghép cặp đạt độ hài lòng cao nhất.</p>
+    </section>
+
+    <!-- Section 4: Retail Value Chain -->
+    <section id="retail-apps" class="section-card">
+      <div class="washi-tape tape-left" style="background:var(--tape-mint);"></div>
+      <h2 class="section-title"><span class="section-num">4</span> Applied Business Analytics in the Retail Value Chain</h2>
+
+      <h3>4.1. Customer Segmentation via RFM & K-Means Clustering</h3>
+      <p>Đối xử giống nhau với mọi khách hàng sẽ gây lãng phí ngân sách marketing. FreshMart xây dựng quy trình phân khúc không giám sát (<em>unsupervised clustering pipeline</em>):</p>
+
+      <div class="mermaid-box">
+        <div class="mermaid">
+flowchart LR
+    D[Supermarket Sales Data] --> P1[RFM Feature Engineering]
+    P1 --> P2[Normalization]
+    P2 --> P3[Outlier Removal]
+    P3 --> C1[Elbow Method<br/>Select Optimal k]
+    C1 <--> C2[K-Means Clustering]
+    C2 --> C3[Data Visualization]
+    C3 --> R1[Customer Segments]
+    R1 --> R2[Data-Driven Marketing]
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>Data Preprocessing:</strong> Gom dữ liệu giao dịch theo <strong>RFM</strong> — <em>Recency</em> (số ngày từ lần mua cuối), <em>Frequency</em> (tổng số lần mua), <em>Monetary</em> (tổng chi tiêu). Thực hiện <strong>normalization</strong> để cân bằng thang đo và <strong>outlier removal</strong> để khách sỉ cực lớn không làm lệch tâm cụm.</li>
+        <li><strong>Clustering & Visualization:</strong> Dùng <strong>Elbow Method</strong> chọn số cụm <code>k</code> tối ưu, chạy <strong>K-Means clustering</strong> và trực quan hóa các nhóm khách.</li>
+        <li><strong>Business Value:</strong> Giao <em>đúng sản phẩm</em> cho <em>đúng khách hàng</em> vào <em>đúng thời điểm</em> với <em>chi phí hợp lý</em>.</li>
+      </ul>
+
+      <h3>4.2. Store Layout & Workforce Optimization</h3>
+      <div class="grid-2">
+        <div class="polaroid tilt-l">
+          <h4>🛒 Market-Basket Association Analysis</h4>
+          Áp dụng thuật toán <strong>Apriori</strong> / <strong>FP-Growth</strong> lên hóa đơn POS để tìm sản phẩm thường mua cùng nhau. Đặt hàng biên lợi nhuận cao cạnh hàng thiết yếu hoặc bố trí tách hợp lý để tăng lưu lượng qua kệ khuyến mãi.
+        </div>
+        <div class="polaroid tilt-r">
+          <h4>👥 Workforce Deployment</h4>
+          Kết hợp dữ liệu lưu lượng khách lịch sử (<em>foot-traffic</em>) với dự báo nhu cầu ngắn hạn để xếp ca thu ngân và nhân viên quầy vào giờ cao điểm, giảm thời gian chờ thanh toán.
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Execution, Organization & People -->
+    <section id="execution" class="section-card">
+      <div class="washi-tape tape-right" style="background:var(--tape-yellow);"></div>
+      <h2 class="section-title"><span class="section-num">5</span> Executing Analytics: Process, Organization & People</h2>
+
+      <h3>5.1. The Five-Step Analytics Journey</h3>
+      <div class="mermaid-box">
+        <div class="mermaid">
+flowchart LR
+    S1[1. Identify Business Questions] --> S2[2. Data Source]
+    S2 --> S3[3. Analyze Data]
+    S3 --> S4[4. Interpret & Visualize]
+    S4 --> S5[5. Influence Decision Making]
+        </div>
+      </div>
+      <ol>
+        <li><strong>Identify Business Questions:</strong> Xác định bài toán kinh doanh và lên kế hoạch phân tích.</li>
+        <li><strong>Data Source:</strong> Lập kế hoạch thu thập, nhận diện nguồn dữ liệu nội bộ/bên ngoài và kiểm tra chất lượng.</li>
+        <li><strong>Analyze Data:</strong> Thực hiện <strong>Exploratory Data Analysis (EDA)</strong>, làm sạch dữ liệu và chạy mô hình thống kê/ML.</li>
+        <li><strong>Interpret & Visualize:</strong> Chuyển kết quả kỹ thuật thành <em>actionable insights</em> dễ hiểu cho <em>non-technical stakeholders</em>.</li>
+        <li><strong>Influence Decision Making:</strong> Đề xuất hành động cụ thể và quản lý thay đổi (<em>change management</em>).</li>
+      </ol>
+
+      <h3>5.2. Five Pillars of Organizational Success</h3>
+      <div class="grid-3">
+        <div class="mini-note"><strong>1. Data-Driven Culture:</strong> Mọi cấp đồng thuận ra quyết định dựa trên bằng chứng dữ liệu.</div>
+        <div class="mini-note blue"><strong>2. Leadership Power:</strong> Quản lý nâng cao <em>analytical literacy</em> để đặt đúng câu hỏi.</div>
+        <div class="mini-note pink"><strong>3. Strategy & Roadmap:</strong> Mục tiêu kinh doanh rõ ràng cùng lộ trình triển khai theo giai đoạn.</div>
+        <div class="mini-note blue"><strong>4. Data Transparency:</strong> Xóa bỏ dữ liệu cô lập (<em>siloed data</em>) — <em>"Two half truths do not make a truth."</em></div>
+        <div class="mini-note"><strong>5. People, Infra & Tools:</strong> Đầu tư nhân sự giỏi, data warehouses, nền tảng BI và phần mềm phân tích.</div>
+      </div>
+
+      <h3>5.3. Individual Competencies: The Analyst Skill Triad</h3>
+      <div class="mermaid-box">
+        <div class="mermaid">
+graph TD
+    subgraph Skill_Triad [Business Analytics Skill & Knowledge Triad]
+        B[Business Domain Expertise<br/>Industry knowledge, critical thinking,<br/>problem solving, storytelling]
+        T[Technical Data Management<br/>EDA, wrangling, SQL, Excel,<br/>Spark, Hadoop, Power BI, Tableau, Python, R]
+        M[Applied Statistics & Math<br/>Descriptive/inferential stats, regression,<br/>ETS/ARIMA, Decision Trees, K-Means, kNN, Naive Bayes]
+        B --- T
+        T --- M
+        M --- B
+    end
+        </div>
+      </div>
+      <div class="sticky-note note">
+        <div class="sticky-title">4 Thái độ nền tảng (Foundational Attitudes)</div>
+        Đam mê dữ liệu & phân tích • Tinh thần tự học cao (<em>self-learning</em>) • Thái độ chủ động <em>"can-do"</em> trước dữ liệu thực tế lộn xộn • Kiên nhẫn khi tinh chỉnh mô hình lặp đi lặp lại.
+      </div>
+    </section>
+
+    <!-- Section 6: Putting It All Together -->
+    <section id="summary" class="section-card">
+      <div class="washi-tape tape-center" style="background:var(--tape-coral);"></div>
+      <h2 class="section-title"><span class="section-num">6</span> Putting It All Together — FreshMart End-to-End</h2>
+      <ol>
+        <li><strong>Intelligence & Descriptive Baseline:</strong> FreshMart trích xuất POS logs bằng <strong>SQL</strong>, xem <strong>Balanced Scorecard</strong> và <strong>Data Dashboards</strong> → phát hiện biên lợi nhuận giảm do khuyến mãi cuối tuần nhắm vào cả khách không nhạy cảm về giá.</li>
+        <li><strong>Design & Segmentation:</strong> Chuẩn hóa <strong>RFM</strong>, loại bỏ <em>outliers</em>, chạy <strong>K-Means clustering</strong> (chọn <code>k</code> bằng <strong>Elbow Method</strong>) để tách nhóm khách trung thành mua nguyên giá và nhóm săn giảm giá.</li>
+        <li><strong>Choice via Predictive & Prescriptive Modeling:</strong> Dùng <strong>multiple linear regression</strong> dự báo độ nhạy theo từng phân khúc, sau đó áp dụng <strong>optimization models</strong> để phát coupon đúng cho nhóm <em>bargain-hunter</em>.</li>
+        <li><strong>Implementation & Organizational Alignment:</strong> Nhờ dữ liệu minh bạch, lãnh đạo hiểu phân tích và đội ngũ giỏi cả <strong>Python/SQL</strong> lẫn <strong>business storytelling</strong>, quản lý cửa hàng triển khai mượt mà và theo dõi ROI thời gian thực.</li>
+      </ol>
+
+      <div class="sticky-note note">
+        <div class="sticky-title">Sources & Scope</div>
+        <em>Primary source:</em> Lecture 1: Business Analytics (Phân tích dữ liệu bằng Python, 2026); Camm et al. (<em>Business Analytics: Descriptive, Predictive, Prescriptive</em>); Le Dien Tuan et al. (CITA 2022).<br/>
+        <em>Additional sources:</em> Herbert A. Simon (<em>The New Science of Management Decision</em>); Kaplan & Norton (<em>Balanced Scorecard</em>).<br/>
+        <em>Limitations:</em> Các cài đặt Python cụ thể cho regression, K-Means và optimization sẽ được triển khai ở các chương tiếp theo.
+      </div>
+    </section>
+
+    <footer>
+      Scrapbook Study Guide • Chapter 1: Business Analytics • Self-contained HTML (Vietnamese Mode)
+    </footer>
+  </main>
+
+  <script>
+    // Initialize Mermaid diagrams
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Interactive Lab 1: Multiple Linear Regression
+    const priceInput = document.getElementById('reg-price');
+    const adInput = document.getElementById('reg-ad');
+    const btnC0 = document.getElementById('btn-coupon-0');
+    const btnC1 = document.getElementById('btn-coupon-1');
+    const valPrice = document.getElementById('val-price');
+    const valAd = document.getElementById('val-ad');
+    const regOutput = document.getElementById('reg-output');
+    const regNote = document.getElementById('reg-note');
+
+    let couponVal = 0;
+
+    function updateRegression() {
+      const p = parseFloat(priceInput.value);
+      const ad = parseFloat(adInput.value);
+      const pred = 1105.55 + (56.18 * p) + (123.88 * couponVal) + (5.24 * ad);
+
+      valPrice.textContent = '$' + p.toFixed(2);
+      valAd.textContent = '$' + ad.toFixed(0);
+      regOutput.textContent = pred.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' units';
+
+      if (Math.abs(p - 6.99) < 0.01 && ad === 0 && couponVal === 0) {
+        regNote.textContent = 'So với thực tế Tuần 1 (1,492 units): residual error = +6.25 units';
+      } else {
+        regNote.textContent = `Công thức: 1105.55 + 56.18(${p.toFixed(2)}) + 123.88(${couponVal}) + 5.24(${ad})`;
+      }
+    }
+
+    priceInput.addEventListener('input', updateRegression);
+    adInput.addEventListener('input', updateRegression);
+    btnC0.addEventListener('click', () => {
+      couponVal = 0;
+      btnC0.classList.add('active');
+      btnC1.classList.remove('active');
+      updateRegression();
+    });
+    btnC1.addEventListener('click', () => {
+      couponVal = 1;
+      btnC1.classList.add('active');
+      btnC0.classList.remove('active');
+      updateRegression();
+    });
+    updateRegression();
+
+    // Interactive Lab 2: Make vs. Buy Optimization
+    const mbQ = document.getElementById('mb-q');
+    const valQ = document.getElementById('val-q');
+    const mbInhouse = document.getElementById('mb-inhouse');
+    const mbOutsource = document.getElementById('mb-outsource');
+    const mbDecision = document.getElementById('mb-decision');
+    const mbCard = document.getElementById('mb-decision-card');
+
+    function updateMakeBuy() {
+      const q = parseInt(mbQ.value, 10);
+      const tcIn = 50000 + 125 * q;
+      const tcOut = 175 * q;
+
+      valQ.textContent = q.toLocaleString('en-US') + ' batches';
+      mbInhouse.textContent = '$' + tcIn.toLocaleString('en-US');
+      mbOutsource.textContent = '$' + tcOut.toLocaleString('en-US');
+
+      if (q < 1000) {
+        const diff = tcIn - tcOut;
+        mbDecision.textContent = `Outsource (tiết kiệm $${diff.toLocaleString('en-US')})`;
+        mbCard.style.background = '#dff0ff';
+      } else if (q > 1000) {
+        const diff = tcOut - tcIn;
+        mbDecision.textContent = `In-House (tiết kiệm $${diff.toLocaleString('en-US')})`;
+        mbCard.style.background = '#dff7eb';
+      } else {
+        mbDecision.textContent = 'Hòa vốn (Break-even)';
+        mbCard.style.background = '#fff4b8';
+      }
+    }
+
+    mbQ.addEventListener('input', updateMakeBuy);
+    updateMakeBuy();
+  </script>
+</body>
+</html>
