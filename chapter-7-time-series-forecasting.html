@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 7: Time-Series Analysis and Forecasting — Scrapbook Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Mali:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --paper: #fbf8f1;
+  --paper-alt: #f4efe4;
+  --card: #fffdf8;
+  --ink: #2b2b2b;
+  --ink-soft: #534d44;
+  --ink-muted: #787064;
+  --rule: #e2d9c8;
+  --grid-dot: rgba(120, 108, 88, 0.16);
+  --shadow-sm: 0 2px 6px rgba(62, 48, 28, 0.08);
+  --shadow-md: 0 8px 22px rgba(62, 48, 28, 0.11);
+  --shadow-lg: 0 14px 32px rgba(62, 48, 28, 0.14);
+
+  /* Soft Pastel Scrapbook Palette */
+  --butter: #fff4b8;
+  --butter-border: #e6d16a;
+  --mint: #dff6ea;
+  --mint-border: #82cca7;
+  --coral: #ffe4e1;
+  --coral-border: #e7968d;
+  --sky: #e0f2fe;
+  --sky-border: #7cc4fa;
+  --lavender: #efe9ff;
+  --lavender-border: #b39ddb;
+  --peach: #ffedd5;
+  --peach-border: #f0b175;
+
+  /* Chapter Accent (overridden per chapter) */
+  --accent: #3b82a6;
+  --accent-bg: #e0f2fe;
+  --accent-soft: #c7e6fa;
+  --accent-dark: #215774;
+
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.68;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px),
+    linear-gradient(to right, rgba(160, 145, 120, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px, 110px 110px;
+  overflow-x: hidden;
+}
+
+/* Reading Progress Bar */
+#progress-wrap {
+  position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+  background: rgba(200, 188, 165, 0.35); z-index: 1000;
+}
+#progress-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent), #e6a23c, #59b389);
+  transition: width 0.08s linear;
+}
+
+/* Sticky Navigation Ribbon */
+.ribbon-nav {
+  position: sticky; top: 4px; z-index: 900;
+  max-width: 1120px; margin: 0 auto;
+  padding: 0 14px;
+}
+.ribbon-inner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: thin;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px dashed var(--rule);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.ribbon-brand {
+  font-family: var(--font-hand);
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-dark);
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1.5px dashed var(--rule);
+  text-decoration: none;
+}
+.ribbon-links {
+  display: flex; align-items: center; gap: 5px; flex: 1;
+}
+.ribbon-links a {
+  font-size: 0.83rem; font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+}
+.ribbon-links a:hover, .ribbon-links a.active {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.ch-switcher {
+  display: flex; gap: 4px; margin-left: auto; padding-left: 8px;
+  border-left: 1.5px dashed var(--rule);
+}
+.ch-pill {
+  font-size: 0.74rem; font-weight: 600;
+  padding: 3px 7px; border-radius: 6px;
+  text-decoration: none; color: var(--ink-muted);
+  background: var(--paper-alt); border: 1px solid var(--rule);
+  transition: all 0.15s;
+}
+.ch-pill:hover { background: var(--butter); color: var(--ink); }
+.ch-pill.current {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+}
+
+/* Main Container */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 26px 18px 80px;
+}
+
+/* Hero / Chapter Cover (Polaroid Scrapbook Header) */
+.hero-sheet {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 44px 36px 34px;
+  margin: 18px 0 36px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-0.35deg);
+  transition: transform 0.25s ease;
+}
+.hero-sheet:hover { transform: rotate(0deg); }
+.hero-sheet::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom, transparent, transparent 31px, rgba(168, 194, 214, 0.22) 32px
+  );
+  opacity: 0.55;
+}
+.hero-content { position: relative; z-index: 1; }
+.badge-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.ch-stamp {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.05rem; letter-spacing: 0.04em;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 2px 12px;
+  transform: rotate(-1.5deg);
+}
+.lang-badge {
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--butter); color: #614f08;
+  border: 1px dashed var(--butter-border);
+  border-radius: 999px; padding: 3px 10px;
+}
+.hero-title {
+  font-family: var(--font-hand);
+  font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+  line-height: 1.15;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+.hero-subtitle {
+  font-size: 1.04rem;
+  color: var(--ink-soft);
+  max-width: 820px;
+  margin: 0 0 22px;
+}
+
+/* Washi Tape Decorations */
+.washi {
+  position: absolute; height: 26px; width: 118px;
+  border-radius: 3px;
+  opacity: 0.78;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border-left: 2px dotted rgba(255,255,255,0.65);
+  border-right: 2px dotted rgba(255,255,255,0.65);
+}
+.washi.top-left { top: -12px; left: 26px; transform: rotate(-6deg); }
+.washi.top-right { top: -12px; right: 28px; transform: rotate(5deg); }
+.washi.top-center { top: -13px; left: 50%; margin-left: -60px; transform: rotate(-2deg); }
+.washi.mint {
+  background: repeating-linear-gradient(45deg, rgba(130,204,167,0.75), rgba(130,204,167,0.75) 8px, rgba(200,240,219,0.8) 8px, rgba(200,240,219,0.8) 16px);
+}
+.washi.coral {
+  background: repeating-linear-gradient(-45deg, rgba(239,154,144,0.72), rgba(239,154,144,0.72) 8px, rgba(255,214,209,0.78) 8px, rgba(255,214,209,0.78) 16px);
+}
+.washi.sky {
+  background: repeating-linear-gradient(45deg, rgba(124,196,250,0.72), rgba(124,196,250,0.72) 10px, rgba(210,237,255,0.8) 10px, rgba(210,237,255,0.8) 20px);
+}
+.washi.butter {
+  background: repeating-linear-gradient(-45deg, rgba(238,214,102,0.76), rgba(238,214,102,0.76) 7px, rgba(255,246,196,0.82) 7px, rgba(255,246,196,0.82) 14px);
+}
+.washi.lavender {
+  background: repeating-linear-gradient(45deg, rgba(179,157,219,0.72), rgba(179,157,219,0.72) 8px, rgba(232,223,252,0.8) 8px, rgba(232,223,252,0.8) 16px);
+}
+.washi.peach {
+  background: repeating-linear-gradient(-45deg, rgba(240,177,117,0.72), rgba(240,177,117,0.72) 9px, rgba(255,233,210,0.8) 9px, rgba(255,233,210,0.8) 18px);
+}
+
+/* Sticky Notes / Callouts */
+.sticky {
+  position: relative;
+  border-radius: 6px 14px 10px 10px;
+  padding: 18px 22px 16px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticky:hover { transform: translateY(-2px) rotate(0deg) !important; box-shadow: var(--shadow-md); }
+.sticky::after {
+  content: "●";
+  position: absolute; top: 8px; right: 12px;
+  font-size: 13px; opacity: 0.45;
+}
+.sticky.abstract { background: var(--sky); border-left: 5px solid var(--sky-border); }
+.sticky.tip { background: var(--mint); border-left: 5px solid var(--mint-border); transform: rotate(0.35deg); }
+.sticky.warning { background: var(--coral); border-left: 5px solid var(--coral-border); transform: rotate(-0.35deg); }
+.sticky.example { background: var(--butter); border-left: 5px solid var(--butter-border); transform: rotate(0.25deg); }
+.sticky.note { background: var(--lavender); border-left: 5px solid var(--lavender-border); }
+.sticky.peach { background: var(--peach); border-left: 5px solid var(--peach-border); }
+
+.sticky-title {
+  font-family: var(--font-hand);
+  font-size: 1.24rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.sticky p:last-child, .sticky ul:last-child, .sticky ol:last-child { margin-bottom: 0; }
+
+/* Section Cards (Polaroid / Notebook Page) */
+.section-card {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  padding: 32px 32px 26px;
+  margin: 34px 0;
+  box-shadow: var(--shadow-md);
+}
+.section-header {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 2px dashed var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+.sec-num {
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  color: var(--accent-dark);
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft);
+  padding: 0px 12px;
+  border-radius: 10px;
+  transform: rotate(-2deg);
+  flex-shrink: 0;
+}
+h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+  margin: 0;
+  line-height: 1.2;
+  color: var(--ink);
+}
+h3 {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  margin: 26px 0 10px;
+  color: var(--accent-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+h3::before {
+  content: "";
+  display: inline-block; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 3px;
+  transform: rotate(45deg); flex-shrink: 0;
+}
+h4 {
+  font-size: 1.04rem; font-weight: 700;
+  margin: 18px 0 8px; color: var(--ink);
+}
+
+/* Marker Highlight */
+mark.hl {
+  background: linear-gradient(104deg, rgba(255,244,184,0) 0.9%, rgba(255,235,120,0.85) 2.4%, rgba(255,235,120,0.65) 94%, rgba(255,244,184,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-mint {
+  background: linear-gradient(104deg, rgba(190,242,216,0) 0.9%, rgba(169,235,202,0.85) 2.4%, rgba(169,235,202,0.6) 94%, rgba(190,242,216,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-sky {
+  background: linear-gradient(104deg, rgba(186,230,253,0) 0.9%, rgba(186,230,253,0.85) 2.4%, rgba(186,230,253,0.6) 94%, rgba(186,230,253,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+mark.hl-lav {
+  background: linear-gradient(104deg, rgba(221,214,254,0) 0.9%, rgba(221,214,254,0.88) 2.4%, rgba(221,214,254,0.65) 94%, rgba(221,214,254,0) 98%);
+  padding: 1px 5px; border-radius: 4px; color: inherit;
+}
+
+/* Polaroid Diagram Frame */
+.diagram-polaroid {
+  background: #fff;
+  border: 1.5px solid #dfd7c6;
+  border-radius: 10px;
+  padding: 16px 16px 12px;
+  margin: 20px 0;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  text-align: center;
+}
+.diagram-polaroid svg {
+  max-width: 100%; height: auto; display: block; margin: 0 auto;
+}
+.diagram-caption {
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  color: var(--ink-muted);
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #ebe3d3;
+}
+
+/* Ruled Notebook Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.92rem; text-align: left;
+}
+thead th {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-weight: 700;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--accent-soft);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px dashed #e6dfd0;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #fdfaf3; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fff9e6; }
+table.compact td, table.compact th { padding: 7px 10px; font-size: 0.86rem; }
+td.win-cell { background: var(--mint) !important; color: #196b45; font-weight: 700; }
+td.num-cell, th.num-cell { text-align: right; font-family: var(--font-mono); font-size: 0.87rem; }
+
+/* Code Blocks (Index Card Style) */
+.code-card {
+  margin: 18px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #2e3440;
+  box-shadow: var(--shadow-sm);
+  background: #1f2430;
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 14px;
+  background: #2b3242;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-bottom: 1px solid #3b4459;
+}
+.code-dots { display: flex; gap: 6px; align-items: center; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.code-dots .d1 { background: #f28b82; }
+.code-dots .d2 { background: #fdd663; }
+.code-dots .d3 { background: #81c995; }
+.copy-btn {
+  background: rgba(255,255,255,0.12);
+  color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.74rem; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+pre.code-body {
+  margin: 0; padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem; line-height: 1.58;
+  color: #e6edf3;
+}
+/* Lightweight Syntax Highlight */
+.tok-kw { color: #ffab70; font-weight: 600; }
+.tok-fn { color: #b392f0; }
+.tok-str { color: #9ecbff; }
+.tok-com { color: #7f8c9f; font-style: italic; }
+.tok-num { color: #79b8ff; }
+
+/* Inline Code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f0eadc;
+  color: #8c3420;
+  padding: 1.5px 5.5px;
+  border-radius: 5px;
+  border: 1px solid #e3dac6;
+}
+pre code { background: transparent; color: inherit; padding: 0; border: none; font-size: inherit; }
+
+/* Math Typography (100% offline crisp equations) */
+.math-box {
+  background: #faf6eb;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 14px 0;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.07rem;
+  color: #1f1f1f;
+  overflow-x: auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+}
+.math-box.stack { flex-direction: column; gap: 10px; }
+.math-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; }
+.math-inline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  padding: 0 2px;
+}
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15; font-size: 0.96em;
+}
+.frac > span:first-child {
+  border-bottom: 1.3px solid #2b2b2b; padding: 0 6px 2px;
+}
+.frac > span:last-child { padding: 2px 6px 0; }
+.sqrt {
+  display: inline-flex; align-items: stretch; vertical-align: middle;
+}
+.sqrt-rad {
+  font-size: 1.65em; line-height: 1; margin-right: 1px;
+  display: inline-flex; align-items: center;
+}
+.sqrt-body {
+  border-top: 1.4px solid #2b2b2b; padding: 3px 5px 0 4px;
+  display: inline-flex; align-items: center;
+}
+.sum-op {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; line-height: 1; margin: 0 3px; font-style: normal;
+}
+.sum-op .top, .sum-op .bot { font-size: 0.65em; font-family: Georgia, serif; }
+.sum-op .sym { font-size: 1.4em; line-height: 0.9; }
+
+/* Interactive Lab Panel */
+.lab-card {
+  position: relative;
+  background: linear-gradient(135deg, #fffef9 0%, #f5f4fc 100%);
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  padding: 24px 24px 22px;
+  margin: 26px 0;
+  box-shadow: var(--shadow-md);
+}
+.lab-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--accent-soft);
+}
+.lab-title {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--accent-dark);
+  margin: 0;
+}
+.lab-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--accent); color: #fff;
+  padding: 3px 9px; border-radius: 999px;
+}
+.lab-note {
+  font-size: 0.83rem; color: var(--ink-soft);
+  background: var(--butter); border: 1px dashed var(--butter-border);
+  border-radius: 8px; padding: 7px 12px; margin: 8px 0 14px;
+}
+.lab-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px; align-items: start;
+}
+.control-group {
+  background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 13px;
+}
+.control-group label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.84rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px;
+}
+.control-group label .val {
+  font-family: var(--font-mono); color: var(--accent-dark);
+  background: var(--accent-bg); padding: 1px 7px; border-radius: 6px; font-size: 0.82rem;
+}
+.control-group input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.control-group input[type=number], .control-group input[type=text], .control-group select {
+  width: 100%; padding: 6px 9px; border: 1.5px solid #d7cfc0; border-radius: 7px;
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink); background: #fffdf9;
+}
+.tbl-input {
+  width: 72px; padding: 4px 6px; text-align: right;
+  border: 1.5px solid #d7cfc0; border-radius: 6px;
+  font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink); background: #fffdf9;
+}
+.tbl-input:focus { outline: none; border-color: var(--accent); background: #f8f7ff; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 9px; border: 1.5px solid var(--accent-dark);
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 0.85rem;
+  font-family: var(--font-body); cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+.btn.secondary {
+  background: #fff; color: var(--accent-dark); border-color: var(--accent);
+}
+.btn.secondary:hover { background: var(--accent-bg); }
+.btn.secondary.active-tab {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+}
+.btn.sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+/* Month Pill Grid for Seasonal Dummy Lab */
+.month-pills {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px; margin: 12px 0;
+}
+.m-pill {
+  padding: 6px 4px; border-radius: 8px; border: 1.5px solid var(--rule);
+  background: #fff; color: var(--ink-soft); font-family: var(--font-mono);
+  font-size: 0.82rem; font-weight: 600; cursor: pointer; text-align: center;
+  transition: all 0.14s;
+}
+.m-pill:hover { background: var(--accent-bg); border-color: var(--accent); }
+.m-pill.active {
+  background: var(--accent); color: #fff; border-color: var(--accent-dark);
+  transform: translateY(-2px); box-shadow: var(--shadow-sm);
+}
+.m-pill.ref-pill { border-style: dashed; border-color: #c8b03e; }
+.m-pill.ref-pill.active { background: #8f7200; border-color: #6b5608; color: #fff; }
+
+.dummy-vec {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0;
+  font-family: var(--font-mono); font-size: 0.78rem;
+}
+.dv-chip {
+  padding: 4px 8px; border-radius: 6px; border: 1px solid var(--rule);
+  background: #faf7f0; color: var(--ink-muted);
+}
+.dv-chip.on {
+  background: var(--mint); border-color: var(--mint-border);
+  color: #196b45; font-weight: 700; transform: scale(1.06);
+}
+
+/* Lab Tabs */
+.lab-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+  border-bottom: 1.5px dashed var(--rule); padding-bottom: 10px;
+}
+.lab-pane { display: none; }
+.lab-pane.active { display: block; }
+
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.kpi {
+  background: #fff; border: 1.5px solid var(--rule); border-radius: 10px;
+  padding: 10px 12px; text-align: center;
+}
+.kpi .k-label { font-size: 0.75rem; color: var(--ink-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .k-val { font-family: var(--font-mono); font-size: 1.18rem; font-weight: 700; color: var(--accent-dark); margin-top: 3px; }
+.kpi.good { background: var(--mint); border-color: var(--mint-border); }
+.kpi.good .k-val { color: #196b45; }
+.kpi.warn { background: var(--coral); border-color: var(--coral-border); }
+.kpi.warn .k-val { color: #9c2b23; }
+.kpi.hi { background: var(--butter); border-color: var(--butter-border); }
+.kpi.hi .k-val { color: #745b00; }
+
+/* Card Grids & Step Strips */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 14px 0; }
+.mini-card {
+  background: #fffdf8; border: 1.5px solid var(--rule); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow-sm);
+}
+.mini-card h4 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--font-hand); font-size: 1.2rem; }
+.mini-card p { margin: 0; font-size: 0.92rem; }
+
+.step-list { counter-reset: st; list-style: none; padding: 0; margin: 14px 0; }
+.step-list li {
+  counter-increment: st;
+  position: relative; padding: 10px 14px 10px 46px;
+  margin-bottom: 10px;
+  background: #fffdf8; border: 1px solid var(--rule); border-radius: 10px;
+}
+.step-list li::before {
+  content: counter(st);
+  position: absolute; left: 12px; top: 10px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-family: var(--font-hand); font-size: 1.05rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Weight bar strip */
+.w-strip {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  align-items: end; height: 100px; padding: 10px 12px 6px;
+  background: #fff; border: 1px solid var(--rule); border-radius: 10px; margin: 10px 0;
+}
+.w-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.w-bar { width: 100%; max-width: 44px; border-radius: 5px 5px 0 0; transition: height 0.2s; min-height: 2px; }
+.w-pct { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; color: var(--ink-soft); }
+.w-lag { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-muted); }
+
+/* Collapsible Details */
+details.scrap-fold {
+  background: #faf6ec;
+  border: 1.5px dashed #d3c6ab;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 14px 0;
+}
+details.scrap-fold summary {
+  cursor: pointer; font-weight: 700; color: var(--accent-dark);
+  font-family: var(--font-hand); font-size: 1.15rem;
+  list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.scrap-fold summary::before { content: "▸"; transition: transform 0.2s; }
+details.scrap-fold[open] summary::before { transform: rotate(90deg); }
+details.scrap-fold .fold-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #dfd5c2; }
+
+/* Quiz Widget */
+.quiz-box {
+  background: var(--paper-alt); border: 1.5px dashed var(--rule);
+  border-radius: 12px; padding: 14px 18px; margin: 16px 0;
+}
+.quiz-q { font-weight: 700; margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  text-align: left; background: #fff; border: 1.5px solid #ddd3bf;
+  border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.9rem; color: var(--ink);
+  transition: all 0.15s;
+}
+.quiz-opt:hover { background: var(--accent-bg); border-color: var(--accent); }
+.quiz-opt.correct { background: var(--mint); border-color: var(--mint-border); font-weight: 600; }
+.quiz-opt.wrong { background: var(--coral); border-color: var(--coral-border); }
+.quiz-feedback { font-size: 0.87rem; margin-top: 8px; font-style: italic; color: var(--ink-soft); }
+
+/* Chapter Footer Nav */
+.chapter-footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  margin-top: 40px; padding: 18px 24px;
+  background: var(--card); border: 1.5px dashed var(--rule); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-link {
+  text-decoration: none; color: var(--accent-dark); font-weight: 600;
+  font-family: var(--font-hand); font-size: 1.2rem;
+  padding: 6px 14px; border-radius: 10px; background: var(--accent-bg);
+  border: 1.5px solid var(--accent-soft); transition: all 0.15s;
+}
+.nav-link:hover { background: var(--accent); color: #fff; }
+.footer-note { font-size: 0.84rem; color: var(--ink-muted); text-align: center; margin-top: 18px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .hero-sheet, .section-card { padding: 24px 18px 20px; }
+  .hero-sheet { transform: none; }
+  .ch-switcher { display: none; }
+  .lab-card { padding: 16px 14px; }
+  .tbl-input { width: 58px; font-size: 0.8rem; }
+}
+@media print {
+  .ribbon-nav, #progress-wrap, .btn, .copy-btn { display: none !important; }
+  body { background: #fff; }
+  .section-card, .hero-sheet { box-shadow: none; break-inside: avoid; }
+}
+
+/* Chapter 7 Accent Palette — Deep Slate Indigo */
+:root {
+  --accent: #56539c;
+  --accent-bg: #ecebfa;
+  --accent-soft: #cac6ed;
+  --accent-dark: #33306d;
+}
+</style>
+</head>
+<body>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<nav class="ribbon-nav" aria-label="Chapter Navigation">
+  <div class="ribbon-inner">
+    <a class="ribbon-brand" href="#top">📓 Ch 7</a>
+    <div class="ribbon-links">
+      <a href="#sec-1">1. Big Picture</a>
+      <a href="#sec-2">2. Accuracy</a>
+      <a href="#sec-3">3. Smoothing</a>
+      <a href="#sec-4">4. Linear Trend</a>
+      <a href="#sec-5">5. ARIMA</a>
+      <a href="#sec-6">6. Seasonality</a>
+      <a href="#sec-7">7. Tổng kết</a>
+    </div>
+    <div class="ch-switcher">
+      <a class="ch-pill" href="chapter-1-business-analytics.html" title="Business Analytics">Ch 1</a>
+      <a class="ch-pill" href="chapter-2-numpy.html" title="NumPy">Ch 2</a>
+      <a class="ch-pill" href="chapter-3-pandas.html" title="Pandas">Ch 3</a>
+      <a class="ch-pill" href="chapter-4-data-preprocessing.html" title="Data Preprocessing">Ch 4</a>
+      <a class="ch-pill" href="chapter-5-tests-of-hypothesis.html" title="Tests of Hypothesis">Ch 5</a>
+      <a class="ch-pill" href="chapter-6-data-mining-regression.html" title="Data Mining & Regression">Ch 6</a>
+      <a class="ch-pill current" href="chapter-7-time-series-forecasting.html" title="Time-Series & Forecasting">Ch 7</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page" id="top">
+  <header class="hero-sheet">
+    <div class="washi top-left lavender"></div>
+    <div class="washi top-right peach"></div>
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="ch-stamp">Chapter 7 / 7</span>
+        <span class="lang-badge">🇻🇳 Việt hóa • Giữ từ chuyên ngành</span>
+      </div>
+      <h1 class="hero-title">Time-Series Analysis and Forecasting</h1>
+      <p class="hero-subtitle">Mô hình hóa dữ liệu tuần tự phụ thuộc thời gian: làm mượt nhiễu, kiểm định tính dừng, nắm bắt tự tương quan với ARIMA, dự báo mùa vụ và đánh giá độ chính xác mô hình.</p>
+
+      <div class="sticky abstract">
+        <div class="sticky-title">📌 Chapter Overview — Tổng quan chương</div>
+        <p><b>Central question (Câu hỏi trọng tâm):</b> Làm thế nào để mô hình hóa các quan sát tuần tự phụ thuộc vào thời gian nhằm làm mượt nhiễu ngắn hạn (<i>short-term noise</i>), kiểm định tính dừng (<i>stationarity</i>), nắm bắt tự tương quan (<i>autocorrelation</i>) và chu kỳ mùa vụ (<i>seasonal cycles</i>), đồng thời đánh giá chính xác các mô hình dự báo cạnh tranh nhau?</p>
+        <p><b>You should already know (Kiến thức nền):</b> Hồi quy tuyến tính đơn và bội bằng <b>OLS</b> (<i>Ordinary Least Squares</i>), mã hóa biến giả (<i>dummy variable encoding</i>) cho biến phân loại, sai số <b>RMSE</b>, kiểm định giả thuyết (<i>p-values</i>), cùng nền tảng <b>Pandas</b> / <b>Matplotlib</b> từ Chương 5 và 6.</p>
+        <p><b>By the end, you can (Mục tiêu đầu ra):</b></p>
+        <ul>
+          <li>Đánh giá và so sánh các mô hình dự báo bằng <b>MAD</b>, <b>SSE</b>, <b>MSE</b>, <b>RMSE</b> và <b>MAPE</b>.</li>
+          <li>Làm mượt dao động chuỗi thời gian và tạo dự báo ngắn hạn với <b>Moving Averages</b> (<code>rolling</code>) và <b>Exponential Smoothing</b> (<code>ewm</code>).</li>
+          <li>Mô hình hóa xu hướng tăng trưởng tuyến tính dài hạn bằng <b>Linear Trend Regression</b> và chẩn đoán vì sao hồi quy xu hướng đơn giản thất bại khi dữ liệu có <i>serial correlation</i> (tương quan chuỗi) mạnh.</li>
+          <li>Kiểm tra tính dừng bằng kiểm định <b>Augmented Dickey-Fuller (ADF)</b>, lấy sai phân (<i>differencing</i>, bậc <i>d</i>), đọc biểu đồ <b>ACF</b> và <b>PACF</b> để chọn (<i>p, d, q</i>), và khớp mô hình <b>ARIMA</b> (<code>statsmodels</code> &amp; <code>pmdarima</code>).</li>
+          <li>Dự báo chuỗi thời gian có <b>Seasonality</b> (tính mùa vụ) định kỳ bằng hồi quy bội với <b>k − 1</b> biến giả mùa vụ (<i>seasonal dummy variables</i>).</li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: BIG PICTURE -->
+  <section class="section-card" id="sec-1">
+    <div class="washi top-center mint"></div>
+    <div class="section-header">
+      <span class="sec-num">01</span>
+      <h2>The Big Picture — Bức tranh toàn cảnh</h2>
+    </div>
+    <p>Ở Chương 6, ta xây dựng các mô hình hồi quy và phân loại cho dữ liệu cắt ngang (<i>cross-sectional data</i>), nơi thứ tự các dòng không ảnh hưởng đến kết quả — ví dụ dự đoán doanh thu cửa hàng từ diện tích hay lương nhân viên từ số năm kinh nghiệm. Ngược lại, <mark class="hl-lav">time-series data</mark> (<i>dữ liệu chuỗi thời gian</i>) hoàn toàn khác biệt: các quan sát <span class="math-inline">Y<sub>1</sub>, Y<sub>2</sub>, …, Y<sub>t</sub></span> được ghi nhận tuần tự theo thời gian, nghĩa là <b>giá trị quá khứ, xu hướng (<i>trends</i>) và chu kỳ lịch lặp lại (<i>recurring calendar seasons</i>) tác động trực tiếp đến giá trị tương lai</b>.</p>
+    <p>Việc lựa chọn phương pháp dự báo đúng phụ thuộc vào thành phần cấu trúc chi phối chuỗi lịch sử:</p>
+
+    <div class="diagram-polaroid">
+      <svg viewBox="0 0 880 300" width="860" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+        <defs>
+          <marker id="arrTS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#56539c"/>
+          </marker>
+        </defs>
+        <!-- Root -->
+        <rect x="315" y="8" width="250" height="44" rx="10" fill="#ecebfa" stroke="#56539c" stroke-width="2.2"/>
+        <text x="440" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#33306d">Historical Time Series (Yₜ)</text>
+        <text x="440" y="43" text-anchor="middle" font-size="10" fill="#534d44">Chuỗi quan sát tuần tự theo thời gian</text>
+
+        <line x1="440" y1="52" x2="440" y2="70" stroke="#56539c" stroke-width="1.8" marker-end="url(#arrTS)"/>
+
+        <!-- Decision Diamond -->
+        <polygon points="440,72 560,96 440,120 320,96" fill="#fff4b8" stroke="#c8b03e" stroke-width="2"/>
+        <text x="440" y="100" text-anchor="middle" font-size="11.5" font-weight="700" fill="#614f08">What pattern dominates?</text>
+
+        <!-- Branch Lines from Decision -->
+        <path d="M 320 96 L 118 96 L 118 140" fill="none" stroke="#56539c" stroke-width="1.7" marker-end="url(#arrTS)"/>
+        <path d="M 380 108 L 330 140" fill="none" stroke="#56539c" stroke-width="1.7" marker-end="url(#arrTS)"/>
+        <path d="M 500 108 L 548 140" fill="none" stroke="#56539c" stroke-width="1.7" marker-end="url(#arrTS)"/>
+        <path d="M 560 96 L 760 96 L 760 140" fill="none" stroke="#56539c" stroke-width="1.7" marker-end="url(#arrTS)"/>
+
+        <!-- Branch labels -->
+        <text x="200" y="89" text-anchor="middle" font-size="9.5" fill="#534d44" font-weight="600">Irregular / Noisy</text>
+        <text x="328" y="128" text-anchor="end" font-size="9.5" fill="#534d44" font-weight="600">Long-Term Growth</text>
+        <text x="556" y="128" text-anchor="start" font-size="9.5" fill="#534d44" font-weight="600">Autocorr / Non-Stationary</text>
+        <text x="678" y="89" text-anchor="middle" font-size="9.5" fill="#534d44" font-weight="600">Calendar Cycles</text>
+
+        <!-- Col 1: Smoothing -->
+        <rect x="14" y="142" width="208" height="36" rx="9" fill="#dff6ea" stroke="#5ca981" stroke-width="1.8"/>
+        <text x="118" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c5c3b">Smoothing Methods</text>
+
+        <line x1="68" y1="178" x2="68" y2="191" stroke="#5ca981" stroke-width="1.5"/>
+        <line x1="168" y1="178" x2="168" y2="191" stroke="#5ca981" stroke-width="1.5"/>
+        <rect x="10" y="191" width="104" height="44" rx="7" fill="#f6fdf9" stroke="#82cca7"/>
+        <text x="62" y="209" text-anchor="middle" font-size="10" font-weight="700" fill="#1c5c3b">Moving Avg MA(L)</text>
+        <text x="62" y="224" text-anchor="middle" font-size="8.8" fill="#534d44">Equal weights / L</text>
+
+        <rect x="122" y="191" width="104" height="44" rx="7" fill="#f6fdf9" stroke="#82cca7"/>
+        <text x="174" y="209" text-anchor="middle" font-size="10" font-weight="700" fill="#1c5c3b">Exp. Smooth EMA</text>
+        <text x="174" y="224" text-anchor="middle" font-size="8.8" fill="#534d44">Decay weights W</text>
+
+        <!-- Col 2: Linear Trend -->
+        <rect x="242" y="142" width="186" height="93" rx="9" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="1.8"/>
+        <text x="335" y="169" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b556a">Linear Trend Reg.</text>
+        <text x="335" y="191" text-anchor="middle" font-size="10.8" fill="#2b2b2b" font-family="Georgia, serif">Ŷₜ = b₀ + b₁ · Time</text>
+        <text x="335" y="213" text-anchor="middle" font-size="9.5" fill="#534d44">OLS theo chỉ số thời gian</text>
+        <text x="335" y="226" text-anchor="middle" font-size="9" fill="#6b6358">X = 0, 1, 2, …, n − 1</text>
+
+        <!-- Col 3: ARIMA -->
+        <rect x="448" y="142" width="194" height="93" rx="9" fill="#ecebfa" stroke="#56539c" stroke-width="1.8"/>
+        <text x="545" y="169" text-anchor="middle" font-size="11.5" font-weight="700" fill="#33306d">ARIMA(p, d, q)</text>
+        <text x="545" y="190" text-anchor="middle" font-size="9.8" fill="#2b2b2b">Differencing (d) +</text>
+        <text x="545" y="206" text-anchor="middle" font-size="9.8" fill="#2b2b2b">AR lags (p) + MA errors (q)</text>
+        <text x="545" y="224" text-anchor="middle" font-size="9" fill="#534d44">ADF • ACF/PACF • AIC</text>
+
+        <!-- Col 4: Seasonal -->
+        <rect x="662" y="142" width="204" height="93" rx="9" fill="#ffedd5" stroke="#d99450" stroke-width="1.8"/>
+        <text x="764" y="169" text-anchor="middle" font-size="11.5" font-weight="700" fill="#82460c">Seasonal Models</text>
+        <text x="764" y="190" text-anchor="middle" font-size="9.8" fill="#2b2b2b">Multiple Regression với</text>
+        <text x="764" y="206" text-anchor="middle" font-size="9.8" fill="#2b2b2b">k − 1 Dummy Variables</text>
+        <text x="764" y="224" text-anchor="middle" font-size="9" fill="#534d44">hoặc Holt-Winters</text>
+
+        <!-- Merge arrows to Evaluation -->
+        <path d="M 118 235 L 118 250 L 290 250" fill="none" stroke="#56539c" stroke-width="1.6"/>
+        <path d="M 335 235 L 335 250" fill="none" stroke="#56539c" stroke-width="1.6"/>
+        <path d="M 545 235 L 545 250" fill="none" stroke="#56539c" stroke-width="1.6"/>
+        <path d="M 764 235 L 764 250 L 590 250" fill="none" stroke="#56539c" stroke-width="1.6"/>
+        <line x1="290" y1="250" x2="290" y2="250" stroke="#56539c" stroke-width="1.6"/>
+        <line x1="440" y1="235" x2="440" y2="235"/>
+        <path d="M 290 250 L 440 250 L 590 250" fill="none" stroke="#56539c" stroke-width="1.6"/>
+        <line x1="440" y1="250" x2="440" y2="258" stroke="#56539c" stroke-width="1.8" marker-end="url(#arrTS)"/>
+
+        <!-- Bottom Evaluation Box -->
+        <rect x="235" y="260" width="410" height="36" rx="10" fill="#ffe4e1" stroke="#d97d73" stroke-width="2"/>
+        <text x="440" y="282" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8f2d24">Evaluate Forecast Accuracy: MAD • SSE • MSE • RMSE • MAPE</text>
+      </svg>
+      <div class="diagram-caption">Hình 7.1: Sơ đồ lựa chọn phương pháp dự báo theo cấu trúc chuỗi thời gian lịch sử</div>
+    </div>
+
+    <ol class="step-list">
+      <li><b>Forecast Accuracy &amp; Model Selection (Section 7.1):</b> Đo lường sai số dự báo ngoài mẫu (<i>out-of-sample</i>) bằng <code>MAD</code>, <code>SSE</code>, <code>MSE</code>, <code>RMSE</code> và <code>MAPE</code>.</li>
+      <li><b>Smoothing Techniques (Sections 7.2 – 7.3):</b> Lọc nhiễu bất thường bằng <i>Simple Moving Averages</i> và <i>Exponential Smoothing</i>.</li>
+      <li><b>Linear Trend Regression (Section 7.4):</b> Khớp đường thẳng xu hướng theo chỉ số thời gian mã hóa (<span class="math-inline">t = 0, 1, 2, …</span>).</li>
+      <li><b>ARIMA Modeling (Section 7.5):</b> Kiểm định tính dừng qua <i>Augmented Dickey-Fuller (ADF)</i>, lấy sai phân (<i>d</i>), đọc đồ thị <i>ACF/PACF</i> và khớp <code>ARIMA(p, d, q)</code>.</li>
+      <li><b>Forecasting with Seasonality (Section 7.6):</b> Nắm bắt mẫu hình lặp lại theo tháng/quý bằng <span class="math-inline">k − 1</span> <i>seasonal dummy variables</i> trong hồi quy bội.</li>
+    </ol>
+  </section>
+
+  <!-- SECTION 2: FORECAST ACCURACY -->
+  <section class="section-card" id="sec-2">
+    <div class="washi top-left butter"></div>
+    <div class="section-header">
+      <span class="sec-num">02</span>
+      <h2>Forecast Accuracy and Model Selection</h2>
+    </div>
+    <p>Vì nhiều mô hình dự báo khác nhau có thể khớp trên cùng một chuỗi lịch sử, ta chọn mô hình tốt nhất bằng cách giữ lại một cửa sổ kiểm định (<i>validation / holdout window</i>), tạo dự báo <span class="math-inline">F<sub>t</sub></span> đối chiếu với giá trị thực tế <span class="math-inline">y<sub>t</sub></span> (hoặc <span class="math-inline">A<sub>t</sub></span>), và tính các thước đo sai số qua <span class="math-inline">n</span> kỳ dự báo:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Accuracy Metric</th>
+            <th>Formula</th>
+            <th>Key Characteristics &amp; When to Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Mean Absolute Deviation (MAD)</b><br><small>(Độ lệch tuyệt đối trung bình)</small></td>
+            <td style="white-space:nowrap;">
+              <span class="math-inline" style="font-style:normal;">MAD =
+                <span class="frac">
+                  <span><span class="sum-op"><span class="top">n</span><span class="sym">∑</span><span class="bot">t=1</span></span> |<i>y<sub>t</sub></i> − <i>F<sub>t</sub></i>|</span>
+                  <span><i>n</i></span>
+                </span>
+              </span>
+            </td>
+            <td>Đo độ lớn sai số trung bình theo đơn vị gốc; xử lý mọi sai số một cách tuyến tính. Dùng khi không muốn các ngoại lệ (<i>outliers</i>) lớn chi phối việc chọn mô hình.</td>
+          </tr>
+          <tr>
+            <td><b>Sum of Squared Errors (SSE)</b><br><small>(Tổng bình phương sai số)</small></td>
+            <td style="white-space:nowrap;">
+              <span class="math-inline" style="font-style:normal;">SSE =
+                <span class="sum-op"><span class="top">n</span><span class="sym">∑</span><span class="bot">t=1</span></span> (<i>y<sub>t</sub></i> − <i>F<sub>t</sub></i>)<sup>2</sup>
+              </span>
+            </td>
+            <td>Phạt rất nặng các sai số lớn nhờ phép bình phương. <mark class="hl">Chọn SSE khi việc tránh dù chỉ một vài sai số lớn là tối quan trọng.</mark></td>
+          </tr>
+          <tr>
+            <td><b>Mean Squared Error (MSE)</b><br><small>(Sai số bình phương trung bình)</small></td>
+            <td style="white-space:nowrap;">
+              <span class="math-inline" style="font-style:normal;">MSE =
+                <span class="frac">
+                  <span><span class="sum-op"><span class="top">n</span><span class="sym">∑</span><span class="bot">i=1</span></span> (<i>A<sub>i</sub></i> − <i>F<sub>i</sub></i>)<sup>2</sup></span>
+                  <span><i>n</i></span>
+                </span>
+              </span>
+            </td>
+            <td>Giá trị trung bình của bình phương sai số dự báo (<span class="math-inline">SSE / n</span>).</td>
+          </tr>
+          <tr>
+            <td><b>Root Mean Squared Error (RMSE)</b><br><small>(Căn bậc hai MSE)</small></td>
+            <td style="white-space:nowrap;">
+              <span class="math-inline" style="font-style:normal;">RMSE =
+                <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">
+                  <span class="frac">
+                    <span><span class="sum-op"><span class="top">n</span><span class="sym">∑</span><span class="bot">i=1</span></span> (<i>A<sub>i</sub></i> − <i>F<sub>i</sub></i>)<sup>2</sup></span>
+                    <span><i>n</i></span>
+                  </span>
+                </span></span>
+              </span>
+            </td>
+            <td>Căn bậc hai của <b>MSE</b>; đưa sai số về lại đơn vị đo gốc trong khi vẫn phạt nặng các lỗi lớn.</td>
+          </tr>
+          <tr>
+            <td><b>Mean Absolute Percentage Error (MAPE)</b><br><small>(Sai số phần trăm tuyệt đối TB)</small></td>
+            <td style="white-space:nowrap;">
+              <span class="math-inline" style="font-style:normal;">MAPE =
+                <span class="frac">
+                  <span><span class="sum-op"><span class="top">n</span><span class="sym">∑</span><span class="bot">i=1</span></span>
+                    <span style="font-size:1.25em;">|</span><span class="frac"><span><i>A<sub>i</sub></i> − <i>F<sub>i</sub></i></span><span><i>A<sub>i</sub></i></span></span><span style="font-size:1.25em;">|</span>
+                  </span>
+                  <span><i>n</i></span>
+                </span> × 100
+              </span>
+            </td>
+            <td>Sai số phần trăm không phụ thuộc thang đo (<i>scale-independent</i>); hữu ích khi so sánh độ chính xác giữa các chuỗi có quy mô khác nhau.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sticky example">
+      <div class="sticky-title">📝 Worked Example 1: Comparing Three Forecasting Models (1991–1994)</div>
+      <p>Ba mô hình được huấn luyện trên dữ liệu năm (1963–1990) và đánh giá trên <span class="math-inline">n = 4</span> năm kiểm định (<i>holdout years</i>):</p>
+      <div class="table-wrap" style="margin:12px 0;">
+        <table class="compact">
+          <thead>
+            <tr><th>Year</th><th class="num-cell">Actual (y<sub>t</sub>)</th><th class="num-cell">Model 1 (F<sub>1</sub>)</th><th class="num-cell">Model 2 (F<sub>2</sub>)</th><th class="num-cell">Model 3 (F<sub>3</sub>)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>1991</b></td><td class="num-cell">129</td><td class="num-cell">118</td><td class="num-cell">136</td><td class="num-cell">130</td></tr>
+            <tr><td><b>1992</b></td><td class="num-cell">142</td><td class="num-cell">148</td><td class="num-cell">141</td><td class="num-cell">146</td></tr>
+            <tr><td><b>1993</b></td><td class="num-cell">156</td><td class="num-cell">158</td><td class="num-cell">150</td><td class="num-cell">170</td></tr>
+            <tr><td><b>1994</b></td><td class="num-cell">183</td><td class="num-cell">175</td><td class="num-cell">163</td><td class="num-cell">180</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><b>Model 1:</b> Errors = <code>[11, -6, -2, 8]</code> ⇒ <b>MAD</b> = (11 + 6 + 2 + 8) / 4 = <b>6.75</b>, &nbsp; <b>SSE</b> = 11² + (−6)² + (−2)² + 8² = <b>225</b>.</li>
+        <li><b>Model 2:</b> Errors = <code>[-7, 1, 6, 20]</code> ⇒ <b>MAD</b> = (7 + 1 + 6 + 20) / 4 = <b>8.50</b>, &nbsp; <b>SSE</b> = (−7)² + 1² + 6² + 20² = <b>486</b>.</li>
+        <li><b>Model 3:</b> Errors = <code>[-1, -4, -14, 3]</code> ⇒ <b>MAD</b> = (1 + 4 + 14 + 3) / 4 = <b>5.50</b>, &nbsp; <b>SSE</b> = (−1)² + (−4)² + (−14)² + 3² = <b>222</b>.</li>
+      </ul>
+      <p style="margin-top:8px;"><b>Decision:</b> <b>Model 3</b> đạt cả <b>MAD</b> thấp nhất (<code>5.50</code>) lẫn <b>SSE</b> thấp nhất (<code>222</code>) — cũng thắng luôn trên <code>MSE (55.50)</code>, <code>RMSE (7.45)</code> và <code>MAPE (3.55%)</code> — nên là mô hình tốt nhất.</p>
+    </div>
+
+    <div class="lab-card" id="lab-ch7-acc">
+      <div class="lab-header">
+        <h4 class="lab-title">🧪 Interactive Lab 1: Forecast Accuracy Comparator</h4>
+        <span class="lab-badge">Live Error Metrics</span>
+      </div>
+      <p style="font-size:0.9rem;margin-top:0;">Chỉnh sửa trực tiếp các ô <code>Actual</code> và <code>Forecast</code> bên dưới để so sánh 5 thước đo sai số, hoặc bấm preset <b>Thử 1 lỗi lớn</b> để thấy rõ tình huống <b>MAD</b> và <b>SSE</b> chọn 2 mô hình khác nhau!</p>
+      <div class="btn-row">
+        <button class="btn sm secondary" onclick="setAccPreset('lecture')">Dữ liệu gốc bài giảng (1991–1994)</button>
+        <button class="btn sm secondary" onclick="setAccPreset('outlier')">🔥 Thử 1 lỗi lớn (Outlier: MAD ≠ SSE!)</button>
+      </div>
+      <div class="table-wrap" style="margin:12px 0;">
+        <table class="compact">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th class="num-cell">Actual (y<sub>t</sub>)</th>
+              <th class="num-cell">Model 1 (F<sub>1</sub>)</th>
+              <th class="num-cell">Model 2 (F<sub>2</sub>)</th>
+              <th class="num-cell">Model 3 (F<sub>3</sub>)</th>
+            </tr>
+          </thead>
+          <tbody id="acc-inputs"></tbody>
+        </table>
+      </div>
+      <div class="diagram-polaroid" style="margin:12px 0;">
+        <svg id="acc-svg" viewBox="0 0 640 215" width="620" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="diagram-caption">Biểu đồ cột so sánh Actual với dự báo của 3 mô hình qua từng năm</div>
+      </div>
+      <div class="table-wrap" style="margin:12px 0;">
+        <table class="compact">
+          <thead>
+            <tr><th>Metric (ô xanh lá = tốt nhất)</th><th class="num-cell">Model 1</th><th class="num-cell">Model 2</th><th class="num-cell">Model 3</th></tr>
+          </thead>
+          <tbody id="acc-results"></tbody>
+        </table>
+      </div>
+      <div class="kpi-row" id="acc-summary"></div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">🎯 Self-check: Trong chuỗi cung ứng thuốc cấp cứu, sai lệch 1–2 đơn vị không sao nhưng lệch 20 đơn vị một lần sẽ gây thảm họa. Nên ưu tiên tiêu chí nào để chọn mô hình?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'MAD coi mọi sai số theo tỷ lệ tuyến tính nên một lỗi lớn dễ bị trung bình hóa cùng các lỗi nhỏ.')">MAD (Mean Absolute Deviation)</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'Vì SSE bình phương sai số (yₜ − Fₜ)², một sai số lớn như 20 sẽ bị phạt gấp 400 lần sai số 1 — lý tưởng khi cần tránh tuyệt đối lỗi lớn.')">SSE (Sum of Squared Errors) hoặc RMSE</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'MAPE giúp so sánh giữa các chuỗi khác thang đo nhưng vẫn dùng trị tuyệt đối, không phạt theo bình phương.')">MAPE (Mean Absolute Percentage Error)</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SMOOTHING METHODS -->
+  <section class="section-card" id="sec-3">
+    <div class="washi top-right sky"></div>
+    <div class="section-header">
+      <span class="sec-num">03</span>
+      <h2>Smoothing Methods: Moving Average &amp; Exponential Smoothing</h2>
+    </div>
+
+    <h3>3.1. Moving Average (MA) — Trung bình trượt</h3>
+    <p>Phương pháp <mark class="hl-mint">Moving Average</mark> làm mượt các gai nhiễu ngắn hạn bằng cách tính trung bình cộng trượt qua một cửa sổ cố định có độ dài <span class="math-inline">L</span> (với chuỗi theo năm, <span class="math-inline">L</span> thường được chọn là <b>số lẻ</b> như <span class="math-inline">L = 3</span> hoặc <span class="math-inline">L = 5</span>):</p>
+    <div class="math-box">
+      <span class="math-inline" style="font-style:normal;">MA(3)<sub>1</sub> = <span class="frac"><span><i>Y</i><sub>1</sub> + <i>Y</i><sub>2</sub> + <i>Y</i><sub>3</sub></span><span>3</span></span></span>
+      <span style="color:var(--ink-muted);">&nbsp;,&nbsp;&nbsp;</span>
+      <span class="math-inline" style="font-style:normal;">MA(3)<sub>2</sub> = <span class="frac"><span><i>Y</i><sub>2</sub> + <i>Y</i><sub>3</sub> + <i>Y</i><sub>4</sub></span><span>3</span></span></span>
+      <span style="color:var(--ink-muted);">&nbsp;,&nbsp;&nbsp;…</span>
+    </div>
+    <ul>
+      <li><b>Trade-off (Đánh đổi):</b> Giá trị <span class="math-inline">L</span> càng lớn thì đường xu hướng càng mượt, nhưng làm mất <span class="math-inline">L − 1</span> quan sát đầu tiên (<code>NaN</code>) và phản ứng chậm hơn trước các bước nhảy mức nền thực sự (<i>genuine level shifts</i>).</li>
+    </ul>
+
+    <h3>3.2. Simple Exponential Smoothing (EMA) — Làm mượt mũ đơn giản</h3>
+    <p>Khác với trung bình trượt gán trọng số <b>bằng nhau</b> (<span class="math-inline">1/L</span>) cho <span class="math-inline">L</span> quan sát gần nhất rồi bỏ đột ngột các quan sát cũ hơn, <mark class="hl-sky">Exponential Smoothing</mark> tính trung bình có trọng số của <i>toàn bộ</i> quá khứ với trọng số <b>giảm theo hàm mũ</b> — ưu tiên cao nhất cho quan sát gần nhất:</p>
+    <div class="math-box">
+      <span class="math-inline" style="font-style:normal;"><i>E<sub>t</sub></i> = <i>W Y<sub>t</sub></i> + (1 − <i>W</i>) <i>E</i><sub><i>t</i>−1</sub></span>
+      <span style="color:var(--ink-muted);">&nbsp;&nbsp;|&nbsp;&nbsp;với&nbsp;</span>
+      <span class="math-inline" style="font-style:normal;"><i>E</i><sub>1</sub> = <i>Y</i><sub>1</sub></span>
+      <span style="color:var(--ink-muted);">&nbsp;và&nbsp;</span>
+      <span class="math-inline" style="font-style:normal;">0 &lt; <i>W</i> &lt; 1</span>
+    </div>
+    <div class="grid-2">
+      <div class="mini-card" style="border-top:4px solid #56539c;">
+        <h4>W gần 0 (ví dụ W = 0.2)</h4>
+        <p>Ký hiệu khác là <span class="math-inline">α</span>. Làm mượt mạnh (<i>heavy smoothing</i>); triệt tiêu nhiễu chu kỳ và nhiễu bất thường tốt, ưu tiên quán tính lịch sử.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid #d97757;">
+        <h4>W gần 1 (ví dụ W = 0.8)</h4>
+        <p>Phản ứng rất nhanh với biến động mới nhất; phù hợp khi cần độ nhạy cao cho dự báo ngắn hạn (<i>short-term responsiveness</i>).</p>
+      </div>
+    </div>
+    <p style="margin-top:10px;"><b>Multi-step Forecast (Dự báo nhiều bước):</b> Với mọi chân trời tương lai <span class="math-inline">k ≥ 1</span>, dự báo phẳng (<i>flat forecast</i>) từ kỳ <span class="math-inline">t</span> là <span class="math-inline">Ŷ<sub>t+k</sub> = E<sub>t</sub></span>.</p>
+
+    <div class="diagram-polaroid">
+      <svg viewBox="0 0 760 190" width="740" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+        <!-- Left: MA(3) equal weights -->
+        <text x="178" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c5c3b">MA(3): Equal Weights, Abrupt Cutoff</text>
+        <line x1="40" y1="145" x2="320" y2="145" stroke="#534d44" stroke-width="1.5"/>
+        <line x1="40" y1="42" x2="40" y2="145" stroke="#534d44" stroke-width="1.5"/>
+        <!-- 3 bars of 33.3% -->
+        <rect x="54" y="65" width="36" height="80" rx="4" fill="#82cca7" stroke="#3f8f68"/>
+        <rect x="98" y="65" width="36" height="80" rx="4" fill="#82cca7" stroke="#3f8f68"/>
+        <rect x="142" y="65" width="36" height="80" rx="4" fill="#82cca7" stroke="#3f8f68"/>
+        <rect x="186" y="142" width="36" height="3" fill="#ddd"/>
+        <rect x="230" y="142" width="36" height="3" fill="#ddd"/>
+        <rect x="274" y="142" width="36" height="3" fill="#ddd"/>
+        <g font-size="9.5" text-anchor="middle" fill="#1c5c3b" font-weight="600">
+          <text x="72" y="59">33%</text><text x="116" y="59">33%</text><text x="160" y="59">33%</text>
+          <text x="204" y="137" fill="#999">0%</text><text x="248" y="137" fill="#999">0%</text><text x="292" y="137" fill="#999">0%</text>
+        </g>
+        <g font-size="9.5" text-anchor="middle" fill="#534d44">
+          <text x="72" y="160">t</text><text x="116" y="160">t−1</text><text x="160" y="160">t−2</text>
+          <text x="204" y="160">t−3</text><text x="248" y="160">t−4</text><text x="292" y="160">t−5</text>
+        </g>
+        <text x="178" y="180" text-anchor="middle" font-size="9.8" fill="#6b6358">Rớt đột ngột về 0 ngoài cửa sổ L = 3</text>
+
+        <!-- Divider -->
+        <line x1="380" y1="20" x2="380" y2="176" stroke="#d9d0be" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+        <!-- Right: EMA decaying weights (W=0.4 visual) -->
+        <text x="568" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#33306d">EMA (ví dụ W = 0.4): Exponential Decay</text>
+        <line x1="430" y1="145" x2="710" y2="145" stroke="#534d44" stroke-width="1.5"/>
+        <line x1="430" y1="42" x2="430" y2="145" stroke="#534d44" stroke-width="1.5"/>
+        <!-- 40%, 24%, 14.4%, 8.64%, 5.18%, 3.11% scaled max=96px at 40% -->
+        <rect x="444" y="49" width="36" height="96" rx="4" fill="#7f7ac9" stroke="#33306d"/>
+        <rect x="488" y="87" width="36" height="58" rx="4" fill="#9a96d6" stroke="#56539c"/>
+        <rect x="532" y="110" width="36" height="35" rx="4" fill="#b4b1e3" stroke="#56539c"/>
+        <rect x="576" y="124" width="36" height="21" rx="4" fill="#cac8ec" stroke="#7c78b8"/>
+        <rect x="620" y="133" width="36" height="12" rx="4" fill="#dcDAF3" stroke="#9996c9"/>
+        <rect x="664" y="138" width="36" height="7" rx="4" fill="#ecebfa" stroke="#b4b1e3"/>
+        <path d="M 462 49 Q 535 108 682 138" fill="none" stroke="#d97757" stroke-width="2" stroke-dasharray="4 3"/>
+        <g font-size="9.2" text-anchor="middle" fill="#33306d" font-weight="600">
+          <text x="462" y="44">40%</text><text x="506" y="82">24%</text><text x="550" y="105">14.4%</text>
+          <text x="594" y="119">8.6%</text><text x="638" y="128">5.2%</text><text x="682" y="133">3.1%</text>
+        </g>
+        <g font-size="9.5" text-anchor="middle" fill="#534d44">
+          <text x="462" y="160">t</text><text x="506" y="160">t−1</text><text x="550" y="160">t−2</text>
+          <text x="594" y="160">t−3</text><text x="638" y="160">t−4</text><text x="682" y="160">t−5</text>
+        </g>
+        <text x="568" y="180" text-anchor="middle" font-size="9.8" fill="#6b6358">Trọng số giảm dần: W, W(1−W), W(1−W)², … (mọi quá khứ)</text>
+      </svg>
+      <div class="diagram-caption">Hình 7.2: So sánh phân bổ trọng số quá khứ giữa Moving Average và Exponential Smoothing</div>
+    </div>
+
+    <div class="sticky example">
+      <div class="sticky-title">🏡 Worked Example 2: 3-Year Moving Average vs. Exponential Smoothing (W = 0.2)</div>
+      <p>Theo dõi hồ sơ xây dựng nhà ở đơn lập của John giai đoạn 1994–1999:</p>
+      <div class="table-wrap" style="margin:12px 0;">
+        <table class="compact">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th class="num-cell">Units (Y<sub>t</sub>)</th>
+              <th class="num-cell">3-Year Moving Avg (3MA)</th>
+              <th class="num-cell">Exp. Smoothing (E<sub>t</sub>, W = 0.2)</th>
+              <th class="num-cell">One-Step Forecast (F<sub>t</sub> = E<sub>t−1</sub>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>1994</b></td><td class="num-cell">2</td><td class="num-cell"><code>NaN</code></td><td class="num-cell"><b>2.000</b></td><td class="num-cell"><code>NA</code></td></tr>
+            <tr><td><b>1995</b></td><td class="num-cell">5</td><td class="num-cell"><code>NaN</code></td><td class="num-cell">(0.2)(5)+(0.8)(2) = <b>2.600</b></td><td class="num-cell">2.000</td></tr>
+            <tr><td><b>1996</b></td><td class="num-cell">2</td><td class="num-cell">(2+5+2)/3 = <b>3.000</b></td><td class="num-cell">(0.2)(2)+(0.8)(2.6) = <b>2.480</b></td><td class="num-cell">2.600</td></tr>
+            <tr><td><b>1997</b></td><td class="num-cell">2</td><td class="num-cell">(5+2+2)/3 = <b>3.000</b></td><td class="num-cell">(0.2)(2)+(0.8)(2.48) = <b>2.384</b></td><td class="num-cell">2.480</td></tr>
+            <tr><td><b>1998</b></td><td class="num-cell">7</td><td class="num-cell">(2+2+7)/3 = <b>3.667</b></td><td class="num-cell">(0.2)(7)+(0.8)(2.384) = <b>3.307</b></td><td class="num-cell">2.384</td></tr>
+            <tr><td><b>1999</b></td><td class="num-cell">6</td><td class="num-cell">(2+7+6)/3 = <b>5.000</b></td><td class="num-cell">(0.2)(6)+(0.8)(3.307) = <b>3.846</b></td><td class="num-cell">3.307</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="scrap-fold">
+        <summary>💡 Mẹo kỹ thuật Pandas: vì sao phải có adjust=False?</summary>
+        <div class="fold-body">
+          <p style="margin:0;">Trong <code>pandas</code>, hàm <code>.ewm(alpha=0.2, adjust=False).mean()</code> áp dụng chính xác công thức đệ quy <span class="math-inline">E<sub>t</sub> = W·Y<sub>t</sub> + (1−W)·E<sub>t−1</sub></span> với điều kiện khởi tạo <span class="math-inline">E<sub>1</sub> = Y<sub>1</sub></span>. Nếu để mặc định <code>adjust=True</code>, Pandas sẽ chia chuẩn hóa lại tổng trọng số hữu hạn ở các kỳ đầu, cho ra kết quả hơi khác bảng tính tay.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="lab-card" id="lab-ch7-smooth">
+      <div class="lab-header">
+        <h4 class="lab-title">📈 Interactive Lab 2: Live Smoothing Sandbox (MA(L) vs. EMA(W))</h4>
+        <span class="lab-badge">Real-Time Curves</span>
+      </div>
+      <div class="lab-grid">
+        <div class="control-group">
+          <label>Moving Avg Window L <span class="val" id="sm-l-v">L = 3</span></label>
+          <input type="range" id="sm-l" min="2" max="5" step="1" value="3">
+        </div>
+        <div class="control-group">
+          <label>Smoothing Constant W (α) <span class="val" id="sm-w-v">W = 0.20</span></label>
+          <input type="range" id="sm-w" min="0.05" max="0.95" step="0.05" value="0.20">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn sm secondary" onclick="setSmoothPreset(3, 0.20)">Gốc bài giảng (L=3, W=0.2)</button>
+        <button class="btn sm secondary" onclick="setSmoothPreset(3, 0.80)">Nhạy ngắn hạn (L=3, W=0.8)</button>
+        <button class="btn sm secondary" onclick="setSmoothPreset(5, 0.15)">Siêu mượt (L=5, W=0.15)</button>
+        <button class="btn sm secondary" onclick="resetSmoothData()">Khôi phục Units gốc</button>
+      </div>
+
+      <div style="font-size:0.83rem;font-weight:600;color:var(--ink-soft);margin-top:8px;">Tùy chỉnh nhanh Units (1994–1999):</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px;" id="sm-unit-inputs"></div>
+
+      <div class="diagram-polaroid" style="margin:12px 0;">
+        <svg id="sm-svg" viewBox="0 0 660 235" width="640" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="diagram-caption">Đường thực tế (Units), MA(L), EMA(W) và dự báo phẳng tương lai Ŷ₂₀₀₀ = Ŷ₂₀₀₁ = E₁₉₉₉</div>
+      </div>
+
+      <div style="font-size:0.83rem;font-weight:600;color:var(--ink-soft);">Trọng số suy giảm thực tế của EMA(W) qua các độ trễ (lag 0 → lag 5):</div>
+      <div class="w-strip" id="sm-w-strip"></div>
+
+      <div class="table-wrap" style="margin:12px 0;">
+        <table class="compact">
+          <thead>
+            <tr>
+              <th>Year</th><th class="num-cell">Units</th>
+              <th class="num-cell" id="sm-ma-th">3MA</th>
+              <th class="num-cell">EMA (E<sub>t</sub>)</th>
+              <th class="num-cell">Forecast F<sub>t</sub> = E<sub>t−1</sub></th>
+              <th class="num-cell">|y<sub>t</sub> − F<sub>t</sub>|</th>
+            </tr>
+          </thead>
+          <tbody id="sm-tbody"></tbody>
+        </table>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi hi"><div class="k-label">Flat Forecast Ŷ<sub>2000+k</sub></div><div class="k-val" id="sm-f2000">3.846</div></div>
+        <div class="kpi"><div class="k-label">EMA MAD (1995–99)</div><div class="k-val" id="sm-mad">—</div></div>
+        <div class="kpi"><div class="k-label">EMA RMSE (1995–99)</div><div class="k-val" id="sm-rmse">—</div></div>
+        <div class="kpi"><div class="k-label">Mất dữ liệu MA(L)</div><div class="k-val" id="sm-nan">2 dòng đầu</div></div>
+      </div>
+    </div>
+
+    <h4>Python Implementation (<code>pandas</code>)</h4>
+    <div class="code-card">
+      <div class="code-bar">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span>&nbsp;&nbsp;smoothing_ma_ema.py</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+      </div>
+      <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+df = pd.<span class="tok-fn">DataFrame</span>({
+    <span class="tok-str">'Year'</span>: [<span class="tok-num">1994</span>, <span class="tok-num">1995</span>, <span class="tok-num">1996</span>, <span class="tok-num">1997</span>, <span class="tok-num">1998</span>, <span class="tok-num">1999</span>],
+    <span class="tok-str">'Units'</span>: [<span class="tok-num">2</span>, <span class="tok-num">5</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">7</span>, <span class="tok-num">6</span>]
+}).<span class="tok-fn">set_index</span>(<span class="tok-str">'Year'</span>)
+
+<span class="tok-com"># 1. 3-period Moving Average</span>
+df[<span class="tok-str">'3MA'</span>] = df[<span class="tok-str">'Units'</span>].<span class="tok-fn">rolling</span>(<span class="tok-num">3</span>).<span class="tok-fn">mean</span>()
+
+<span class="tok-com"># 2. Exponential Moving Average with smoothing weight alpha = 0.2</span>
+df[<span class="tok-str">'EMA'</span>] = df[<span class="tok-str">'Units'</span>].<span class="tok-fn">ewm</span>(alpha=<span class="tok-num">0.2</span>, adjust=<span class="tok-kw">False</span>).<span class="tok-fn">mean</span>()
+
+<span class="tok-fn">print</span>(df)
+df.<span class="tok-fn">plot</span>(title=<span class="tok-str">'Units vs. 3MA and Exponential Smoothing'</span>)
+plt.<span class="tok-fn">show</span>()</code></pre>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">🎯 Self-check: Trong Simple Exponential Smoothing, chọn hằng số W = 0.8 (thay vì W = 0.2) sẽ gây hiệu ứng gì?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'Đó là đặc điểm khi W gần 0 (như W = 0.2), vì trọng số (1 − W) dành cho quá khứ lên tới 0.8.')">Làm mượt rất mạnh và bỏ qua các thay đổi gần đây.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'W = 0.8 đặt 80% trọng số vào quan sát mới nhất Yₜ và chỉ 20% vào Eₜ₋₁, giúp phản ứng cực nhanh với biến động ngắn hạn.')">Phản ứng nhanh với các thay đổi gần đây (short-term responsiveness).</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'Exponential Smoothing giữ lại toàn bộ lịch sử với trọng số giảm mũ, không cắt đột ngột như Moving Average.')">Loại bỏ hoàn toàn dữ liệu trước 3 kỳ và gán NaN.</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: LINEAR TREND REGRESSION -->
+  <section class="section-card" id="sec-4">
+    <div class="washi top-left peach"></div>
+    <div class="section-header">
+      <span class="sec-num">04</span>
+      <h2>Linear Trend Regression</h2>
+    </div>
+    <p>Khi một chuỗi thời gian thể hiện xu hướng tăng hoặc giảm ổn định theo thời gian, ta có thể khớp một phương trình xu hướng tuyến tính <b>OLS</b> bằng cách mã hóa các mốc thời gian thành các số nguyên liên tiếp <span class="math-inline">X<sub>t</sub> = 0, 1, 2, …, n − 1</span>:</p>
+    <div class="math-box">
+      <span class="math-inline" style="font-style:normal;"><i>Ŷ<sub>t</sub></i> = <i>b</i><sub>0</sub> + <i>b</i><sub>1</sub> <i>X<sub>t</sub></i></span>
+    </div>
+    <p>Với bộ dữ liệu doanh số 6 năm (<code>2017</code> đến <code>2022</code> mã hóa thành <span class="math-inline">X = 0, 1, 2, 3, 4, 5</span> và <span class="math-inline">Y = [2, 5, 2, 2, 7, 6]</span>), hồi quy <b>OLS</b> cho kết quả:</p>
+    <div class="math-box">
+      <span class="math-inline" style="font-style:normal;"><i>Ŷ<sub>t</sub></i> = <b>2.143</b> + <b>0.743</b> <i>X<sub>t</sub></i></span>
+      <span style="color:var(--ink-muted);">&nbsp;&nbsp;⟹&nbsp;&nbsp;Tại 2023 (<i>X</i> = 6):&nbsp;</span>
+      <span class="math-inline" style="font-style:normal;"><i>Ŷ</i><sub>2023</sub> = 2.143 + 0.743(6) ≈ <b>6.60</b></span>
+    </div>
+    <p style="font-size:0.86rem;color:var(--ink-muted);margin-top:-6px;"><i>(Kiểm tra không làm tròn: b₀ = 2.142857, b₁ = 0.742857 ⇒ Ŷ₆ = 6.600000 chính xác.)</i></p>
+
+    <div class="lab-card" id="lab-ch7-trend">
+      <div class="lab-header">
+        <h4 class="lab-title">📐 Interactive Lab 3: Linear Trend Regression &amp; Residuals</h4>
+        <span class="lab-badge">Exact OLS (df = 4)</span>
+      </div>
+      <div class="lab-grid">
+        <div class="control-group">
+          <label>Năm cần ngoại suy dự báo <span class="val" id="tr-yr-v">2023 (X = 6)</span></label>
+          <input type="range" id="tr-yr" min="2023" max="2028" step="1" value="2023">
+        </div>
+        <div class="control-group" style="display:flex;align-items:center;justify-content:center;">
+          <button class="btn sm secondary" onclick="resetTrendData()">Khôi phục dữ liệu gốc [2, 5, 2, 2, 7, 6]</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;" id="tr-inputs"></div>
+
+      <div class="diagram-polaroid" style="margin:12px 0;">
+        <svg id="tr-svg" viewBox="0 0 650 235" width="630" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="diagram-caption">Đồ thị OLS Linear Trend kèm đoạn thẳng phần dư (residuals) và điểm ngoại suy tương lai</div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-label">Intercept b₀</div><div class="k-val" id="tr-b0">2.143</div></div>
+        <div class="kpi"><div class="k-label">Slope b₁</div><div class="k-val" id="tr-b1">0.743</div></div>
+        <div class="kpi"><div class="k-label">R²</div><div class="k-val" id="tr-r2">0.371</div></div>
+        <div class="kpi warn" id="tr-p-box"><div class="k-label">Slope p-value</div><div class="k-val" id="tr-p">0.199</div></div>
+        <div class="kpi hi"><div class="k-label" id="tr-pred-lbl">Forecast Ŷ<sub>2023</sub></div><div class="k-val" id="tr-pred">6.60</div></div>
+      </div>
+    </div>
+
+    <h4>Python Implementation (<code>statsmodels.api</code>)</h4>
+    <div class="code-card">
+      <div class="code-bar">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span>&nbsp;&nbsp;linear_trend_ols.py</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+      </div>
+      <pre class="code-body"><code><span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">import</span> statsmodels.api <span class="tok-kw">as</span> sm
+
+df = pd.<span class="tok-fn">DataFrame</span>({
+    <span class="tok-str">'Year'</span>: [<span class="tok-num">2017</span>, <span class="tok-num">2018</span>, <span class="tok-num">2019</span>, <span class="tok-num">2020</span>, <span class="tok-num">2021</span>, <span class="tok-num">2022</span>],
+    <span class="tok-str">'sales'</span>: [<span class="tok-num">2</span>, <span class="tok-num">5</span>, <span class="tok-num">2</span>, <span class="tok-num">2</span>, <span class="tok-num">7</span>, <span class="tok-num">6</span>]
+})
+df[<span class="tok-str">'Time'</span>] = np.<span class="tok-fn">arange</span>(<span class="tok-fn">len</span>(df))
+
+<span class="tok-com"># Fit OLS linear trend model</span>
+X = sm.<span class="tok-fn">add_constant</span>(df[<span class="tok-str">'Time'</span>])
+model = sm.<span class="tok-fn">OLS</span>(df[<span class="tok-str">'sales'</span>], X).<span class="tok-fn">fit</span>()
+<span class="tok-fn">print</span>(model.<span class="tok-fn">summary</span>())</code></pre>
+    </div>
+
+    <div class="sticky warning">
+      <div class="sticky-title">⚠️ Why Simple Time-Trend Regression Often Fails</div>
+      <p>Trong bảng tóm tắt <code>statsmodels</code> ở trên, <span class="math-inline">R² = 0.371</span> và <i>p-value</i> của hệ số góc là <code>0.199</code> (<b>chưa có ý nghĩa thống kê</b> ở mức 5%). Quan trọng hơn, trong chuỗi dữ liệu tài chính và vận hành thực tế, <span class="math-inline">Y<sub>t</sub></span> thường tương quan chặt chẽ với chính các giá trị trễ của nó (<span class="math-inline">Y<sub>t−1</sub>, Y<sub>t−2</sub>, …</span>) — hiện tượng gọi là <mark class="hl">autocorrelation</mark> (<i>tự tương quan / serial correlation</i>) — và có xu hướng trôi dạt theo thời gian (<mark class="hl">non-stationarity</mark>, <i>không dừng</i>). Khi <span class="math-inline">Y<sub>t</sub></span> phụ thuộc mạnh vào <span class="math-inline">Y<sub>t−1</sub></span>, một đường thẳng vẽ theo <span class="math-inline">t</span> bỏ lỡ hoàn toàn cấu trúc động. Chính điều này dẫn đến <b>ARIMA</b>.</p>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">🎯 Self-check: Trong mô hình Linear Trend Regression ở trên, vì sao kết quả OLS (R² = 0.371, p = 0.199) chưa đủ tin cậy để ngoại suy cho các chuỗi tài chính thực tế?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'Cách mã hóa X = 0, 1, 2, … là chuẩn hóa hợp lệ trong OLS, không làm hỏng giá trị p-value của hệ số góc.')">Vì mã hóa năm thành 0, 1, 2… làm sai lệch kiểm định thống kê.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'Đường thẳng chỉ theo biến Time bỏ qua sự phụ thuộc của Yₜ vào các giá trị trễ (autocorrelation) và tình trạng không dừng (non-stationarity) của chuỗi thực tế.')">Vì hệ số góc chưa có ý nghĩa thống kê, và đường thẳng bỏ lỡ autocorrelation &amp; non-stationarity.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'OLS không yêu cầu R² bắt buộc bằng 1.0 — vấn đề cốt lõi là cấu trúc động tự tương quan.')">Vì OLS chỉ áp dụng khi R² đạt đúng 1.000.</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: ARIMA -->
+  <section class="section-card" id="sec-5">
+    <div class="washi top-center lavender"></div>
+    <div class="section-header">
+      <span class="sec-num">05</span>
+      <h2>Time-Series Forecasting with ARIMA</h2>
+    </div>
+    <p><b>ARIMA</b> viết tắt của <b>AutoRegressive Integrated Moving Average</b>, ký hiệu <span class="math-inline">ARIMA(p, d, q)</span>, kết hợp ba thành phần cốt lõi vào một khung thống nhất:</p>
+
+    <div class="grid-3">
+      <div class="mini-card" style="border-top:4px solid #56539c;">
+        <h4>AR(p) — Autoregression</h4>
+        <p style="font-size:0.87rem;">Mô hình hóa <span class="math-inline">Y<sub>t</sub></span> như tổ hợp tuyến tính của <b>p giá trị quá khứ</b> của chính nó:</p>
+        <div class="math-box" style="padding:8px 10px;font-size:0.86rem;">
+          <i>Y<sub>t</sub></i> = α + β<sub>1</sub><i>Y<sub>t−1</sub></i> + β<sub>2</sub><i>Y<sub>t−2</sub></i> + … + β<sub><i>p</i></sub><i>Y<sub>t−p</sub></i> + ε<sub><i>t</i></sub>
+        </div>
+        <p style="font-size:0.82rem;color:var(--ink-soft);">Với quá trình <b>AR(1)</b> để dừng yếu (<i>weakly stationary</i>), ta cần <span class="math-inline">|β<sub>1</sub>| &lt; 1</span>, khi đó trung bình dài hạn là <span class="math-inline">μ = <span class="frac"><span>α</span><span>1 − β<sub>1</sub></span></span></span>.</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid #2d7d9a;">
+        <h4>I(d) — Integrated / Differencing</h4>
+        <p style="font-size:0.87rem;">Loại bỏ xu hướng và tính không dừng bằng cách trừ quan sát trước đó <b>d lần</b>:</p>
+        <div class="math-box stack" style="padding:8px 10px;font-size:0.83rem;gap:4px;">
+          <div><b>d = 0:</b> <i>y<sub>t</sub></i> = <i>Y<sub>t</sub></i></div>
+          <div><b>d = 1:</b> <i>y<sub>t</sub></i> = <i>Y<sub>t</sub></i> − <i>Y<sub>t−1</sub></i></div>
+          <div><b>d = 2:</b> <i>y<sub>t</sub></i> = (<i>Y<sub>t</sub></i> − <i>Y<sub>t−1</sub></i>) − (<i>Y<sub>t−1</sub></i> − <i>Y<sub>t−2</sub></i>) = <i>Y<sub>t</sub></i> − 2<i>Y<sub>t−1</sub></i> + <i>Y<sub>t−2</sub></i></div>
+        </div>
+      </div>
+      <div class="mini-card" style="border-top:4px solid #5ca981;">
+        <h4>MA(q) — Moving Average Errors</h4>
+        <p style="font-size:0.87rem;">Mô hình hóa <span class="math-inline">Y<sub>t</sub></span> như tổ hợp tuyến tính của <b>q sai số nhiễu trắng quá khứ</b> (<span class="math-inline">w<sub>t−1</sub>, …, w<sub>t−q</sub></span>):</p>
+        <div class="math-box" style="padding:8px 10px;font-size:0.86rem;">
+          <i>Y<sub>t</sub></i> = μ + <i>w<sub>t</sub></i> + θ<sub>1</sub><i>w<sub>t−1</sub></i> + θ<sub>2</sub><i>w<sub>t−2</sub></i> + … + θ<sub><i>q</i></sub><i>w<sub>t−q</sub></i>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top:10px;">Kết hợp cả 3 thành phần trên chuỗi dừng (đã lấy sai phân <span class="math-inline">y<sub>t</sub></span>) cho ta phương trình <b>ARIMA(p, d, q)</b> đầy đủ:</p>
+    <div class="math-box">
+      <span class="math-inline" style="font-style:normal;">
+        <i>y<sub>t</sub></i> = α + β<sub>1</sub><i>y</i><sub><i>t</i>−1</sub> + … + β<sub><i>p</i></sub><i>y</i><sub><i>t</i>−<i>p</i></sub> + θ<sub>1</sub><i>w</i><sub><i>t</i>−1</sub> + … + θ<sub><i>q</i></sub><i>w</i><sub><i>t</i>−<i>q</i></sub> + ε<sub><i>t</i></sub>
+      </span>
+    </div>
+
+    <h3>5.1. The Box-Jenkins ARIMA Workflow</h3>
+    <div class="diagram-polaroid">
+      <svg viewBox="0 0 880 195" width="860" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+        <defs>
+          <marker id="arrBJ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#56539c"/>
+          </marker>
+          <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#c94f43"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1 -->
+        <rect x="14" y="24" width="182" height="72" rx="11" fill="#ecebfa" stroke="#56539c" stroke-width="2"/>
+        <text x="105" y="48" text-anchor="middle" font-size="11.2" font-weight="700" fill="#33306d">1. Test Stationarity</text>
+        <text x="105" y="66" text-anchor="middle" font-size="9.8" fill="#2b2b2b">Augmented Dickey-Fuller</text>
+        <text x="105" y="81" text-anchor="middle" font-size="9.3" font-family="JetBrains Mono, monospace" fill="#56539c">adfuller(data)</text>
+
+        <!-- Loop down to Step 2 -->
+        <path d="M 105 96 L 105 124" fill="none" stroke="#c94f43" stroke-width="1.9" marker-end="url(#arrRed)"/>
+        <text x="114" y="114" font-size="9.2" fill="#9c2b23" font-weight="700">p-value &gt; 0.05 (Non-Stationary)</text>
+
+        <!-- Step 2 -->
+        <rect x="14" y="126" width="182" height="56" rx="11" fill="#ffe4e1" stroke="#d97d73" stroke-width="2"/>
+        <text x="105" y="149" text-anchor="middle" font-size="11.2" font-weight="700" fill="#8f2d24">2. Difference Series</text>
+        <text x="105" y="167" text-anchor="middle" font-size="9.5" fill="#534d44">d = 1, 2… đến khi p ≤ 0.05</text>
+
+        <!-- Feedback arrow back to Step 1 -->
+        <path d="M 14 154 C -4 154 -4 60 12 60" fill="none" stroke="#c94f43" stroke-width="1.9" stroke-dasharray="4 3" marker-end="url(#arrRed)"/>
+        <text x="205" y="156" font-size="9" fill="#9c2b23" font-style="italic">← Quay lại kiểm định ADF</text>
+
+        <!-- Step 1 -> Step 3 -->
+        <line x1="196" y1="60" x2="262" y2="60" stroke="#56539c" stroke-width="2" marker-end="url(#arrBJ)"/>
+        <text x="229" y="42" text-anchor="middle" font-size="9.2" fill="#196b45" font-weight="700">p ≤ 0.05</text>
+        <text x="229" y="53" text-anchor="middle" font-size="8.6" fill="#196b45">Stationary</text>
+
+        <!-- Step 3 -->
+        <rect x="266" y="18" width="206" height="84" rx="11" fill="#fff4b8" stroke="#c8b03e" stroke-width="2"/>
+        <text x="369" y="40" text-anchor="middle" font-size="11.2" font-weight="700" fill="#614f08">3. Identify p and q</text>
+        <text x="369" y="58" text-anchor="middle" font-size="9.6" fill="#2b2b2b">PACF cutoff → AR order p</text>
+        <text x="369" y="73" text-anchor="middle" font-size="9.6" fill="#2b2b2b">ACF cutoff → MA order q</text>
+        <text x="369" y="89" text-anchor="middle" font-size="9.2" fill="#6b5608" font-weight="600">hoặc auto_arima (min AIC)</text>
+
+        <line x1="472" y1="60" x2="508" y2="60" stroke="#56539c" stroke-width="2" marker-end="url(#arrBJ)"/>
+
+        <!-- Step 4 -->
+        <rect x="512" y="24" width="170" height="72" rx="11" fill="#e0f2fe" stroke="#2d7d9a" stroke-width="2"/>
+        <text x="597" y="48" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1b556a">4. Fit ARIMA(p, d, q)</text>
+        <text x="597" y="66" text-anchor="middle" font-size="9.6" fill="#2b2b2b">Đánh giá Residuals</text>
+        <text x="597" y="81" text-anchor="middle" font-size="9.6" fill="#2b2b2b">&amp; AIC / BIC</text>
+
+        <line x1="682" y1="60" x2="710" y2="60" stroke="#56539c" stroke-width="2" marker-end="url(#arrBJ)"/>
+
+        <!-- Step 5 -->
+        <rect x="714" y="24" width="154" height="72" rx="11" fill="#dff6ea" stroke="#5ca981" stroke-width="2.2"/>
+        <text x="791" y="48" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1c5c3b">5. Forecast Steps</text>
+        <text x="791" y="67" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#1c5c3b">model_fit</text>
+        <text x="791" y="81" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#1c5c3b">.forecast(steps)</text>
+      </svg>
+      <div class="diagram-caption">Hình 7.3: Quy trình Box-Jenkins xây dựng và dự báo với mô hình ARIMA(p, d, q)</div>
+    </div>
+
+    <div class="sticky tip">
+      <div class="sticky-title">🔬 Step 1 — Augmented Dickey-Fuller (ADF) Test</div>
+      <ul>
+        <li><span class="math-inline">H<sub>0</sub></span>: Chuỗi thời gian có nghiệm đơn vị (<i>unit root</i>) — tức là <b>non-stationary</b> (không dừng).</li>
+        <li><span class="math-inline">H<sub>1</sub></span>: Chuỗi thời gian là <b>stationary</b> (trung bình và phương sai ổn định theo thời gian).</li>
+        <li>Nếu <span class="math-inline">p-value &gt; 0.05</span>, ta không bác bỏ <span class="math-inline">H<sub>0</sub></span> và phải lấy sai phân (<span class="math-inline">d = 1</span>) rồi kiểm định lại. Trong ví dụ giá Bitcoin: dữ liệu gốc cho <code>p = 0.0775 &gt; 0.05</code> (chưa dừng), còn sai phân bậc 1 (<code>data.diff().dropna()</code>) cho <code>p = 1.88 × 10⁻¹⁷ &lt; 0.05</code> → xác nhận tính dừng ở <b>d = 1</b>.</li>
+      </ul>
+    </div>
+
+    <p><b>Step 2 — Đọc biểu đồ PACF, ACF hoặc dùng <code>auto_arima</code>:</b></p>
+    <ul>
+      <li><b>Partial Autocorrelation Function (PACF):</b> Đo tương quan <i>trực tiếp</i> giữa <span class="math-inline">y<sub>t</sub></span> và <span class="math-inline">y<sub>t−k</sub></span> sau khi đã loại bỏ ảnh hưởng các độ trễ trung gian; điểm cắt đột ngột (<i>sharp cut-off lag</i>) gợi ý <b>bậc AR (p)</b>.</li>
+      <li><b>Autocorrelation Function (ACF):</b> Đo <i>tổng tương quan</i> giữa <span class="math-inline">y<sub>t</sub></span> và <span class="math-inline">y<sub>t−k</sub></span>; điểm cắt đột ngột gợi ý <b>bậc MA (q)</b>.</li>
+      <li><b>Automated Grid Search (<code>pmdarima.auto_arima</code>):</b> Duyệt các tổ hợp ứng viên <span class="math-inline">(p, d, q)</span> để tối thiểu hóa chỉ số <b>AIC</b> (<i>Akaike Information Criterion</i>).</li>
+    </ul>
+
+    <div class="diagram-polaroid">
+      <svg viewBox="0 0 820 185" width="800" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, sans-serif">
+        <!-- Left Panel: AR(2) signature -->
+        <text x="195" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#33306d">Mẫu nhận diện AR(p) lý thuyết (ví dụ p = 2)</text>
+        <!-- ACF tails off -->
+        <text x="95" y="37" text-anchor="middle" font-size="9.5" fill="#534d44" font-weight="600">ACF: Giảm dần (Tails off)</text>
+        <line x1="20" y1="92" x2="176" y2="92" stroke="#534d44" stroke-width="1.2"/>
+        <rect x="24" y="77" width="148" height="30" fill="#e0f2fe" opacity="0.45"/>
+        <line x1="20" y1="77" x2="176" y2="77" stroke="#5a9bc4" stroke-dasharray="3 2"/>
+        <line x1="20" y1="107" x2="176" y2="107" stroke="#5a9bc4" stroke-dasharray="3 2"/>
+        <g stroke="#56539c" stroke-width="4" stroke-linecap="round">
+          <line x1="36" y1="92" x2="36" y2="48"/>
+          <line x1="60" y1="92" x2="60" y2="62"/>
+          <line x1="84" y1="92" x2="84" y2="71"/>
+          <line x1="108" y1="92" x2="108" y2="78"/>
+          <line x1="132" y1="92" x2="132" y2="83"/>
+          <line x1="156" y1="92" x2="156" y2="87"/>
+        </g>
+        <!-- PACF cuts off at lag 2 -->
+        <text x="295" y="37" text-anchor="middle" font-size="9.5" fill="#9c2b23" font-weight="700">PACF: Cắt cụt sau lag 2 → p=2</text>
+        <line x1="215" y1="92" x2="371" y2="92" stroke="#534d44" stroke-width="1.2"/>
+        <rect x="219" y="77" width="148" height="30" fill="#ffe4e1" opacity="0.45"/>
+        <line x1="215" y1="77" x2="371" y2="77" stroke="#d97d73" stroke-dasharray="3 2"/>
+        <line x1="215" y1="107" x2="371" y2="107" stroke="#d97d73" stroke-dasharray="3 2"/>
+        <g stroke="#c94f43" stroke-width="4" stroke-linecap="round">
+          <line x1="231" y1="92" x2="231" y2="46"/>
+          <line x1="255" y1="92" x2="255" y2="57"/>
+        </g>
+        <g stroke="#9a9387" stroke-width="3" stroke-linecap="round">
+          <line x1="279" y1="92" x2="279" y2="85"/>
+          <line x1="303" y1="92" x2="303" y2="97"/>
+          <line x1="327" y1="92" x2="327" y2="88"/>
+          <line x1="351" y1="92" x2="351" y2="95"/>
+        </g>
+        <text x="243" y="130" text-anchor="middle" font-size="9" fill="#9c2b23" font-weight="700">1   2 (vượt ngưỡng)</text>
+
+        <!-- Vertical divider -->
+        <line x1="406" y1="16" x2="406" y2="165" stroke="#d9d0be" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+        <!-- Right Panel: MA(1) signature -->
+        <text x="615" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c5c3b">Mẫu nhận diện MA(q) lý thuyết (ví dụ q = 1)</text>
+        <!-- ACF cuts off at lag 1 -->
+        <text x="515" y="37" text-anchor="middle" font-size="9.5" fill="#1c5c3b" font-weight="700">ACF: Cắt cụt sau lag 1 → q=1</text>
+        <line x1="435" y1="92" x2="591" y2="92" stroke="#534d44" stroke-width="1.2"/>
+        <rect x="439" y="77" width="148" height="30" fill="#dff6ea" opacity="0.55"/>
+        <line x1="435" y1="77" x2="591" y2="77" stroke="#5ca981" stroke-dasharray="3 2"/>
+        <line x1="435" y1="107" x2="591" y2="107" stroke="#5ca981" stroke-dasharray="3 2"/>
+        <line x1="451" y1="92" x2="451" y2="47" stroke="#1c5c3b" stroke-width="4" stroke-linecap="round"/>
+        <g stroke="#9a9387" stroke-width="3" stroke-linecap="round">
+          <line x1="475" y1="92" x2="475" y2="86"/>
+          <line x1="499" y1="92" x2="499" y2="98"/>
+          <line x1="523" y1="92" x2="523" y2="88"/>
+          <line x1="547" y1="92" x2="547" y2="95"/>
+          <line x1="571" y1="92" x2="571" y2="89"/>
+        </g>
+        <text x="451" y="130" text-anchor="middle" font-size="9" fill="#1c5c3b" font-weight="700">lag 1</text>
+
+        <!-- PACF tails off -->
+        <text x="715" y="37" text-anchor="middle" font-size="9.5" fill="#534d44" font-weight="600">PACF: Giảm dần (Tails off)</text>
+        <line x1="635" y1="92" x2="791" y2="92" stroke="#534d44" stroke-width="1.2"/>
+        <rect x="639" y="77" width="148" height="30" fill="#e0f2fe" opacity="0.45"/>
+        <line x1="635" y1="77" x2="791" y2="77" stroke="#5a9bc4" stroke-dasharray="3 2"/>
+        <line x1="635" y1="107" x2="791" y2="107" stroke="#5a9bc4" stroke-dasharray="3 2"/>
+        <g stroke="#2d7d9a" stroke-width="4" stroke-linecap="round">
+          <line x1="651" y1="92" x2="651" y2="50"/>
+          <line x1="675" y1="92" x2="675" y2="119"/>
+          <line x1="699" y1="92" x2="699" y2="73"/>
+          <line x1="723" y1="92" x2="723" y2="104"/>
+          <line x1="747" y1="92" x2="747" y2="84"/>
+          <line x1="771" y1="92" x2="771" y2="96"/>
+        </g>
+
+        <text x="410" y="168" text-anchor="middle" font-size="9.8" fill="#6b6358">Vùng tô màu là khoảng tin cậy ±1.96/√n — các cột vượt ra ngoài vùng này có ý nghĩa thống kê. (Dạng minh họa lý thuyết)</text>
+      </svg>
+      <div class="diagram-caption">Hình 7.4: Quy tắc trực quan đọc đồ thị ACF và PACF để chọn p và q</div>
+    </div>
+
+    <div class="lab-card" id="lab-ch7-arima">
+      <div class="lab-header">
+        <h4 class="lab-title">⚙️ Interactive Lab 4: Differencing (d) &amp; AR(1) Stationarity Workbench</h4>
+        <span class="lab-badge">2 Interactive Tabs</span>
+      </div>
+      <div class="lab-tabs">
+        <button class="btn sm secondary active-tab" id="tab-btn-diff" onclick="switchArimaTab('diff')">Tab A: Differencing (d = 0, 1, 2)</button>
+        <button class="btn sm secondary" id="tab-btn-ar1" onclick="switchArimaTab('ar1')">Tab B: AR(1) Stationarity (|β₁| &lt; 1)</button>
+      </div>
+
+      <!-- Pane A: Differencing -->
+      <div class="lab-pane active" id="pane-diff">
+        <div class="lab-note">💡 <b>Lưu ý:</b> Chuỗi dữ liệu mẫu số (1) và (2) dùng để <i>minh họa trực quan</i> cách lấy sai phân bậc d = 1, 2 loại bỏ xu hướng trôi dạt (không phải file <code>bitcoin.csv</code> thực tế trong lớp).</div>
+        <div class="lab-grid">
+          <div class="control-group">
+            <label>Chọn chuỗi minh họa</label>
+            <select id="diff-series" onchange="updateDiffLab()">
+              <option value="trend">1. Xu hướng tuyến tính + nhiễu (minh họa)</option>
+              <option value="quad">2. Tăng tốc bậc hai / cong (cần d = 2)</option>
+              <option value="units">3. John's Units 1994–1999 (dữ liệu bài giảng)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Bậc sai phân d (Differencing Order)</label>
+            <div class="btn-row" style="margin:4px 0 0;">
+              <button class="btn sm secondary active-tab" id="d-btn-0" onclick="setDiffOrder(0)">d = 0</button>
+              <button class="btn sm secondary" id="d-btn-1" onclick="setDiffOrder(1)">d = 1</button>
+              <button class="btn sm secondary" id="d-btn-2" onclick="setDiffOrder(2)">d = 2</button>
+            </div>
+          </div>
+        </div>
+        <div class="diagram-polaroid" style="margin:12px 0;">
+          <svg id="diff-svg" viewBox="0 0 650 220" width="630" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="diagram-caption" id="diff-cap">Đồ thị chuỗi ở bậc d = 0 và đường trung bình từng nửa</div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="k-label">Mean nửa đầu</div><div class="k-val" id="df-m1">—</div></div>
+          <div class="kpi"><div class="k-label">Mean nửa sau</div><div class="k-val" id="df-m2">—</div></div>
+          <div class="kpi hi"><div class="k-label">Chênh lệch |Δ Mean|</div><div class="k-val" id="df-md">—</div></div>
+          <div class="kpi"><div class="k-label">Số dòng mất đi</div><div class="k-val" id="df-lost">0</div></div>
+        </div>
+        <div class="table-wrap" style="margin:12px 0;">
+          <table class="compact">
+            <thead>
+              <tr><th>t</th><th class="num-cell">Y<sub>t</sub> (d=0)</th><th class="num-cell">Y<sub>t</sub> − Y<sub>t−1</sub> (d=1)</th><th class="num-cell">Y<sub>t</sub> − 2Y<sub>t−1</sub> + Y<sub>t−2</sub> (d=2)</th></tr>
+            </thead>
+            <tbody id="diff-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pane B: AR(1) Simulator -->
+      <div class="lab-pane" id="pane-ar1">
+        <div class="lab-grid">
+          <div class="control-group">
+            <label>Intercept α <span class="val" id="ar-a-v">2.00</span></label>
+            <input type="range" id="ar-a" min="-3" max="3" step="0.2" value="2.0">
+          </div>
+          <div class="control-group">
+            <label>Hệ số tự hồi quy β₁ <span class="val" id="ar-b-v">0.60</span></label>
+            <input type="range" id="ar-b" min="-1.15" max="1.15" step="0.05" value="0.60">
+          </div>
+          <div class="control-group">
+            <label>Khởi tạo Y₀ <span class="val" id="ar-y0-v">2.0</span></label>
+            <input type="range" id="ar-y0" min="-5" max="12" step="0.5" value="2.0">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn sm secondary" onclick="setArPreset(2.0, 0.60, 2.0)">Dừng ổn định (β₁ = 0.60)</button>
+          <button class="btn sm secondary" onclick="setArPreset(2.0, -0.60, 6.0)">Dao động tắt dần (β₁ = −0.60)</button>
+          <button class="btn sm secondary" onclick="setArPreset(0.4, 1.00, 0.0)">Unit Root / Random Walk (β₁ = 1.0)</button>
+          <button class="btn sm secondary" onclick="setArPreset(0.5, 1.10, 1.0)">Bùng nổ / Explosive (β₁ = 1.10)</button>
+          <button class="btn sm" onclick="rerollArNoise()">🎲 Sinh nhiễu εₜ mới</button>
+        </div>
+        <div class="diagram-polaroid" style="margin:12px 0;">
+          <svg id="ar-svg" viewBox="0 0 650 220" width="630" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="diagram-caption">Mô phỏng 40 bước của quá trình AR(1): Yₜ = α + β₁·Yₜ₋₁ + εₜ</div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi good" id="ar-stat-box"><div class="k-label">Trạng thái chuỗi</div><div class="k-val" id="ar-stat" style="font-size:0.98rem;">Weakly Stationary</div></div>
+          <div class="kpi hi"><div class="k-label">Điều kiện |β₁| &lt; 1</div><div class="k-val" id="ar-abs">0.60 &lt; 1</div></div>
+          <div class="kpi"><div class="k-label">Long-run mean μ = α/(1−β₁)</div><div class="k-val" id="ar-mu">5.00</div></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>5.2. Python Implementation (<code>statsmodels</code> &amp; <code>pmdarima</code>)</h3>
+    <div class="code-card">
+      <div class="code-bar">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span>&nbsp;&nbsp;arima_bitcoin_pipeline.py</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+      </div>
+      <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+<span class="tok-kw">from</span> statsmodels.tsa.stattools <span class="tok-kw">import</span> adfuller
+<span class="tok-kw">from</span> statsmodels.graphics.tsaplots <span class="tok-kw">import</span> plot_acf, plot_pacf
+<span class="tok-kw">from</span> statsmodels.tsa.arima.model <span class="tok-kw">import</span> ARIMA
+<span class="tok-kw">import</span> pmdarima <span class="tok-kw">as</span> pm
+
+<span class="tok-com"># 1. Load time-series data</span>
+dt = pd.<span class="tok-fn">read_csv</span>(<span class="tok-str">'bitcoin.csv'</span>)
+data = dt.<span class="tok-fn">set_index</span>(<span class="tok-str">'Date'</span>)[<span class="tok-str">'Price'</span>]
+
+<span class="tok-com"># 2. Check stationarity using Augmented Dickey-Fuller (ADF) test</span>
+<span class="tok-fn">print</span>(<span class="tok-str">"Raw ADF p-value:"</span>, <span class="tok-fn">adfuller</span>(data)[<span class="tok-num">1</span>])  <span class="tok-com"># 0.0775 -&gt; non-stationary</span>
+
+<span class="tok-com"># 3. First-order differencing (d = 1) and re-test</span>
+data_diff = data.<span class="tok-fn">diff</span>().<span class="tok-fn">dropna</span>()
+<span class="tok-fn">print</span>(<span class="tok-str">"1st-Diff ADF p-value:"</span>, <span class="tok-fn">adfuller</span>(data_diff)[<span class="tok-num">1</span>])  <span class="tok-com"># 1.88e-17 -&gt; stationary</span>
+
+<span class="tok-com"># 4. Inspect ACF (for q) and PACF (for p) on differenced series</span>
+<span class="tok-fn">plot_acf</span>(data_diff)
+<span class="tok-fn">plot_pacf</span>(data_diff)
+plt.<span class="tok-fn">show</span>()
+
+<span class="tok-com"># 5. Automated selection of (p, d, q) minimizing AIC</span>
+auto_model = pm.<span class="tok-fn">auto_arima</span>(
+    data, start_p=<span class="tok-num">1</span>, start_q=<span class="tok-num">1</span>, max_p=<span class="tok-num">5</span>, max_q=<span class="tok-num">5</span>,
+    test=<span class="tok-str">'adf'</span>, seasonal=<span class="tok-kw">False</span>, trace=<span class="tok-kw">True</span>
+)
+
+<span class="tok-com"># 6. Fit optimal ARIMA(5, 1, 5) model and forecast 10 steps ahead</span>
+model = <span class="tok-fn">ARIMA</span>(data, order=(<span class="tok-num">5</span>, <span class="tok-num">1</span>, <span class="tok-num">5</span>))
+model_fit = model.<span class="tok-fn">fit</span>()
+<span class="tok-fn">print</span>(model_fit.<span class="tok-fn">summary</span>())
+
+forecast_10 = model_fit.<span class="tok-fn">forecast</span>(steps=<span class="tok-num">10</span>)
+<span class="tok-fn">print</span>(forecast_10)</code></pre>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">🎯 Self-check A: Khi chạy <code>adfuller(data)[1]</code> trên giá gốc cho ra <code>p-value = 0.0775</code> (với mức ý nghĩa α = 0.05), bước làm đúng theo Box-Jenkins là gì?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'H₀ của ADF là chuỗi KHÔNG DỪNG. Vì p = 0.0775 > 0.05 nên ta chưa đủ bằng chứng bác bỏ H₀.')">Kết luận chuỗi đã dừng và đặt d = 0.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'p > 0.05 ⇒ không bác bỏ H₀ (chuỗi non-stationary). Ta lấy sai phân bậc 1 data.diff().dropna() rồi kiểm định ADF lại.')">Chưa bác bỏ H₀ (chuỗi không dừng) → lấy sai phân bậc d = 1 rồi kiểm định ADF lại.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'p-value của ADF kiểm tra tính dừng (d), không dùng để đặt trực tiếp bậc p của AR.')">Đặt tham số AR là p = 7.</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">🎯 Self-check B: Sau khi chuỗi đã dừng, cặp biểu đồ nào gợi ý đúng bậc AR (p) và MA (q)?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'PACF (Partial Autocorrelation) cắt cụt gợi ý bậc AR (p); ACF (Autocorrelation) cắt cụt gợi ý bậc MA (q).')">PACF cutoff → bậc AR (p); &nbsp; ACF cutoff → bậc MA (q).</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'Bị ngược rồi! ACF gợi ý q (Moving Average), còn PACF gợi ý p (AutoRegressive).')">ACF cutoff → bậc AR (p); &nbsp; PACF cutoff → bậc MA (q).</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: SEASONALITY -->
+  <section class="section-card" id="sec-6">
+    <div class="washi top-right coral"></div>
+    <div class="section-header">
+      <span class="sec-num">06</span>
+      <h2>Forecasting Time Series with Seasonality</h2>
+    </div>
+    <p>Rất nhiều chuỗi kinh doanh và tiện ích thể hiện <mark class="hl">seasonality</mark> (<i>tính mùa vụ</i>) — các đỉnh và đáy lặp lại định kỳ gắn với lịch (ví dụ: mức tiêu thụ khí đốt hộ gia đình tăng vọt mỗi mùa đông từ tháng 12 đến tháng 2 và giảm gần bằng 0 mỗi mùa hè từ tháng 6 đến tháng 9). Các đường xu hướng chuẩn hay mô hình <code>ARIMA</code> không mùa vụ (<code>seasonal=False</code>) sẽ bỏ lỡ các dao động tuần hoàn này.</p>
+
+    <div class="grid-2">
+      <div class="mini-card" style="border-top:4px solid #56539c;">
+        <h4>1. Multiple Regression + Seasonal Dummies</h4>
+        <p>Biểu diễn một chu kỳ mùa vụ gồm <span class="math-inline">k</span> kỳ (ví dụ <span class="math-inline">k = 12</span> tháng hoặc <span class="math-inline">k = 4</span> quý) bằng <span class="math-inline">k − 1</span> <b>biến giả nhị phân</b> (<i>binary dummy variables</i>), giữ lại 1 kỳ làm <b>danh mục tham chiếu</b> (<i>reference / baseline category</i>) để tránh đa cộng tuyến hoàn hảo (<i>dummy variable trap</i>).</p>
+      </div>
+      <div class="mini-card" style="border-top:4px solid #d99450;">
+        <h4>2. Holt-Winters Exponential Smoothing</h4>
+        <p>Mở rộng làm mượt mũ đơn giản bằng các hằng số làm mượt riêng biệt cho 3 thành phần: <b>level</b> (mức nền), <b>trend</b> (xu hướng) và <b>seasonal indices</b> (chỉ số mùa vụ). <i>(Bài giảng giới thiệu khái niệm hướng tiếp cận này bên cạnh hồi quy biến giả.)</i></p>
+      </div>
+    </div>
+
+    <h3>6.1. Seasonal Dummy Regression Model (Monthly Gas Usage)</h3>
+    <p>Chọn <b>January (Tháng 1)</b> làm tháng tham chiếu (<span class="math-inline">k = 12 ⟹ 11</span> biến giả từ <code>Feb</code> đến <code>Dec</code>), mô hình hồi quy mùa vụ có dạng:</p>
+    <div class="math-box">
+      <span class="math-inline" style="font-style:normal;">Gas Usage = β<sub>0</sub> + β<sub>1</sub>·Feb + β<sub>2</sub>·Mar + … + β<sub>11</sub>·Dec + ε</span>
+    </div>
+
+    <ul>
+      <li><b>Hệ số chặn (Intercept):</b> <span class="math-inline">b<sub>0</sub> = <b>237.0</b></span> biểu thị mức tiêu thụ khí đốt trung bình dự báo của tháng tham chiếu (<b>January</b>), khi tất cả 11 biến giả đều bằng <code>0</code>.</li>
+      <li><b>Hệ số từng tháng (<span class="math-inline">b<sub>j</sub></span>):</b> Đo lường <b>mức chênh lệch kỳ vọng so với tháng 1</b>. Ví dụ, tháng 8 (<code>Aug</code>) có <span class="math-inline">b<sub>Aug</sub> = <b>−210.0</b></span> (<span class="math-inline">p &lt; 0.001</span>), nghĩa là lượng khí đốt tháng 8 trung bình <i>thấp hơn</i> tháng 1 đúng <code>210.0</code> đơn vị ⇒ dự báo tháng 8 là <span class="math-inline">237.0 − 210.0 = <b>27.0</b></span>.</li>
+      <li><b>Độ phù hợp mô hình (24 tháng):</b> <span class="math-inline">R² = <b>0.971</b></span>, &nbsp; <span class="math-inline">Adj. R² = <b>0.945</b></span>.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr><th>Month</th><th>Vai trò</th><th>Feb</th><th>Mar</th><th>Apr</th><th>…</th><th>Aug</th><th>…</th><th>Dec</th></tr>
+        </thead>
+        <tbody>
+          <tr style="background:#fff9db;"><td><b>Jan</b></td><td>Reference (b₀)</td><td>0</td><td>0</td><td>0</td><td>…</td><td>0</td><td>…</td><td>0</td></tr>
+          <tr><td><b>Feb</b></td><td>Dummy 1</td><td><b>1</b></td><td>0</td><td>0</td><td>…</td><td>0</td><td>…</td><td>0</td></tr>
+          <tr><td><b>Mar</b></td><td>Dummy 2</td><td>0</td><td><b>1</b></td><td>0</td><td>…</td><td>0</td><td>…</td><td>0</td></tr>
+          <tr><td><b>Aug</b></td><td>Dummy 7</td><td>0</td><td>0</td><td>0</td><td>…</td><td><b>1</b></td><td>…</td><td>0</td></tr>
+          <tr><td><b>Dec</b></td><td>Dummy 11</td><td>0</td><td>0</td><td>0</td><td>…</td><td>0</td><td>…</td><td><b>1</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="lab-card" id="lab-ch7-season">
+      <div class="lab-header">
+        <h4 class="lab-title">🌡️ Interactive Lab 5: Seasonal Dummy Vector &amp; Gas Usage Cycle</h4>
+        <span class="lab-badge">k − 1 = 11 Dummies</span>
+      </div>
+      <div class="lab-note">📌 <b>Lưu ý minh bạch số liệu:</b> Chỉ có <b>b₀ = 237.0</b> (<i>Jan</i>) và <b>b<sub>Aug</sub> = −210.0</b> (<i>Aug = 27.0</i>) là các hệ số chính xác được nêu trong bài giảng. Các tháng còn lại khởi tạo ở mức <i>giá trị minh họa</i> mô phỏng chu kỳ đông–hè để bạn thử nghiệm kéo thanh trượt (có thể chỉnh tùy ý).</div>
+
+      <div style="font-size:0.84rem;font-weight:600;color:var(--ink-soft);">Bấm chọn tháng để kích hoạt vector biến giả nhị phân (<code>Jan</code> = tất cả bằng 0):</div>
+      <div class="month-pills" id="sn-pills"></div>
+
+      <div class="dummy-vec" id="sn-vec"></div>
+
+      <div class="lab-grid" style="margin-top:10px;">
+        <div class="control-group">
+          <label>Baseline b₀ (Jan) <span class="val" id="sn-b0-v">237.0</span></label>
+          <input type="range" id="sn-b0" min="150" max="300" step="1" value="237">
+        </div>
+        <div class="control-group" id="sn-bj-wrap">
+          <label><span id="sn-bj-lbl">Chỉnh hệ số b<sub>Aug</sub> (so với Jan)</span> <span class="val" id="sn-bj-v">−210.0</span></label>
+          <input type="range" id="sn-bj" min="-260" max="60" step="2" value="-210">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn sm secondary" onclick="selectSeasonMonth(0)">Xem Jan (Baseline = b₀)</button>
+        <button class="btn sm secondary" onclick="selectSeasonMonth(7)">Xem Aug (Số liệu bài giảng: −210.0)</button>
+        <button class="btn sm secondary" onclick="resetSeason()">Khôi phục mặc định</button>
+      </div>
+
+      <div class="math-box" id="sn-eq" style="font-size:0.98rem;"></div>
+
+      <div class="diagram-polaroid" style="margin:12px 0;">
+        <svg id="sn-svg" viewBox="0 0 650 225" width="630" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="diagram-caption">Chu kỳ tiêu thụ khí đốt 12 tháng — chấm nổi bật là tháng đang chọn (nét đứt ngang = baseline Jan b₀)</div>
+      </div>
+    </div>
+
+    <h3>6.2. Python Implementation (<code>statsmodels</code>)</h3>
+    <div class="code-card">
+      <div class="code-bar">
+        <div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span>&nbsp;&nbsp;seasonal_dummy_ols.py</div>
+        <button class="copy-btn" onclick="copyCode(this)">Copy code</button>
+      </div>
+      <pre class="code-body"><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">import</span> statsmodels.api <span class="tok-kw">as</span> sm
+<span class="tok-kw">import</span> matplotlib.pyplot <span class="tok-kw">as</span> plt
+
+<span class="tok-com"># 1. Load 24 months of Gas Usage data with dummy columns Feb..Dec (Jan = reference)</span>
+df = pd.<span class="tok-fn">read_excel</span>(<span class="tok-str">"GV-Thuc hanh-slides-2025-Cho HV.xlsx"</span>)
+
+months = [<span class="tok-str">'Feb'</span>, <span class="tok-str">'Mar'</span>, <span class="tok-str">'Apr'</span>, <span class="tok-str">'May'</span>, <span class="tok-str">'Jun'</span>, <span class="tok-str">'Jul'</span>, <span class="tok-str">'Aug'</span>, <span class="tok-str">'Sep'</span>, <span class="tok-str">'Oct'</span>, <span class="tok-str">'Nov'</span>, <span class="tok-str">'Dec'</span>]
+X = sm.<span class="tok-fn">add_constant</span>(df[months])
+y = df[<span class="tok-str">'Gas use'</span>]
+
+<span class="tok-com"># 2. Fit OLS seasonal regression model (R-squared = 0.971, Adj. R-squared = 0.945)</span>
+model = sm.<span class="tok-fn">OLS</span>(y, X).<span class="tok-fn">fit</span>()
+<span class="tok-fn">print</span>(model.<span class="tok-fn">summary</span>())
+
+<span class="tok-com"># 3. Generate predictions for Feb through Dec</span>
+X_new = pd.<span class="tok-fn">DataFrame</span>(<span class="tok-num">0</span>, index=<span class="tok-fn">range</span>(<span class="tok-fn">len</span>(months)), columns=months)
+<span class="tok-kw">for</span> i, m <span class="tok-kw">in</span> <span class="tok-fn">enumerate</span>(months):
+    X_new.loc[i, m] = <span class="tok-num">1</span>
+X_new = sm.<span class="tok-fn">add_constant</span>(X_new)
+
+result = pd.<span class="tok-fn">DataFrame</span>({
+    <span class="tok-str">'Month'</span>: months,
+    <span class="tok-str">'Predicted Gas Use'</span>: model.<span class="tok-fn">predict</span>(X_new)
+})
+<span class="tok-fn">print</span>(result)
+
+<span class="tok-com"># 4. Visualize seasonal cycle</span>
+plt.<span class="tok-fn">plot</span>(result[<span class="tok-str">'Month'</span>], result[<span class="tok-str">'Predicted Gas Use'</span>], marker=<span class="tok-str">'o'</span>)
+plt.<span class="tok-fn">title</span>(<span class="tok-str">"Predicted Gas Use by Month"</span>)
+plt.<span class="tok-fn">xlabel</span>(<span class="tok-str">"Month"</span>)
+plt.<span class="tok-fn">ylabel</span>(<span class="tok-str">"Gas Use"</span>)
+plt.<span class="tok-fn">grid</span>(<span class="tok-kw">True</span>)
+plt.<span class="tok-fn">show</span>()</code></pre>
+    </div>
+
+    <div class="quiz-box">
+      <div class="quiz-q">🎯 Self-check: Với dữ liệu bán hàng theo quý (k = 4 quý: Q1, Q2, Q3, Q4), bạn cần đưa vào mô hình OLS bao nhiêu biến giả mùa vụ nếu đã có hệ số chặn (intercept β₀)?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'Nếu đưa cả 4 biến giả cùng cột constant = 1, tổng 4 cột sẽ bằng chính cột constant — rơi vào bẫy đa cộng tuyến hoàn hảo (dummy variable trap).')">4 biến giả (Q1, Q2, Q3, Q4).</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'Theo quy tắc k − 1 = 4 − 1 = 3 biến giả. Quý bị loại ra (ví dụ Q1) trở thành mức nền (reference category) được hấp thu vào intercept β₀.')">3 biến giả (k − 1 = 3), giữ 1 quý làm reference category.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'Chỉ 1 biến giả không thể phân biệt riêng lẻ cả 4 quý.')">1 biến giả duy nhất.</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: SUMMARY & CHEAT SHEET -->
+  <section class="section-card" id="sec-7">
+    <div class="washi top-center sky"></div>
+    <div class="section-header">
+      <span class="sec-num">07</span>
+      <h2>Summary &amp; Model Selection Cheat Sheet</h2>
+    </div>
+    <p>Bảng tra cứu nhanh giúp chọn đúng mô hình dự báo chuỗi thời gian trong bài thi lẫn dự án thực tế:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Best For Pattern</th>
+            <th>Core Requirement / Assumption</th>
+            <th>Key Hyperparameters</th>
+            <th>Python API</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Moving Average (MA)</b></td>
+            <td>Dao động nhiễu ngắn hạn, không có trend mạnh</td>
+            <td>Trọng số bằng nhau <span class="math-inline">1/L</span>; mất <span class="math-inline">L − 1</span> dòng đầu</td>
+            <td>Window length <code>L</code> (thường lẻ: 3, 5)</td>
+            <td><code>s.rolling(L).mean()</code></td>
+          </tr>
+          <tr>
+            <td><b>Exponential Smoothing (EMA)</b></td>
+            <td>Làm mượt nhiễu &amp; dự báo ngắn hạn phẳng</td>
+            <td>Trọng số giảm mũ qua mọi quá khứ</td>
+            <td>Smoothing weight <code>W</code> (<code>alpha ∈ (0,1)</code>)</td>
+            <td><code>s.ewm(alpha=W, adjust=False).mean()</code></td>
+          </tr>
+          <tr>
+            <td><b>Linear Trend Regression</b></td>
+            <td>Xu hướng tăng/giảm tuyến tính ổn định</td>
+            <td>Ít tự tương quan giữa các phần dư</td>
+            <td>Time index <code>X = 0, 1, …, n−1</code></td>
+            <td><code>sm.OLS(y, sm.add_constant(X))</code></td>
+          </tr>
+          <tr>
+            <td><b>ARIMA(p, d, q)</b></td>
+            <td>Tự tương quan mạnh / chuỗi không dừng (không mùa vụ)</td>
+            <td>Dừng sau <code>d</code> lần sai phân (ADF <code>p ≤ 0.05</code>)</td>
+            <td><code>(p, d, q)</code> từ PACF/ACF hoặc min AIC</td>
+            <td><code>adfuller</code>, <code>ARIMA</code>, <code>pm.auto_arima</code></td>
+          </tr>
+          <tr>
+            <td><b>Seasonal Dummy OLS</b></td>
+            <td>Chu kỳ lịch lặp lại (tháng, quý)</td>
+            <td>Không rơi vào <i>dummy variable trap</i></td>
+            <td><code>k − 1</code> biến giả + 1 baseline</td>
+            <td><code>sm.OLS(y, sm.add_constant(D))</code></td>
+          </tr>
+          <tr>
+            <td><b>Holt-Winters</b></td>
+            <td>Chuỗi có đồng thời level, trend và mùa vụ</td>
+            <td>Chu kỳ mùa vụ xác định rõ</td>
+            <td>Hằng số level, trend, seasonal</td>
+            <td><i>(Giới thiệu khái niệm trong bài giảng)</i></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="scrap-fold">
+      <summary>✅ Checklist ôn thi nhanh Chương 7 (Exam Quick Recall)</summary>
+      <div class="fold-body">
+        <ul style="margin:0;">
+          <li>Phân biệt khi nào chọn <b>MAD</b> (nhìn trung bình tuyến tính), <b>SSE/RMSE</b> (phạt nặng lỗi lớn) và <b>MAPE</b> (so sánh khác thang đo).</li>
+          <li>Nhớ công thức đệ quy <code>Eₜ = W·Yₜ + (1−W)·Eₜ₋₁</code> và dự báo phẳng nhiều bước <code>Ŷₜ₊ₖ = Eₜ</code>.</li>
+          <li>Hiểu rõ giả thuyết ADF: <b>H₀ = non-stationary</b> (có unit root), cần <code>p ≤ 0.05</code> để xác nhận chuỗi dừng.</li>
+          <li>Ghi nhớ quy tắc đọc <b>PACF → p (AR)</b> và <b>ACF → q (MA)</b>, cùng điều kiện dừng yếu AR(1): <code>|β₁| &lt; 1</code>.</li>
+          <li>Biết diễn giải chính xác <code>b₀</code> (kỳ tham chiếu) và <code>bⱼ</code> (chênh lệch so với kỳ tham chiếu) trong mô hình <code>k − 1</code> biến giả mùa vụ.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="sticky note">
+      <div class="sticky-title">📚 Sources and Scope</div>
+      <ul>
+        <li><b>Primary source:</b> <i>Lecture 7: Time-series analysis and forecasting</i> (<code>Lecture 7- Time series and forecast-2026 - SV.pdf</code>, khóa học Python for Data Analysis).</li>
+        <li><b>Scope &amp; connections:</b> Kế thừa trực tiếp khung hồi quy <b>OLS</b> và mã hóa <code>k − 1</code> biến giả từ Chương 6. Dù Mục 7.6 giới thiệu khái niệm mô hình <b>Holt-Winters</b> bên cạnh hồi quy biến giả mùa vụ, phần công thức toán học và code Python của bài giảng tập trung chuyên sâu vào <i>seasonal multiple regression</i> (<code>statsmodels.api.OLS</code>).</li>
+        <li><b>Interactive note:</b> Các dữ liệu Worked Example 1 (1991–1994), Worked Example 2 (1994–1999), Linear Trend (2017–2022), cùng <code>b₀ = 237.0</code> &amp; <code>b_Aug = −210.0</code> đều lấy nguyên bản từ tài liệu nguồn; các chuỗi demo bổ sung trong Lab 4 &amp; các tháng chưa công bố trong Lab 5 đều được ghi chú rõ là <i>minh họa khái niệm</i>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="chapter-footer">
+    <div><a class="nav-link" href="chapter-6-data-mining-regression.html">← Ch 6: Data Mining &amp; Regression</a></div>
+    <div><span style="color:var(--accent-dark);font-family:var(--font-hand);font-size:1.18rem;font-weight:700;">🎓 Hoàn thành trọn bộ 7 chương Python for Data Analysis!</span></div>
+  </footer>
+  <p class="footer-note">Scrapbook Study Guide • Khóa học <b>Phân tích dữ liệu bằng Python</b> (2026) • Thiết kế offline-ready, tương tác trực tiếp trên trình duyệt.</p>
+</main>
+
+<script>
+// Progress bar & active nav scrollspy
+(function() {
+  const bar = document.getElementById('progress-bar');
+  const links = Array.from(document.querySelectorAll('.ribbon-links a'));
+  const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    let current = null;
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top <= 140) current = s.id;
+    }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  }, { passive: true });
+})();
+
+// Copy code helper
+function copyCode(btn) {
+  const pre = btn.closest('.code-card').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = old, 1400);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✓ Đã copy!';
+    setTimeout(() => btn.textContent = 'Copy code', 1400);
+  });
+}
+
+// Quiz checker
+function answerQuiz(btn, isCorrect, explain) {
+  const box = btn.closest('.quiz-box');
+  if (box.dataset.done === '1') return;
+  box.dataset.done = '1';
+  box.querySelectorAll('.quiz-opt').forEach(o => o.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = box.querySelector('.quiz-feedback');
+  fb.innerHTML = (isCorrect ? '✅ <b>Chính xác!</b> ' : '❌ <b>Chưa đúng lắm.</b> ') + explain;
+}
+
+// ============================================================
+// LAB 1: FORECAST ACCURACY COMPARATOR
+// ============================================================
+const ACC_YEARS = [1991, 1992, 1993, 1994];
+let accData = [
+  { a: 129, m1: 118, m2: 136, m3: 130 },
+  { a: 142, m1: 148, m2: 141, m3: 146 },
+  { a: 156, m1: 158, m2: 150, m3: 170 },
+  { a: 183, m1: 175, m2: 163, m3: 180 }
+];
+
+function renderAccInputs() {
+  const tbody = document.getElementById('acc-inputs');
+  tbody.innerHTML = accData.map((r, i) => `
+    <tr>
+      <td><b>${ACC_YEARS[i]}</b></td>
+      <td class="num-cell"><input class="tbl-input" type="number" step="1" value="${r.a}" oninput="updateAccVal(${i},'a',this.value)"></td>
+      <td class="num-cell"><input class="tbl-input" type="number" step="1" value="${r.m1}" oninput="updateAccVal(${i},'m1',this.value)"></td>
+      <td class="num-cell"><input class="tbl-input" type="number" step="1" value="${r.m2}" oninput="updateAccVal(${i},'m2',this.value)"></td>
+      <td class="num-cell"><input class="tbl-input" type="number" step="1" value="${r.m3}" oninput="updateAccVal(${i},'m3',this.value)"></td>
+    </tr>
+  `).join('');
+}
+
+function updateAccVal(i, key, val) {
+  const num = parseFloat(val);
+  accData[i][key] = isNaN(num) ? 0 : num;
+  computeAcc();
+}
+
+function setAccPreset(kind) {
+  if (kind === 'lecture') {
+    accData = [
+      { a: 129, m1: 118, m2: 136, m3: 130 },
+      { a: 142, m1: 148, m2: 141, m3: 146 },
+      { a: 156, m1: 158, m2: 150, m3: 170 },
+      { a: 183, m1: 175, m2: 163, m3: 180 }
+    ];
+  } else {
+    // Outlier demo: M1 has MAD=5.00 vs M3 MAD=7.00, yet M1 SSE=400 vs M3 SSE=196!
+    accData = [
+      { a: 129, m1: 129, m2: 136, m3: 122 },
+      { a: 142, m1: 142, m2: 141, m3: 149 },
+      { a: 156, m1: 156, m2: 150, m3: 163 },
+      { a: 183, m1: 163, m2: 163, m3: 176 }
+    ];
+  }
+  renderAccInputs();
+  computeAcc();
+}
+
+function computeAcc() {
+  const n = accData.length;
+  const keys = ['m1', 'm2', 'm3'];
+  const names = ['Model 1', 'Model 2', 'Model 3'];
+  const stats = keys.map(k => {
+    let absSum = 0, sqSum = 0, pctSum = 0, pctValid = 0;
+    accData.forEach(r => {
+      const err = r.a - r[k];
+      absSum += Math.abs(err);
+      sqSum += err * err;
+      if (r.a !== 0) { pctSum += Math.abs(err / r.a); pctValid++; }
+    });
+    const mse = sqSum / n;
+    return {
+      mad: absSum / n,
+      sse: sqSum,
+      mse: mse,
+      rmse: Math.sqrt(mse),
+      mape: pctValid ? (pctSum / pctValid) * 100 : 0
+    };
+  });
+
+  const rows = [
+    { label: 'MAD', field: 'mad', fmt: v => v.toFixed(2) },
+    { label: 'SSE', field: 'sse', fmt: v => Math.round(v).toLocaleString() },
+    { label: 'MSE', field: 'mse', fmt: v => v.toFixed(2) },
+    { label: 'RMSE', field: 'rmse', fmt: v => v.toFixed(2) },
+    { label: 'MAPE (%)', field: 'mape', fmt: v => v.toFixed(2) + '%' }
+  ];
+
+  document.getElementById('acc-results').innerHTML = rows.map(rw => {
+    const vals = stats.map(s => s[rw.field]);
+    const best = Math.min(...vals);
+    return `<tr><td><b>${rw.label}</b></td>${vals.map(v =>
+      `<td class="num-cell ${Math.abs(v - best) < 1e-9 ? 'win-cell' : ''}">${rw.fmt(v)}</td>`
+    ).join('')}</tr>`;
+  }).join('');
+
+  const bestMadIdx = stats.map(s => s.mad).indexOf(Math.min(...stats.map(s => s.mad)));
+  const bestSseIdx = stats.map(s => s.sse).indexOf(Math.min(...stats.map(s => s.sse)));
+  const bestMapeIdx = stats.map(s => s.mape).indexOf(Math.min(...stats.map(s => s.mape)));
+  const conflict = bestMadIdx !== bestSseIdx;
+
+  document.getElementById('acc-summary').innerHTML = `
+    <div class="kpi good"><div class="k-label">Best by MAD</div><div class="k-val">${names[bestMadIdx]} (${stats[bestMadIdx].mad.toFixed(2)})</div></div>
+    <div class="kpi ${conflict ? 'warn' : 'good'}"><div class="k-label">Best by SSE / RMSE</div><div class="k-val">${names[bestSseIdx]} (${Math.round(stats[bestSseIdx].sse)})</div></div>
+    <div class="kpi"><div class="k-label">Best by MAPE</div><div class="k-val">${names[bestMapeIdx]} (${stats[bestMapeIdx].mape.toFixed(2)}%)</div></div>
+    <div class="kpi hi"><div class="k-label">Nhận xét nhanh</div><div class="k-val" style="font-size:0.86rem;">${conflict ? '⚠️ MAD ≠ SSE do có 1 lỗi lớn!' : 'Đồng thuận 1 mô hình thắng'}</div></div>
+  `;
+
+  // Draw grouped bar chart SVG
+  const svg = document.getElementById('acc-svg');
+  const W = 640, H = 215, padL = 48, padR = 20, padT = 26, padB = 34;
+  const allVals = accData.flatMap(r => [r.a, r.m1, r.m2, r.m3, 0]);
+  const maxY = Math.max(200, Math.ceil(Math.max(...allVals) / 20) * 20);
+  const yPos = v => H - padB - (v / maxY) * (H - padT - padB);
+  const groupW = (W - padL - padR) / n;
+  const barW = Math.min(24, (groupW - 22) / 4);
+  const colors = ['#2b2b2b', '#56539c', '#d97757', '#48a47c'];
+  const labels = ['Actual', 'Model 1', 'Model 2', 'Model 3'];
+
+  let html = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY / 4) * i, y = yPos(v);
+    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e6dfd0" stroke-dasharray="3 3"/>`;
+    html += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="#6b6358">${Math.round(v)}</text>`;
+  }
+  html += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#534d44" stroke-width="1.5"/>`;
+
+  accData.forEach((r, gi) => {
+    const gx = padL + gi * groupW + groupW / 2;
+    const vals = [r.a, r.m1, r.m2, r.m3];
+    const startX = gx - (barW * 4 + 9) / 2;
+    vals.forEach((v, bi) => {
+      const x = startX + bi * (barW + 3);
+      const y = yPos(Math.max(0, v));
+      const h = Math.max(1, yPos(0) - y);
+      html += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="${colors[bi]}" opacity="${bi === 0 ? 0.9 : 0.85}"/>`;
+    });
+    html += `<text x="${gx}" y="${H - padB + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2b2b">${ACC_YEARS[gi]}</text>`;
+  });
+
+  // Legend
+  labels.forEach((lb, i) => {
+    const lx = padL + i * 96;
+    html += `<rect x="${lx}" y="6" width="12" height="10" rx="2" fill="${colors[i]}"/>`;
+    html += `<text x="${lx + 16}" y="15" font-size="10.2" font-weight="600" fill="#534d44">${lb}</text>`;
+  });
+  svg.innerHTML = html;
+}
+renderAccInputs();
+computeAcc();
+
+// ============================================================
+// LAB 2: SMOOTHING SANDBOX (MA & EMA)
+// ============================================================
+const SM_YEARS = [1994, 1995, 1996, 1997, 1998, 1999];
+let smUnits = [2, 5, 2, 2, 7, 6];
+
+function renderSmInputs() {
+  document.getElementById('sm-unit-inputs').innerHTML = smUnits.map((v, i) => `
+    <div style="display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:4px 8px;">
+      <span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);">${SM_YEARS[i]}</span>
+      <input class="tbl-input" style="width:50px;" type="number" step="0.5" value="${v}" oninput="smUnits[${i}]=parseFloat(this.value)||0;updateSmooth();">
+    </div>
+  `).join('');
+}
+
+function setSmoothPreset(L, W) {
+  document.getElementById('sm-l').value = L;
+  document.getElementById('sm-w').value = W;
+  updateSmooth();
+}
+function resetSmoothData() {
+  smUnits = [2, 5, 2, 2, 7, 6];
+  renderSmInputs();
+  updateSmooth();
+}
+
+function updateSmooth() {
+  const L = parseInt(document.getElementById('sm-l').value, 10);
+  const W = parseFloat(document.getElementById('sm-w').value);
+  document.getElementById('sm-l-v').textContent = 'L = ' + L;
+  document.getElementById('sm-w-v').textContent = 'W = ' + W.toFixed(2);
+  document.getElementById('sm-ma-th').textContent = L + 'MA';
+  document.getElementById('sm-nan').textContent = (L - 1) + ' dòng đầu';
+
+  // Compute MA(L)
+  const ma = smUnits.map((_, i) => {
+    if (i < L - 1) return null;
+    let s = 0;
+    for (let j = i - L + 1; j <= i; j++) s += smUnits[j];
+    return s / L;
+  });
+  // Compute EMA(W) adjust=False
+  const ema = [];
+  smUnits.forEach((y, i) => {
+    if (i === 0) ema.push(y);
+    else ema.push(W * y + (1 - W) * ema[i - 1]);
+  });
+
+  // Table & metrics (1995-1999)
+  let absSum = 0, sqSum = 0;
+  document.getElementById('sm-tbody').innerHTML = smUnits.map((y, i) => {
+    const f = i === 0 ? null : ema[i - 1];
+    const ae = f === null ? null : Math.abs(y - f);
+    if (ae !== null) { absSum += ae; sqSum += ae * ae; }
+    return `<tr>
+      <td><b>${SM_YEARS[i]}</b></td>
+      <td class="num-cell">${y.toFixed(1).replace(/\.0$/, '')}</td>
+      <td class="num-cell">${ma[i] === null ? '<code>NaN</code>' : ma[i].toFixed(3)}</td>
+      <td class="num-cell"><b>${ema[i].toFixed(3)}</b></td>
+      <td class="num-cell">${f === null ? '<code>NA</code>' : f.toFixed(3)}</td>
+      <td class="num-cell">${ae === null ? '—' : ae.toFixed(3)}</td>
+    </tr>`;
+  }).join('');
+
+  const lastE = ema[ema.length - 1];
+  document.getElementById('sm-f2000').textContent = lastE.toFixed(3);
+  document.getElementById('sm-mad').textContent = (absSum / (smUnits.length - 1)).toFixed(3);
+  document.getElementById('sm-rmse').textContent = Math.sqrt(sqSum / (smUnits.length - 1)).toFixed(3);
+
+  // Weight decay strip
+  const weights = [0,1,2,3,4,5].map(k => W * Math.pow(1 - W, k));
+  document.getElementById('sm-w-strip').innerHTML = weights.map((wt, k) => {
+    const hPct = Math.max(3, Math.round(wt * 100 * 0.72));
+    return `<div class="w-col">
+      <div class="w-pct">${(wt * 100).toFixed(1)}%</div>
+      <div class="w-bar" style="height:${hPct}px;background:rgba(86,83,156,${Math.max(0.22, 1 - k*0.14)});"></div>
+      <div class="w-lag">${k === 0 ? 't' : 't−' + k}</div>
+    </div>`;
+  }).join('');
+
+  // SVG chart including flat forecasts 2000, 2001
+  const svg = document.getElementById('sm-svg');
+  const Wpx = 660, Hpx = 235, padL = 46, padR = 26, padT = 26, padB = 34;
+  const allX = [...SM_YEARS, 2000, 2001];
+  const vals = [...smUnits, ...ema, ...ma.filter(v => v !== null)];
+  const minY = Math.min(0, Math.floor(Math.min(...vals)));
+  const maxY = Math.max(8, Math.ceil(Math.max(...vals) + 0.5));
+  const xPos = idx => padL + (idx / (allX.length - 1)) * (Wpx - padL - padR);
+  const yPos = v => Hpx - padB - ((v - minY) / (maxY - minY || 1)) * (Hpx - padT - padB);
+
+  let html = '';
+  // Shaded forecast region
+  const fx0 = xPos(5);
+  html += `<rect x="${fx0}" y="${padT}" width="${Wpx - padR - fx0}" height="${Hpx - padT - padB}" fill="#ecebfa" opacity="0.55"/>`;
+  html += `<text x="${(fx0 + Wpx - padR)/2}" y="${padT + 14}" text-anchor="middle" font-size="9.5" fill="#33306d" font-weight="700">Flat Forecast</text>`;
+
+  for (let i = 0; i <= 4; i++) {
+    const v = minY + ((maxY - minY) / 4) * i, y = yPos(v);
+    html += `<line x1="${padL}" y1="${y}" x2="${Wpx - padR}" y2="${y}" stroke="#e6dfd0" stroke-dasharray="3 3"/>`;
+    html += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="#6b6358">${v.toFixed(1)}</text>`;
+  }
+  html += `<line x1="${padL}" y1="${Hpx - padB}" x2="${Wpx - padR}" y2="${Hpx - padB}" stroke="#534d44" stroke-width="1.5"/>`;
+  allX.forEach((yr, i) => {
+    html += `<text x="${xPos(i)}" y="${Hpx - padB + 16}" text-anchor="middle" font-size="10" fill="${i >= 6 ? '#33306d' : '#534d44'}" font-weight="${i >= 6 ? 700 : 500}">${yr}</text>`;
+  });
+
+  // Actual line
+  const actPts = smUnits.map((y, i) => `${xPos(i)},${yPos(y)}`).join(' ');
+  html += `<polyline points="${actPts}" fill="none" stroke="#2b2b2b" stroke-width="2.4"/>`;
+  smUnits.forEach((y, i) => {
+    html += `<circle cx="${xPos(i)}" cy="${yPos(y)}" r="4.2" fill="#2b2b2b"/>`;
+  });
+
+  // MA(L) line
+  const maPts = ma.map((v, i) => v === null ? null : `${xPos(i)},${yPos(v)}`).filter(Boolean).join(' ');
+  if (maPts) html += `<polyline points="${maPts}" fill="none" stroke="#3f9a71" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+  ma.forEach((v, i) => {
+    if (v !== null) html += `<circle cx="${xPos(i)}" cy="${yPos(v)}" r="3.8" fill="#3f9a71"/>`;
+  });
+
+  // EMA line + flat forecast
+  const emaPts = ema.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' ');
+  html += `<polyline points="${emaPts}" fill="none" stroke="#d97757" stroke-width="2.5"/>`;
+  ema.forEach((v, i) => {
+    html += `<circle cx="${xPos(i)}" cy="${yPos(v)}" r="4" fill="#d97757"/>`;
+  });
+  html += `<line x1="${xPos(5)}" y1="${yPos(lastE)}" x2="${xPos(7)}" y2="${yPos(lastE)}" stroke="#56539c" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+  html += `<circle cx="${xPos(6)}" cy="${yPos(lastE)}" r="4.2" fill="#fff4b8" stroke="#56539c" stroke-width="2"/>`;
+  html += `<circle cx="${xPos(7)}" cy="${yPos(lastE)}" r="4.2" fill="#fff4b8" stroke="#56539c" stroke-width="2"/>`;
+
+  // Legend
+  html += `<line x1="${padL}" y1="12" x2="${padL+18}" y2="12" stroke="#2b2b2b" stroke-width="2.5"/><text x="${padL+23}" y="16" font-size="10" font-weight="600" fill="#2b2b2b">Units</text>`;
+  html += `<line x1="${padL+76}" y1="12" x2="${padL+94}" y2="12" stroke="#3f9a71" stroke-width="2.5" stroke-dasharray="5 3"/><text x="${padL+99}" y="16" font-size="10" font-weight="600" fill="#1c5c3b">${L}MA</text>`;
+  html += `<line x1="${padL+146}" y1="12" x2="${padL+164}" y2="12" stroke="#d97757" stroke-width="2.5"/><text x="${padL+169}" y="16" font-size="10" font-weight="600" fill="#9c3c20">EMA (W=${W.toFixed(2)})</text>`;
+  html += `<line x1="${padL+268}" y1="12" x2="${padL+286}" y2="12" stroke="#56539c" stroke-width="2.5" stroke-dasharray="5 3"/><text x="${padL+291}" y="16" font-size="10" font-weight="600" fill="#33306d">Ŷ₂₀₀₀₊ₖ = ${lastE.toFixed(2)}</text>`;
+
+  svg.innerHTML = html;
+}
+document.getElementById('sm-l').addEventListener('input', updateSmooth);
+document.getElementById('sm-w').addEventListener('input', updateSmooth);
+renderSmInputs();
+updateSmooth();
+
+// ============================================================
+// LAB 3: LINEAR TREND REGRESSION (exact df = 4 p-value)
+// ============================================================
+const TR_YEARS = [2017, 2018, 2019, 2020, 2021, 2022];
+let trSales = [2, 5, 2, 2, 7, 6];
+
+function renderTrendInputs() {
+  document.getElementById('tr-inputs').innerHTML = trSales.map((v, i) => `
+    <div style="display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:4px 8px;">
+      <span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);">${TR_YEARS[i]} (X=${i})</span>
+      <input class="tbl-input" style="width:48px;" type="number" step="0.5" value="${v}" oninput="trSales[${i}]=parseFloat(this.value)||0;updateTrend();">
+    </div>
+  `).join('');
+}
+function resetTrendData() {
+  trSales = [2, 5, 2, 2, 7, 6];
+  document.getElementById('tr-yr').value = 2023;
+  renderTrendInputs();
+  updateTrend();
+}
+function tPvalDf4(t) {
+  // Exact closed-form two-tailed p-value for Student-t with df = 4
+  const ta = Math.abs(t);
+  const x = ta / Math.sqrt(ta * ta + 4.0);
+  const cdf = 0.5 + 0.5 * x * (1.0 + 0.5 * (1.0 - x * x));
+  return Math.max(0, Math.min(1, 2.0 * (1.0 - cdf)));
+}
+function updateTrend() {
+  const n = trSales.length;
+  const targetYr = parseInt(document.getElementById('tr-yr').value, 10);
+  const targetX = targetYr - 2017;
+  document.getElementById('tr-yr-v').textContent = `${targetYr} (X = ${targetX})`;
+  document.getElementById('tr-pred-lbl').innerHTML = `Forecast Ŷ<sub>${targetYr}</sub>`;
+
+  const xs = [0, 1, 2, 3, 4, 5];
+  const xMean = xs.reduce((a, b) => a + b, 0) / n;
+  const yMean = trSales.reduce((a, b) => a + b, 0) / n;
+  let sxx = 0, sxy = 0, sst = 0;
+  for (let i = 0; i < n; i++) {
+    sxx += (xs[i] - xMean) ** 2;
+    sxy += (xs[i] - xMean) * (trSales[i] - yMean);
+    sst += (trSales[i] - yMean) ** 2;
+  }
+  const b1 = sxy / sxx;
+  const b0 = yMean - b1 * xMean;
+  let sse = 0;
+  for (let i = 0; i < n; i++) {
+    const yh = b0 + b1 * xs[i];
+    sse += (trSales[i] - yh) ** 2;
+  }
+  const r2 = sst === 0 ? 1 : Math.max(0, 1 - sse / sst);
+  const seSlope = Math.sqrt((sse / (n - 2)) / sxx);
+  const tStat = seSlope === 0 ? (b1 === 0 ? 0 : 1e9) : b1 / seSlope;
+  const pVal = seSlope === 0 ? (b1 === 0 ? 1 : 0) : tPvalDf4(tStat);
+  const pred = b0 + b1 * targetX;
+
+  document.getElementById('tr-b0').textContent = b0.toFixed(3);
+  document.getElementById('tr-b1').textContent = b1.toFixed(3);
+  document.getElementById('tr-r2').textContent = r2.toFixed(3);
+  document.getElementById('tr-p').textContent = pVal < 0.001 ? '< 0.001' : pVal.toFixed(3);
+  document.getElementById('tr-p-box').className = pVal <= 0.05 ? 'kpi good' : 'kpi warn';
+  document.getElementById('tr-pred').textContent = pred.toFixed(2);
+
+  // SVG scatter + line + residuals + extrapolated point
+  const svg = document.getElementById('tr-svg');
+  const Wpx = 650, Hpx = 235, padL = 46, padR = 26, padT = 20, padB = 34;
+  const maxX = Math.max(6, targetX);
+  const vals = [...trSales, b0, b0 + b1 * maxX, 0];
+  const minY = Math.min(0, Math.floor(Math.min(...vals) - 0.5));
+  const maxY = Math.max(8, Math.ceil(Math.max(...vals) + 1));
+  const xPos = x => padL + (x / maxX) * (Wpx - padL - padR);
+  const yPos = y => Hpx - padB - ((y - minY) / (maxY - minY || 1)) * (Hpx - padT - padB);
+
+  let html = '';
+  // Shaded extrapolation area
+  html += `<rect x="${xPos(5)}" y="${padT}" width="${Wpx - padR - xPos(5)}" height="${Hpx - padT - padB}" fill="#fff4b8" opacity="0.35"/>`;
+  for (let i = 0; i <= 4; i++) {
+    const v = minY + ((maxY - minY) / 4) * i, y = yPos(v);
+    html += `<line x1="${padL}" y1="${y}" x2="${Wpx - padR}" y2="${y}" stroke="#e6dfd0" stroke-dasharray="3 3"/>`;
+    html += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="#6b6358">${v.toFixed(1)}</text>`;
+  }
+  html += `<line x1="${padL}" y1="${Hpx - padB}" x2="${Wpx - padR}" y2="${Hpx - padB}" stroke="#534d44" stroke-width="1.5"/>`;
+  for (let x = 0; x <= maxX; x++) {
+    const show = maxX <= 9 || x % 2 === 0 || x === maxX;
+    if (show) html += `<text x="${xPos(x)}" y="${Hpx - padB + 16}" text-anchor="middle" font-size="9.5" fill="${x > 5 ? '#745b00' : '#534d44'}" font-weight="${x === targetX ? 700 : 500}">${2017 + x}</text>`;
+  }
+
+  // Residual stems
+  for (let i = 0; i < n; i++) {
+    const yh = b0 + b1 * xs[i];
+    html += `<line x1="${xPos(xs[i])}" y1="${yPos(trSales[i])}" x2="${xPos(xs[i])}" y2="${yPos(yh)}" stroke="#d97d73" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+  }
+  // Trend line (in-sample solid, forecast dashed)
+  html += `<line x1="${xPos(0)}" y1="${yPos(b0)}" x2="${xPos(5)}" y2="${yPos(b0 + b1 * 5)}" stroke="#56539c" stroke-width="2.6"/>`;
+  html += `<line x1="${xPos(5)}" y1="${yPos(b0 + b1 * 5)}" x2="${xPos(maxX)}" y2="${yPos(b0 + b1 * maxX)}" stroke="#56539c" stroke-width="2.3" stroke-dasharray="6 4"/>`;
+
+  // Actual dots
+  for (let i = 0; i < n; i++) {
+    html += `<circle cx="${xPos(xs[i])}" cy="${yPos(trSales[i])}" r="5" fill="#2d7d9a" stroke="#fff" stroke-width="1.4"/>`;
+  }
+  // Forecast dot
+  html += `<circle cx="${xPos(targetX)}" cy="${yPos(pred)}" r="6.5" fill="#fff4b8" stroke="#856800" stroke-width="2.2"/>`;
+  html += `<text x="${xPos(targetX) - 6}" y="${Math.max(padT + 14, yPos(pred) - 10)}" text-anchor="end" font-size="10.2" font-weight="700" fill="#6b5608">Ŷ=${pred.toFixed(2)}</text>`;
+
+  svg.innerHTML = html;
+}
+document.getElementById('tr-yr').addEventListener('input', updateTrend);
+renderTrendInputs();
+updateTrend();
+
+// ============================================================
+// LAB 4: ARIMA WORKBENCH (DIFFERENCING + AR(1))
+// ============================================================
+function switchArimaTab(tab) {
+  document.getElementById('tab-btn-diff').classList.toggle('active-tab', tab === 'diff');
+  document.getElementById('tab-btn-ar1').classList.toggle('active-tab', tab === 'ar1');
+  document.getElementById('pane-diff').classList.toggle('active', tab === 'diff');
+  document.getElementById('pane-ar1').classList.toggle('active', tab === 'ar1');
+  if (tab === 'ar1') updateAr1();
+  else updateDiffLab();
+}
+
+let diffOrder = 0;
+const DEMO_SERIES = {
+  trend: [10.0, 12.6, 13.8, 16.5, 18.2, 21.0, 22.4, 25.1, 27.6, 29.0, 31.8, 34.2],
+  quad:  [2.0, 3.2, 5.1, 8.2, 12.0, 17.5, 24.0, 31.8, 41.2, 51.6, 63.5, 76.4],
+  units: [2, 5, 2, 2, 7, 6]
+};
+
+function setDiffOrder(d) {
+  diffOrder = d;
+  [0, 1, 2].forEach(k => document.getElementById('d-btn-' + k).classList.toggle('active-tab', k === d));
+  updateDiffLab();
+}
+
+function diffArr(arr, d) {
+  let cur = arr.slice();
+  for (let step = 0; step < d; step++) {
+    const next = [];
+    for (let i = 1; i < cur.length; i++) next.push(cur[i] - cur[i - 1]);
+    cur = next;
+  }
+  return cur;
+}
+
+function updateDiffLab() {
+  const key = document.getElementById('diff-series').value;
+  const raw = DEMO_SERIES[key];
+  const d1 = diffArr(raw, 1);
+  const d2 = diffArr(raw, 2);
+  const cur = diffOrder === 0 ? raw : (diffOrder === 1 ? d1 : d2);
+
+  const mid = Math.floor(cur.length / 2);
+  const mean = a => a.reduce((s, v) => s + v, 0) / (a.length || 1);
+  const m1 = mean(cur.slice(0, mid));
+  const m2 = mean(cur.slice(mid));
+  document.getElementById('df-m1').textContent = m1.toFixed(2);
+  document.getElementById('df-m2').textContent = m2.toFixed(2);
+  document.getElementById('df-md').textContent = Math.abs(m2 - m1).toFixed(2);
+  document.getElementById('df-lost').textContent = diffOrder + ' dòng đầu';
+  document.getElementById('diff-cap').textContent = `Chuỗi sau lấy sai phân bậc d = ${diffOrder} (đường nét đứt = trung bình nửa đầu vs nửa sau)`;
+
+  // Populate table (max 10 rows)
+  const limit = Math.min(raw.length, 10);
+  let rows = '';
+  for (let i = 0; i < limit; i++) {
+    const v1 = i >= 1 ? d1[i - 1].toFixed(2) : '<code>NaN</code>';
+    const v2 = i >= 2 ? d2[i - 2].toFixed(2) : '<code>NaN</code>';
+    rows += `<tr>
+      <td><b>t = ${i + 1}</b></td>
+      <td class="num-cell" style="${diffOrder === 0 ? 'background:var(--accent-bg);font-weight:700;' : ''}">${raw[i].toFixed(2)}</td>
+      <td class="num-cell" style="${diffOrder === 1 ? 'background:var(--accent-bg);font-weight:700;' : ''}">${v1}</td>
+      <td class="num-cell" style="${diffOrder === 2 ? 'background:var(--accent-bg);font-weight:700;' : ''}">${v2}</td>
+    </tr>`;
+  }
+  document.getElementById('diff-tbody').innerHTML = rows;
+
+  // Draw SVG
+  const svg = document.getElementById('diff-svg');
+  const Wpx = 650, Hpx = 220, padL = 48, padR = 24, padT = 22, padB = 30;
+  const minV = Math.min(...cur);
+  const maxV = Math.max(...cur);
+  const span = (maxV - minV) || 1;
+  const lo = minV - span * 0.15, hi = maxV + span * 0.15;
+  const xPos = i => padL + (i / Math.max(1, cur.length - 1)) * (Wpx - padL - padR);
+  const yPos = v => Hpx - padB - ((v - lo) / (hi - lo)) * (Hpx - padT - padB);
+
+  let html = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + ((hi - lo) / 4) * i, y = yPos(v);
+    html += `<line x1="${padL}" y1="${y}" x2="${Wpx - padR}" y2="${y}" stroke="#e6dfd0" stroke-dasharray="3 3"/>`;
+    html += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="#6b6358">${v.toFixed(1)}</text>`;
+  }
+  html += `<line x1="${padL}" y1="${Hpx - padB}" x2="${Wpx - padR}" y2="${Hpx - padB}" stroke="#534d44" stroke-width="1.4"/>`;
+
+  // Half means lines
+  if (cur.length >= 2) {
+    html += `<line x1="${xPos(0)}" y1="${yPos(m1)}" x2="${xPos(mid - 0.5)}" y2="${yPos(m1)}" stroke="#d97757" stroke-width="2" stroke-dasharray="5 3"/>`;
+    html += `<line x1="${xPos(mid - 0.5)}" y1="${yPos(m2)}" x2="${xPos(cur.length - 1)}" y2="${yPos(m2)}" stroke="#48a47c" stroke-width="2" stroke-dasharray="5 3"/>`;
+  }
+
+  const pts = cur.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' ');
+  html += `<polyline points="${pts}" fill="none" stroke="#56539c" stroke-width="2.6"/>`;
+  cur.forEach((v, i) => {
+    html += `<circle cx="${xPos(i)}" cy="${yPos(v)}" r="4.2" fill="#56539c" stroke="#fff" stroke-width="1.2"/>`;
+    html += `<text x="${xPos(i)}" y="${Hpx - padB + 15}" text-anchor="middle" font-size="9" fill="#534d44">t=${i + 1 + diffOrder}</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+// AR(1) Simulator with reproducible Gaussian noise
+let arNoise = [];
+function rerollArNoise() {
+  arNoise = [];
+  for (let i = 0; i < 40; i++) {
+    // Box-Muller transform
+    const u1 = Math.max(1e-7, Math.random());
+    const u2 = Math.random();
+    arNoise.push(Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * 0.75);
+  }
+  updateAr1();
+}
+function setArPreset(a, b, y0) {
+  document.getElementById('ar-a').value = a;
+  document.getElementById('ar-b').value = b;
+  document.getElementById('ar-y0').value = y0;
+  updateAr1();
+}
+function updateAr1() {
+  const a = parseFloat(document.getElementById('ar-a').value);
+  const b = parseFloat(document.getElementById('ar-b').value);
+  const y0 = parseFloat(document.getElementById('ar-y0').value);
+  document.getElementById('ar-a-v').textContent = a.toFixed(2);
+  document.getElementById('ar-b-v').textContent = b.toFixed(2);
+  document.getElementById('ar-y0-v').textContent = y0.toFixed(1);
+
+  const path = [y0];
+  for (let t = 1; t < 40; t++) {
+    const next = a + b * path[t - 1] + (arNoise[t] || 0);
+    path.push(Math.max(-200, Math.min(200, next)));
+  }
+
+  const absB = Math.abs(b);
+  const statBox = document.getElementById('ar-stat-box');
+  const statEl = document.getElementById('ar-stat');
+  const absEl = document.getElementById('ar-abs');
+  const muEl = document.getElementById('ar-mu');
+  let mu = null;
+
+  if (absB < 0.999) {
+    statBox.className = 'kpi good';
+    statEl.textContent = 'Weakly Stationary';
+    absEl.textContent = `${absB.toFixed(2)} < 1 ✓`;
+    mu = a / (1 - b);
+    muEl.textContent = mu.toFixed(2);
+  } else if (Math.abs(absB - 1) <= 0.005) {
+    statBox.className = 'kpi warn';
+    statEl.textContent = 'Non-Stationary (Unit Root)';
+    absEl.textContent = `${absB.toFixed(2)} = 1 ✗`;
+    muEl.textContent = 'Không xác định';
+  } else {
+    statBox.className = 'kpi warn';
+    statEl.textContent = 'Explosive (Bùng nổ!)';
+    absEl.textContent = `${absB.toFixed(2)} > 1 ✗`;
+    muEl.textContent = 'Phân kỳ';
+  }
+
+  const svg = document.getElementById('ar-svg');
+  const Wpx = 650, Hpx = 220, padL = 48, padR = 24, padT = 20, padB = 30;
+  const allY = mu !== null ? [...path, mu] : path;
+  const minV = Math.min(...allY), maxV = Math.max(...allY);
+  const span = (maxV - minV) || 1;
+  const lo = minV - span * 0.12, hi = maxV + span * 0.12;
+  const xPos = i => padL + (i / (path.length - 1)) * (Wpx - padL - padR);
+  const yPos = v => Hpx - padB - ((v - lo) / (hi - lo)) * (Hpx - padT - padB);
+
+  let html = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + ((hi - lo) / 4) * i, y = yPos(v);
+    html += `<line x1="${padL}" y1="${y}" x2="${Wpx - padR}" y2="${y}" stroke="#e6dfd0" stroke-dasharray="3 3"/>`;
+    html += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="#6b6358">${v.toFixed(1)}</text>`;
+  }
+  html += `<line x1="${padL}" y1="${Hpx - padB}" x2="${Wpx - padR}" y2="${Hpx - padB}" stroke="#534d44" stroke-width="1.4"/>`;
+  [0, 10, 20, 30, 39].forEach(t => {
+    html += `<text x="${xPos(t)}" y="${Hpx - padB + 15}" text-anchor="middle" font-size="9.5" fill="#534d44">t=${t}</text>`;
+  });
+  if (mu !== null) {
+    html += `<line x1="${padL}" y1="${yPos(mu)}" x2="${Wpx - padR}" y2="${yPos(mu)}" stroke="#48a47c" stroke-width="2" stroke-dasharray="6 4"/>`;
+    html += `<text x="${Wpx - padR - 4}" y="${Math.max(padT + 11, yPos(mu) - 6)}" text-anchor="end" font-size="9.8" font-weight="700" fill="#1c5c3b">μ = ${mu.toFixed(2)}</text>`;
+  }
+  const strokeCol = absB < 0.999 ? '#56539c' : '#c94f43';
+  const pts = path.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' ');
+  html += `<polyline points="${pts}" fill="none" stroke="${strokeCol}" stroke-width="2.3"/>`;
+  svg.innerHTML = html;
+}
+['ar-a', 'ar-b', 'ar-y0'].forEach(id => document.getElementById(id).addEventListener('input', updateAr1));
+rerollArNoise();
+updateDiffLab();
+
+// ============================================================
+// LAB 5: SEASONAL DUMMY REGRESSION (GAS USAGE)
+// ============================================================
+const SN_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// Index 0 = Jan (baseline = 0 offset); Index 7 = Aug (-210.0 EXACT lecture value!)
+// All other months are clearly labeled illustrative winter-summer placeholder offsets.
+const DEFAULT_SN_OFFSETS = [0, -25, -75, -135, -180, -202, -208, -210, -195, -145, -75, -15];
+let snB0 = 237;
+let snOffsets = DEFAULT_SN_OFFSETS.slice();
+let snSelected = 7; // Default to Aug so students immediately see 237 - 210 = 27.0!
+
+function selectSeasonMonth(idx) {
+  snSelected = idx;
+  updateSeason();
+}
+function resetSeason() {
+  snB0 = 237;
+  snOffsets = DEFAULT_SN_OFFSETS.slice();
+  document.getElementById('sn-b0').value = 237;
+  snSelected = 7;
+  updateSeason();
+}
+function updateSeason() {
+  snB0 = parseFloat(document.getElementById('sn-b0').value);
+  document.getElementById('sn-b0-v').textContent = snB0.toFixed(1);
+
+  // Pills
+  document.getElementById('sn-pills').innerHTML = SN_MONTHS.map((m, i) => `
+    <button class="m-pill ${i === 0 ? 'ref-pill' : ''} ${i === snSelected ? 'active' : ''}" onclick="selectSeasonMonth(${i})">
+      ${m}${i === 0 ? '★' : ''}
+    </button>
+  `).join('');
+
+  // Dummy vector chips (Feb..Dec = 11 dummies)
+  document.getElementById('sn-vec').innerHTML = SN_MONTHS.slice(1).map((m, k) => {
+    const isOn = (k + 1) === snSelected;
+    return `<span class="dv-chip ${isOn ? 'on' : ''}">${m}=${isOn ? 1 : 0}</span>`;
+  }).join('');
+
+  // Offset slider
+  const bjInput = document.getElementById('sn-bj');
+  const bjLbl = document.getElementById('sn-bj-lbl');
+  const bjVal = document.getElementById('sn-bj-v');
+  if (snSelected === 0) {
+    bjInput.disabled = true;
+    bjInput.value = 0;
+    bjLbl.innerHTML = 'Jan là Reference Baseline (= b₀)';
+    bjVal.textContent = '0.0 (khóa)';
+  } else {
+    bjInput.disabled = false;
+    bjInput.value = snOffsets[snSelected];
+    const tag = snSelected === 7 ? ' (số liệu gốc bài giảng)' : ' (minh họa)';
+    bjLbl.innerHTML = `Hệ số b<sub>${SN_MONTHS[snSelected]}</sub>${tag}`;
+    const v = snOffsets[snSelected];
+    bjVal.textContent = (v >= 0 ? '+' : '') + v.toFixed(1);
+  }
+
+  const pred = snB0 + snOffsets[snSelected];
+  const eq = document.getElementById('sn-eq');
+  if (snSelected === 0) {
+    eq.innerHTML = `<b>Predicted Gas Usage (Jan)</b> = ${snB0.toFixed(1)} + 0 (tất cả 11 dummies = 0) = <b>${pred.toFixed(1)}</b>`;
+  } else {
+    const off = snOffsets[snSelected];
+    const signStr = off >= 0 ? `+ ${off.toFixed(1)}` : `− ${Math.abs(off).toFixed(1)}`;
+    eq.innerHTML = `<b>Predicted Gas Usage (${SN_MONTHS[snSelected]})</b> = ${snB0.toFixed(1)} + 1 × (${off >= 0 ? '+' : ''}${off.toFixed(1)}) = ${snB0.toFixed(1)} ${signStr} = <b>${pred.toFixed(1)}</b>`;
+  }
+
+  // Draw 12-month cycle SVG
+  const svg = document.getElementById('sn-svg');
+  const Wpx = 650, Hpx = 225, padL = 48, padR = 24, padT = 24, padB = 34;
+  const preds = SN_MONTHS.map((_, i) => snB0 + snOffsets[i]);
+  const minY = Math.min(0, Math.floor(Math.min(...preds) / 20) * 20);
+  const maxY = Math.max(260, Math.ceil((Math.max(...preds, snB0) + 15) / 20) * 20);
+  const xPos = i => padL + (i / 11) * (Wpx - padL - padR);
+  const yPos = v => Hpx - padB - ((v - minY) / (maxY - minY || 1)) * (Hpx - padT - padB);
+
+  let html = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = minY + ((maxY - minY) / 4) * i, y = yPos(v);
+    html += `<line x1="${padL}" y1="${y}" x2="${Wpx - padR}" y2="${y}" stroke="#e6dfd0" stroke-dasharray="3 3"/>`;
+    html += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="#6b6358">${Math.round(v)}</text>`;
+  }
+  html += `<line x1="${padL}" y1="${Hpx - padB}" x2="${Wpx - padR}" y2="${Hpx - padB}" stroke="#534d44" stroke-width="1.5"/>`;
+
+  // Reference baseline Jan
+  html += `<line x1="${padL}" y1="${yPos(snB0)}" x2="${Wpx - padR}" y2="${yPos(snB0)}" stroke="#c8b03e" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  html += `<text x="${Wpx - padR}" y="${yPos(snB0) - 5}" text-anchor="end" font-size="9.2" font-weight="700" fill="#745b00">Baseline b₀ = ${snB0.toFixed(0)}</text>`;
+
+  // Area under curve
+  const areaPts = `${xPos(0)},${yPos(Math.max(0, minY))} ` + preds.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' ') + ` ${xPos(11)},${yPos(Math.max(0, minY))}`;
+  html += `<polygon points="${areaPts}" fill="#ecebfa" opacity="0.55"/>`;
+
+  const linePts = preds.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' ');
+  html += `<polyline points="${linePts}" fill="none" stroke="#56539c" stroke-width="2.5"/>`;
+
+  preds.forEach((v, i) => {
+    const isSel = i === snSelected;
+    const isLecture = i === 0 || i === 7;
+    html += `<circle cx="${xPos(i)}" cy="${yPos(v)}" r="${isSel ? 7 : (isLecture ? 5 : 4)}" fill="${isSel ? '#d97757' : (isLecture ? '#48a47c' : '#56539c')}" stroke="#fff" stroke-width="1.5" style="cursor:pointer;" onclick="selectSeasonMonth(${i})"/>`;
+    if (isSel) {
+      html += `<text x="${xPos(i)}" y="${Math.max(padT + 10, yPos(v) - 11)}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9c2b23">${v.toFixed(1)}</text>`;
+    }
+    html += `<text x="${xPos(i)}" y="${Hpx - padB + 16}" text-anchor="middle" font-size="10" font-weight="${isSel || isLecture ? 700 : 500}" fill="${isSel ? '#9c2b23' : '#534d44'}">${SN_MONTHS[i]}</text>`;
+  });
+  svg.innerHTML = html;
+}
+document.getElementById('sn-b0').addEventListener('input', updateSeason);
+document.getElementById('sn-bj').addEventListener('input', e => {
+  if (snSelected > 0) {
+    snOffsets[snSelected] = parseFloat(e.target.value);
+    updateSeason();
+  }
+});
+updateSeason();
+</script>
+</body>
+</html>
